@@ -191,7 +191,7 @@ fn index_queue_and_departed_reviewers() {
     };
     let data = Dataset {
         schema_version: fcp_model::SCHEMA_VERSION,
-        generated_at: ts("2026-01-06T00:00:00Z"),
+        as_of: ts("2026-01-06T00:00:00Z"),
         issues: vec![],
         fcps: vec![proposed, in_fcp],
         teams: vec![Team {

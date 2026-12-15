@@ -35,7 +35,11 @@ pub const SCHEMA_VERSION: u32 = 1;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Dataset {
     pub schema_version: u32,
-    pub generated_at: Timestamp,
+    /// The newest moment any fact in the dataset describes.
+    ///
+    /// Derived from the data rather than the clock,
+    /// so rebuilding from unchanged inputs yields an identical dataset.
+    pub as_of: Timestamp,
     /// Issues and pull requests that have had at least one FCP.
     pub issues: Vec<Issue>,
     pub fcps: Vec<Fcp>,

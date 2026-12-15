@@ -20,13 +20,12 @@ use crate::snapshot::IssueSnapshot;
 /// Builds the dataset from every stored issue snapshot.
 ///
 /// Issues without any FCP are left out.
-/// Output order is deterministic,
+/// The output depends on the inputs alone,
 /// so the stored dataset only changes when the facts do.
 pub fn build(
     snapshots: &[IssueSnapshot],
     teams: Vec<Team>,
     people: Vec<Person>,
-    generated_at: Timestamp,
 ) -> (Dataset, Vec<Warning>) {
     let mut issues = Vec::new();
     let mut fcps = Vec::new();
@@ -44,11 +43,25 @@ pub fn build(
 
     let dataset = Dataset {
         schema_version: SCHEMA_VERSION,
-        generated_at,
+        as_of: as_of(snapshots),
         issues,
         fcps,
         teams,
         people,
     };
     (dataset, warnings)
+}
+
+fn as_of(snapshots: &[IssueSnapshot]) -> Timestamp {
+    snapshots
+        .iter()
+        .flat_map(|s| {
+            let comments = s.comments.iter().map(|c| c.updated_at);
+            [Some(s.created_at), s.closed_at]
+                .into_iter()
+                .flatten()
+                .chain(comments)
+        })
+        .max()
+        .unwrap_or(Timestamp::UNIX_EPOCH)
 }
