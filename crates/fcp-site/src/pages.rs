@@ -259,6 +259,10 @@ pub(crate) fn render(data: &Dataset, now: Timestamp) -> anyhow::Result<Vec<Page>
         page("concerns.html", ctx.concerns_page())?,
         page("teams/index.html", ctx.teams_page())?,
         page("people/index.html", ctx.people_page())?,
+        Page {
+            path: "search.json".to_owned(),
+            content: ctx.search_index(),
+        },
     ];
     for team in &data.teams {
         pages.push(page(&team_path(team.label.as_str()), ctx.team_page(team))?);
@@ -748,6 +752,26 @@ impl<'a> Ctx<'a> {
             by_departed: rows.iter().filter(|r| r.by_left).count(),
             rows,
         }
+    }
+
+    /// What the header's team picker and person search offer, as JSON.
+    fn search_index(&self) -> String {
+        let mut teams: Vec<&Team> = self.ix.data.teams.iter().collect();
+        teams.sort_by_key(|t| t.name.to_lowercase());
+        let index = serde_json::json!({
+            "teams": teams.iter().map(|t| serde_json::json!({
+                "name": t.name,
+                "href": team_path(t.label.as_str()),
+            })).collect::<Vec<_>>(),
+            "people": self.people().into_iter().map(|l| serde_json::json!({
+                "login": l.as_str(),
+                "name": self.name(l.as_str()),
+                "href": person_path(l.as_str()),
+            })).collect::<Vec<_>>(),
+        });
+        let mut json = serde_json::to_string_pretty(&index).expect("JSON values serialize");
+        json.push('\n');
+        json
     }
 
     /// Everyone with a page: anyone named on an FCP, and team members.

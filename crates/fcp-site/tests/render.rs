@@ -51,6 +51,7 @@ index.html
 concerns.html
 teams/index.html
 people/index.html
+search.json
 teams/T-cargo.html
 teams/T-compiler.html
 teams/T-lang.html
@@ -120,6 +121,7 @@ fcp/rust-lang/cargo/13313.html
 fcp/rust-lang/rust/165256.html
 fcp/rust-lang/cargo/17858.html
 style.css
+site.js
 "#]]
     );
 }

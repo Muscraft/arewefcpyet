@@ -17,6 +17,11 @@ pub struct Page {
 /// The site's stylesheet, served as `style.css`.
 pub const STYLE: &str = include_str!("../static/style.css");
 
+/// The site's script, served as `site.js`.
+///
+/// Pages work without it; it adds search and filtering.
+pub const SCRIPT: &str = include_str!("../static/site.js");
+
 /// Renders every page.
 ///
 /// `now` decides ages and countdowns,
@@ -26,6 +31,10 @@ pub fn render(data: &Dataset, now: Timestamp) -> anyhow::Result<Vec<Page>> {
     pages.push(Page {
         path: "style.css".to_owned(),
         content: STYLE.to_owned(),
+    });
+    pages.push(Page {
+        path: "site.js".to_owned(),
+        content: SCRIPT.to_owned(),
     });
     Ok(pages)
 }

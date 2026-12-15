@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-root="{{ layout.root }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
 <link rel="stylesheet" href="{{ layout.root }}style.css">
+<script src="{{ layout.root }}site.js" defer></script>
 </head>
 <body>
 <header class="top">
@@ -21,13 +22,18 @@
 <a {% if layout.nav == "concerns" %}class="on" {% endif %}href="{{ layout.root }}concerns.html">Concerns</a>
 <a {% if layout.nav == "people" %}class="on" {% endif %}href="{{ layout.root }}people/index.html">People</a>
 </nav>
-<span class="as-of mono muted">Data as of {{ layout.as_of }}</span>
+<form class="find" role="search" hidden>
+<label>Team <select name="team"><option value="teams/index.html">All teams</option></select></label>
+<input type="search" name="person" list="people" placeholder="GitHub login…" aria-label="Find a person by GitHub login or name" autocomplete="off">
+<datalist id="people"></datalist>
+</form>
 </div>
 </header>
 <main>
 {% block content %}{% endblock %}
 </main>
 <footer>
+Data as of <span class="mono">{{ layout.as_of }}</span>.
 Rebuilt from rfcbot's GitHub comments every hour.
 rfcbot itself remains the source of truth.
 </footer>
