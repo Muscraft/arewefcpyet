@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-root="{{ layout.root }}">
+<html lang="en" data-root="{{ layout.root }}" data-built="{{ layout.built }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -37,6 +37,7 @@
 </div>
 </header>
 <main>
+<p class="stale" role="status" hidden></p>
 {% block content %}{% endblock %}
 </main>
 <footer>

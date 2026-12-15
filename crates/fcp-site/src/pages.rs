@@ -29,6 +29,8 @@ pub(crate) struct Layout {
     pub title: String,
     pub nav: &'static str,
     pub as_of: String,
+    /// The build time in Unix seconds, so the script can tell a stale page.
+    pub built: i64,
 }
 
 pub(crate) struct Chip {
@@ -363,6 +365,7 @@ impl<'a> Ctx<'a> {
             title: title.into(),
             nav,
             as_of: self.as_of.clone(),
+            built: self.now.as_second(),
         }
     }
 

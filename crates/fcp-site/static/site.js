@@ -6,6 +6,17 @@
     location.href = root + href;
   };
 
+  // The site rebuilds hourly, and only after data collection succeeds,
+  // so a page much older than that means the data has stopped updating.
+  const built = Number(document.documentElement.dataset.built);
+  const hours = Math.floor((Date.now() / 1000 - built) / 3600);
+  const stale = document.querySelector(".stale");
+  if (stale && hours >= 3) {
+    const age = hours < 48 ? `${hours} hours` : `${Math.floor(hours / 24)} days`;
+    stale.textContent = `Last rebuilt ${age} ago, though it should be hourly: this data may be out of date.`;
+    stale.hidden = false;
+  }
+
   // An explicit choice is kept in localStorage and set as `data-theme`;
   // without one, the stylesheet follows the system.
   const toggle = document.querySelector("button.theme");
