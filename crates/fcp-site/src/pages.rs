@@ -264,7 +264,10 @@ pub(crate) fn render(data: &Dataset, now: Timestamp) -> anyhow::Result<Vec<Page>
         pages.push(page(&team_path(team.label.as_str()), ctx.team_page(team))?);
     }
     for login in ctx.people() {
-        pages.push(page(&person_path(login), ctx.person_page(login))?);
+        pages.push(page(
+            &person_path(login.as_str()),
+            ctx.person_page(login.as_str()),
+        )?);
     }
     let mut issues: Vec<&IssueRef> = data.fcps.iter().map(|f| &f.issue).collect();
     issues.dedup();
@@ -289,8 +292,9 @@ fn team_path(label: &str) -> String {
     format!("teams/{label}.html")
 }
 
+/// Lowercased, since logins are case-insensitive but paths are not.
 fn person_path(login: &str) -> String {
-    format!("people/{login}.html")
+    format!("people/{}.html", login.to_ascii_lowercase())
 }
 
 fn median_days(mut waits: Vec<i64>) -> String {
@@ -746,24 +750,32 @@ impl<'a> Ctx<'a> {
         }
     }
 
-    /// Everyone with a page: team members, and anyone named on an FCP.
-    fn people(&self) -> BTreeSet<&'a str> {
+    /// Everyone with a page: anyone named on an FCP, and team members.
+    ///
+    /// Logins compare ignoring case, so each person appears once,
+    /// spelled as rfcbot saw it on GitHub when it did.
+    fn people(&self) -> BTreeSet<&'a Login> {
         let data = self.ix.data;
-        let mut people: BTreeSet<&str> = data
-            .teams
-            .iter()
-            .flat_map(|t| t.members.iter().map(Login::as_str))
-            .collect();
+        let mut people = BTreeSet::new();
         for f in &data.fcps {
-            people.insert(f.initiator.as_str());
-            people.extend(f.reviews.iter().map(|r| r.reviewer.as_str()));
-            people.extend(
-                f.concerns
-                    .iter()
-                    .filter_map(|c| c.raised.as_ref())
-                    .map(|a| a.by.as_str()),
-            );
+            people.insert(&f.initiator);
+            people.extend(f.reviews.iter().map(|r| &r.reviewer));
+            for c in &f.concerns {
+                people.extend(c.raised.as_ref().map(|a| &a.by));
+                if let ConcernState::Resolved {
+                    resolution: Some(a),
+                } = &c.state
+                {
+                    people.insert(&a.by);
+                }
+            }
+            for t in &f.transitions {
+                if let TransitionKind::Cancelled { by } = &t.kind {
+                    people.insert(by);
+                }
+            }
         }
+        people.extend(data.teams.iter().flat_map(|t| &t.members));
         people
     }
 
@@ -790,7 +802,7 @@ impl<'a> Ctx<'a> {
         let mut people: Vec<PersonRow> = self
             .people()
             .into_iter()
-            .map(|l| self.person_row(l))
+            .map(|l| self.person_row(l.as_str()))
             .filter(|p| !p.teams.is_empty() || p.to_review + p.concerns + p.proposed > 0)
             .collect();
         people.sort_by(|a, b| {
@@ -839,7 +851,7 @@ impl<'a> Ctx<'a> {
                 .fcps()
                 .iter()
                 .filter(|f| {
-                    f.initiator.as_str() == login && matches!(f.status(), Status::Finished { .. })
+                    f.initiator.matches(login) && matches!(f.status(), Status::Finished { .. })
                 })
                 .count(),
             name,
