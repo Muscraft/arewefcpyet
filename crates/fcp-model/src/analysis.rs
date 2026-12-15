@@ -153,7 +153,8 @@ pub struct Index<'a> {
     pub data: &'a Dataset,
     issues: HashMap<&'a IssueRef, &'a Issue>,
     teams: HashMap<&'a str, &'a Team>,
-    people: HashMap<&'a str, &'a Person>,
+    /// Keyed by lowercased login.
+    people: HashMap<String, &'a Person>,
 }
 
 /// What one person could act on.
@@ -173,7 +174,11 @@ impl<'a> Index<'a> {
             data,
             issues: data.issues.iter().map(|i| (&i.id, i)).collect(),
             teams: data.teams.iter().map(|t| (t.label.as_str(), t)).collect(),
-            people: data.people.iter().map(|p| (p.login.as_str(), p)).collect(),
+            people: data
+                .people
+                .iter()
+                .map(|p| (p.login.as_str().to_ascii_lowercase(), p))
+                .collect(),
         }
     }
 
@@ -186,7 +191,7 @@ impl<'a> Index<'a> {
     }
 
     pub fn person(&self, login: &str) -> Option<&'a Person> {
-        self.people.get(login).copied()
+        self.people.get(&login.to_ascii_lowercase()).copied()
     }
 
     /// Teams whose current roster includes `login`.
@@ -194,7 +199,7 @@ impl<'a> Index<'a> {
         self.data
             .teams
             .iter()
-            .filter(move |t| t.members.iter().any(|m| m.as_str() == login))
+            .filter(move |t| t.members.iter().any(|m| m.matches(login)))
     }
 
     pub fn fcps_of_team(&self, label: &str) -> impl Iterator<Item = &'a Fcp> {
@@ -209,16 +214,16 @@ impl<'a> Index<'a> {
         for fcp in &self.data.fcps {
             let status = fcp.status();
             if status == Status::Proposed {
-                if fcp.pending_reviewers().any(|r| r.as_str() == login) {
+                if fcp.pending_reviewers().any(|r| r.matches(login)) {
                     queue.to_review.push(fcp);
                 }
                 queue.concerns.extend(
                     fcp.active_concerns()
-                        .filter(|c| c.raised.as_ref().is_some_and(|a| a.by.as_str() == login))
+                        .filter(|c| c.raised.as_ref().is_some_and(|a| a.by.matches(login)))
                         .map(|c| (fcp, c)),
                 );
             }
-            if status.is_live() && fcp.initiator.as_str() == login {
+            if status.is_live() && fcp.initiator.matches(login) {
                 queue.proposed.push(fcp);
             }
         }

@@ -241,10 +241,12 @@ fn logins_differing_in_case() {
     let index = Index::new(&data);
 
     let queue = index.queue("marcoieni");
-    assert_eq!(queue.to_review.len(), 0);
-    assert_eq!(queue.concerns.len(), 0);
-    assert_eq!(index.teams_of("MarcoIeni").count(), 0);
-    assert!(index.person("MarcoIeni").is_none());
-    let marco = Login::new("MarcoIeni");
-    assert_eq!(index.departed_reviewers(&data.fcps[0]), vec![&marco]);
+    assert_eq!(queue.to_review.len(), 1);
+    assert_eq!(queue.concerns.len(), 1);
+    assert_eq!(index.teams_of("MarcoIeni").count(), 1);
+    assert_eq!(
+        index.person("MarcoIeni").and_then(|p| p.name.as_deref()),
+        Some("Marco Ieni")
+    );
+    assert!(index.departed_reviewers(&data.fcps[0]).is_empty());
 }
