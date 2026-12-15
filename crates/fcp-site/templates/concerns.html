@@ -12,5 +12,13 @@
 <div class="stat"><div class="v">{{ by_departed }}</div><div class="s">raised by someone no longer on the team, yet only they can lift it</div></div>
 </section>
 
+<div class="filters" hidden>
+<div class="nav" role="group" aria-label="Filter by team">
+<button type="button" data-team="">All {{ rows.len() }}</button>
+{% for f in filters %}<button type="button" data-team="{{ f.label }}">{{ f.name }} {{ f.count }}</button>
+{% endfor %}</div>
+<label><input type="checkbox" data-blockers> Only blockers</label>
+</div>
+
 {% call m::concerns("", rows) %}{% endcall %}
 {% endblock %}

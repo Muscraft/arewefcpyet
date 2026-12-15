@@ -10,7 +10,7 @@
 <section aria-label="Totals" class="stats">
 <div class="stat"><div class="k">Proposed <span class="chip c-prop">collecting sign-offs</span></div><div class="v">{{ proposed.len() }}</div><div class="s">{{ median_wait }}</div></div>
 <div class="stat"><div class="k">In FCP <span class="chip c-fcp">10-day clock</span></div><div class="v">{{ in_fcp.len() }}</div><div class="s">{{ next_end }}</div></div>
-<div class="stat"><div class="k">Open concerns <span class="chip c-concern">blocking</span></div><div class="v">{{ concerns }}</div><div class="s">{% if reverted == 0 %}none went back from FCP{% else %}{{ reverted }} went back from FCP over one{% endif %}</div></div>
+<div class="stat"><div class="k">Open concerns <span class="chip c-concern">blocking</span></div><div class="v">{{ concerns }}</div><div class="s">{% if reverted == 0 %}none went back from FCP{% else %}{{ reverted }} went back from FCP over one{% endif %}{% if concerns > 0 %} · <a href="../concerns.html#team={{ label }}">see them</a>{% endif %}</div></div>
 </section>
 
 <section aria-labelledby="roster">

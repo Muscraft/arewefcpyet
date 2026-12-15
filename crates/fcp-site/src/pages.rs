@@ -3,7 +3,7 @@
 //! Everything a template prints is formatted here,
 //! so templates only arrange it.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use askama::Template;
 use fcp_model::analysis::{Index, Status, WaitingOn};
@@ -49,6 +49,8 @@ pub(crate) struct FcpRow {
     pub issue: String,
     pub title: String,
     pub teams: String,
+    /// Space-separated, for client-side filtering.
+    pub team_labels: String,
     pub disposition: &'static str,
     pub status: Chip,
     /// Days since proposed.
@@ -167,7 +169,15 @@ pub(crate) struct ConcernsPage {
     pub only_blockers: usize,
     pub oldest: Option<ConcernRow>,
     pub by_departed: usize,
+    pub filters: Vec<Filter>,
     pub rows: Vec<ConcernRow>,
+}
+
+/// A team to filter the concerns table by.
+pub(crate) struct Filter {
+    pub label: String,
+    pub name: String,
+    pub count: usize,
 }
 
 #[derive(Template)]
@@ -433,6 +443,12 @@ impl<'a> Ctx<'a> {
             issue: short_issue(&fcp.issue),
             title: issue.map_or_else(String::new, |i| title_html(&i.title)),
             teams: self.teams_text(fcp),
+            team_labels: fcp
+                .teams
+                .iter()
+                .map(|t| t.as_str())
+                .collect::<Vec<_>>()
+                .join(" "),
             disposition: fcp.disposition.as_str(),
             status: Self::status_chip(status),
             age: format!("{}d", thousands(days(fcp.proposed_at, self.now))),
@@ -750,8 +766,29 @@ impl<'a> Ctx<'a> {
                 .find(|(_, c)| c.raised.is_some())
                 .map(|(f, c)| self.concern_row(f, c)),
             by_departed: rows.iter().filter(|r| r.by_left).count(),
+            filters: self.filters(&rows),
             rows,
         }
+    }
+
+    /// Teams with open concerns, most first.
+    fn filters(&self, rows: &[ConcernRow]) -> Vec<Filter> {
+        let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
+        for r in rows {
+            for label in r.fcp.team_labels.split_whitespace() {
+                *counts.entry(label).or_default() += 1;
+            }
+        }
+        let mut filters: Vec<Filter> = counts
+            .into_iter()
+            .map(|(label, count)| Filter {
+                label: label.to_owned(),
+                name: self.team_name(label),
+                count,
+            })
+            .collect();
+        filters.sort_by(|a, b| b.count.cmp(&a.count).then_with(|| a.name.cmp(&b.name)));
+        filters
     }
 
     /// What the header's team picker and person search offer, as JSON.
