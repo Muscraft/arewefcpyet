@@ -1,15 +1,6 @@
-//! Domain model of Rust project final comment periods (FCPs).
+//! Rust project final comment periods (FCPs), as reconstructed from rfcbot's comments.
 //!
-//! The types record what happened to each FCP,
-//! as reconstructed from rfcbot's comments on GitHub.
-//! They know nothing about GitHub's API shapes or about any page layout,
-//! so the collector and the site can each be replaced
-//! without touching the other.
-//!
-//! Only facts are stored.
-//! Anything that can be computed from facts
-//! (current status, what an FCP is waiting on, a person's queue)
-//! lives in [`analysis`] and is never serialized.
+//! Only facts are stored; what derives from them lives in [`analysis`].
 
 pub mod analysis;
 mod fcp;

@@ -1,4 +1,2 @@
 [registry]
-# A cooldown: new releases get time to be caught and yanked
-# before the resolver will pick them. Locked versions are unaffected.
 global-min-publish-age = "3 days"

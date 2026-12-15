@@ -32,10 +32,8 @@ pub struct GitHub {
     token: Option<String>,
 }
 
-/// GitHub's rate limit is spent for longer than a run should wait.
-///
-/// Every further request would fail the same way,
-/// so callers stop instead of continuing.
+/// GitHub's rate limit is spent for longer than a run should wait,
+/// so callers should stop rather than fail every further request.
 #[derive(Debug)]
 pub struct RateLimited(pub Duration);
 
@@ -328,7 +326,6 @@ mod tests {
             ),
             Some(Duration::from_secs(60))
         );
-        // A plain 403, such as a private repository, is not worth retrying.
         assert_eq!(
             rate_limit_wait(&headers(&[("x-ratelimit-remaining", "4999")]), "Forbidden"),
             None

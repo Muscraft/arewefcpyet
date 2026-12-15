@@ -1,8 +1,6 @@
 name: pages
 
-# Rebuilds the site whenever the code or the data changes.
-# Data commits come from `collect` with the workflow token,
-# which never triggers `push` workflows, so chain off its runs instead.
+# `collect` pushes with GITHUB_TOKEN, which never triggers `push` workflows.
 
 on:
   push:
@@ -38,7 +36,6 @@ jobs:
       - id: pages
         uses: actions/configure-pages@v5
 
-      # Built from snapshots each time, so ingest fixes apply without new data.
       - name: Render the site
         env:
           BASE_URL: ${{ steps.pages.outputs.base_url }}

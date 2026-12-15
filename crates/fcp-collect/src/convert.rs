@@ -24,10 +24,8 @@ pub struct GhIssue {
     pub closed_at: Option<Timestamp>,
     pub labels: Vec<GhLabel>,
     pub pull_request: Option<GhPullRef>,
-    /// `https://api.github.com/repos/<owner>/<name>`.
-    ///
-    /// Authoritative for where the issue lives now:
-    /// after a transfer it differs from the repository it was requested from.
+    /// `https://api.github.com/repos/<owner>/<name>`: where the issue lives now,
+    /// which differs from where it was requested after a transfer.
     pub repository_url: String,
 }
 

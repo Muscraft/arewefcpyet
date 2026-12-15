@@ -1,7 +1,4 @@
-//! Views computed from the stored facts.
-//!
-//! Nothing here is serialized,
-//! so these rules can change without touching stored data.
+//! Views computed from the stored facts, never serialized.
 
 use std::collections::HashMap;
 
@@ -103,10 +100,7 @@ impl Fcp {
         approvals_needed(approved, self.reviews.len() - approved)
     }
 
-    /// Everything currently holding this FCP back.
-    ///
-    /// `issue_state` is the state of the FCP's issue,
-    /// which decides whether a finished FCP still needs follow-up.
+    /// Everything holding this FCP back, given its issue's state.
     pub fn waiting_on(&self, issue_state: IssueState) -> Vec<WaitingOn<'_>> {
         match self.status() {
             Status::Proposed => {
@@ -193,11 +187,8 @@ impl<'a> Index<'a> {
         self.issues.get(id).copied()
     }
 
-    /// Everything currently holding `fcp` back, given its issue's state.
+    /// Like [`Fcp::waiting_on`], except only an issue's newest FCP can need follow-up.
     /// An issue missing from the dataset counts as open.
-    ///
-    /// Only an issue's newest FCP can need follow-up:
-    /// a later one on the same issue supersedes its decision.
     pub fn waiting_on(&self, fcp: &'a Fcp) -> Vec<WaitingOn<'a>> {
         let state = self.issue(&fcp.issue).map_or(IssueState::Open, |i| i.state);
         let mut waits = fcp.waiting_on(state);
@@ -252,8 +243,7 @@ impl<'a> Index<'a> {
     }
 
     /// The current rosters of all the FCP's teams,
-    /// or `None` if it has no team or any roster is unknown,
-    /// since someone missing from the others may be on that one.
+    /// or `None` if it has no team or any roster is unknown.
     pub fn rosters(&self, fcp: &Fcp) -> Option<Vec<&'a Team>> {
         if fcp.teams.is_empty() {
             return None;
@@ -271,11 +261,8 @@ impl<'a> Index<'a> {
             .is_some_and(|rosters| !rosters.iter().any(|t| t.members.contains(login)))
     }
 
-    /// Pending reviewers who are no longer on any of the FCP's teams.
-    ///
-    /// rfcbot fixes the reviewer list at proposal time,
-    /// so these boxes still count against the threshold.
-    /// Empty when any of the FCP's rosters is unknown.
+    /// Pending reviewers no longer on any of the FCP's teams, whose boxes still count.
+    /// Empty when any roster is unknown.
     pub fn departed_reviewers(&self, fcp: &'a Fcp) -> Vec<&'a Login> {
         fcp.pending_reviewers()
             .filter(|r| self.has_left(fcp, r))

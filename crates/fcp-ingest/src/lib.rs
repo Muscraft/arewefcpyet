@@ -19,11 +19,7 @@ use jiff::Timestamp;
 use crate::assemble::Warning;
 use crate::snapshot::IssueSnapshot;
 
-/// Builds the dataset from every stored issue snapshot.
-///
-/// Issues without any FCP are left out.
-/// The output depends on the inputs alone,
-/// so the stored dataset only changes when the facts do.
+/// Builds the dataset from every issue snapshot, leaving out issues without an FCP.
 pub fn build(
     snapshots: &[IssueSnapshot],
     teams: Vec<Team>,
@@ -56,11 +52,9 @@ pub fn build(
     (dataset, warnings)
 }
 
-/// Adds a team for every `T-` label on an issue that `teams` lacks.
-///
-/// The team API drops teams rfcbot still serves, libs-api among them,
-/// and old FCPs name teams that no longer exist.
-/// A label on some issue is the evidence a name is a team, not prose after the command.
+/// Adds a team for every `T-` label on an issue that `teams` lacks:
+/// the team API omits some rfcbot still serves, such as libs-api, and retired ones.
+/// Requiring a label keeps prose after a command from becoming a team.
 fn with_unlisted(snapshots: &[IssueSnapshot], mut teams: Vec<Team>) -> Vec<Team> {
     let labels: BTreeSet<&str> = snapshots
         .iter()

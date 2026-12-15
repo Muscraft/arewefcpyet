@@ -1,13 +1,11 @@
-// Search and filtering on top of pages that work without this script:
-// the controls stay hidden unless it runs.
+// Pages work without this script; its controls stay hidden unless it runs.
 (() => {
   const root = document.documentElement.dataset.root || "";
   const go = (href) => {
     location.href = root + href;
   };
 
-  // The site rebuilds hourly, and only after data collection succeeds,
-  // so a page much older than that means the data has stopped updating.
+  // Pages rebuild hourly, only after collection succeeds.
   const built = Number(document.documentElement.dataset.built);
   const hours = Math.floor((Date.now() / 1000 - built) / 3600);
   const stale = document.querySelector(".stale");
@@ -17,7 +15,6 @@
     stale.hidden = false;
   }
 
-  // The look, kept like the color scheme; the default has no `data-style`.
   const pick = document.querySelector(".style-pick");
   if (pick) {
     const select = pick.querySelector("select");
@@ -34,8 +31,6 @@
     pick.hidden = false;
   }
 
-  // An explicit choice is kept in localStorage and set as `data-theme`;
-  // without one, the stylesheet follows the system.
   const toggle = document.querySelector("button.theme");
   if (toggle) {
     const html = document.documentElement;
@@ -59,9 +54,7 @@
     toggle.hidden = false;
   }
 
-  // Clicking a column header sorts by it; clicking again reverses.
-  // Cells sort by `data-sort` when present, else by their text,
-  // as numbers when it reads as one, such as "1,823d".
+  // Cells sort by `data-sort` if set, else by text; "1,823d" sorts as a number.
   const sortKey = (cell) => {
     const text = (cell?.dataset.sort ?? cell?.textContent ?? "").trim();
     return text === "—" ? "" : text;

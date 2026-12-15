@@ -60,10 +60,7 @@ impl fmt::Display for Warning {
     }
 }
 
-/// Reconstructs the FCPs of one issue.
-///
-/// `teams` is rfcbot's current team list,
-/// used to resolve the teams an FCP was proposed for.
+/// Reconstructs the FCPs of one issue, resolving team names against `teams`.
 pub fn assemble(snapshot: &IssueSnapshot, teams: &[Team]) -> Assembled {
     let issue = Issue {
         id: IssueRef {
@@ -116,10 +113,8 @@ pub fn assemble(snapshot: &IssueSnapshot, teams: &[Team]) -> Assembled {
                 );
             }
             BotComment::Cancelled { by } => match fcps.last_mut() {
-                // rfcbot keeps one proposal per issue,
-                // and `cancel` deletes it even after it finished,
-                // only to make room for a new proposal.
-                // A finished FCP's decision stands.
+                // `cancel` also deletes a finished proposal, only to make room
+                // for a new one; the decision stands.
                 Some(fcp) if fcp.status().is_live() => fcp.transitions.push(Transition {
                     at,
                     kind: TransitionKind::Cancelled { by },
@@ -347,10 +342,8 @@ fn match_team<'t>(teams: &'t [Team], arg: &str) -> Option<&'t Team> {
     })
 }
 
-/// Adds the reversions rfcbot performs without comment.
-///
-/// A concern raised during the comment period sends the FCP back to review,
-/// and rfcbot only edits labels and the status comment when that happens.
+/// Adds the reversions rfcbot performs without comment:
+/// a concern raised during the comment period sends the FCP back to review.
 fn infer_reversions(fcp: &mut Fcp) {
     let mut raises: Vec<(jiff::Timestamp, String)> = fcp
         .concerns

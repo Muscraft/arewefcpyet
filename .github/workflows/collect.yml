@@ -1,14 +1,8 @@
 name: collect
 
-# Refreshes the `data` branch from GitHub and the team API.
-# Only scheduled and manual runs exist, never pull requests,
-# because this job can push.
-
 on:
   schedule:
-    # Hourly, off the top of the hour when GitHub's scheduler is busiest.
     - cron: "17 * * * *"
-    # Daily, with a wider window, to catch up after missed hourly runs.
     - cron: "47 3 * * *"
   workflow_dispatch:
     inputs:
@@ -55,7 +49,7 @@ jobs:
       - name: Commit changes
         working-directory: data
         run: |
-          # Derived files now live only on the site; drop any left from older runs.
+          # Left over from before the site built them.
           rm -f dataset.json warnings.txt
           git add -A
           if git diff --cached --quiet; then

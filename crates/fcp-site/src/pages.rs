@@ -18,9 +18,7 @@ use crate::fmt::{
     date, date_time, days, esc, plural, short_date, short_issue, thousands, title_html,
 };
 
-/// Rows shown before a "show all" link would be needed.
 const LONGEST_ROWS: usize = 10;
-/// Recent decisions on a team page; the rest are on its history page.
 const RECENT_DECISIONS: usize = 10;
 
 pub(crate) struct Layout {
@@ -29,7 +27,7 @@ pub(crate) struct Layout {
     pub title: String,
     pub nav: &'static str,
     pub as_of: String,
-    /// The build time in Unix seconds, so the script can tell a stale page.
+    /// Build time, in Unix seconds.
     pub built: i64,
 }
 
@@ -47,7 +45,6 @@ impl Chip {
     }
 }
 
-/// One FCP in a table.
 pub(crate) struct FcpRow {
     pub href: String,
     pub issue: String,
@@ -445,8 +442,7 @@ impl<'a> Ctx<'a> {
                     }
                 }
                 WaitingOn::SignOffs { needed, .. } => {
-                    // Departed reviewers matter only while sign-offs are short:
-                    // their boxes count, but are unlikely to be ticked.
+                    // Departed reviewers' boxes count but are unlikely to be ticked.
                     let more = plural(needed, "more sign-off", "more sign-offs");
                     let text = match self.ix.departed_reviewers(fcp).as_slice() {
                         [] => more,
@@ -699,7 +695,7 @@ impl<'a> Ctx<'a> {
         let followup = self.followup(&decided);
 
         let members: Vec<&Login> = if team.unlisted {
-            // No roster to go by: list whoever rfcbot asked on the live proposals.
+            // No roster: list whoever rfcbot asked.
             let mut asked: Vec<&Login> = fcps
                 .iter()
                 .filter(|f| f.status().is_live())
@@ -794,8 +790,7 @@ impl<'a> Ctx<'a> {
         decided
     }
 
-    /// Those of `decided` whose issue is still open, oldest first:
-    /// the longest left undone leads.
+    /// Those of `decided` still awaiting follow-up, oldest first.
     fn followup(&self, decided: &[(Timestamp, &'a Fcp)]) -> Vec<&'a Fcp> {
         decided
             .iter()
@@ -881,10 +876,8 @@ impl<'a> Ctx<'a> {
         json
     }
 
-    /// Everyone with a page: anyone named on an FCP, and team members.
-    ///
-    /// Logins compare ignoring case, so each person appears once,
-    /// spelled as rfcbot saw it on GitHub when it did.
+    /// Everyone with a page: anyone named on an FCP, and team members,
+    /// spelled as on GitHub when rfcbot saw them.
     fn people(&self) -> BTreeSet<&'a Login> {
         let data = self.ix.data;
         let mut people = BTreeSet::new();
@@ -1253,7 +1246,6 @@ impl<'a> Ctx<'a> {
     }
 }
 
-/// Scales each row's bar against the largest to-review count.
 fn scale_bars(rows: &mut [PersonRow]) {
     let max = rows.iter().map(|r| r.to_review).max().unwrap_or(0);
     for r in rows {

@@ -31,15 +31,11 @@ pub enum IssueState {
     Merged,
 }
 
-/// One FCP proposal.
-///
-/// An issue can have several over its life,
-/// for example a merge proposal that is cancelled and later replaced by a close proposal.
+/// One FCP proposal; an issue can have several.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Fcp {
-    /// The comment rfcbot posts on proposal and keeps editing
-    /// with checkboxes and concerns.
-    /// It identifies the proposal.
+    /// The comment rfcbot keeps editing with checkboxes and concerns;
+    /// it identifies the proposal.
     pub status_comment: CommentId,
     pub issue: IssueRef,
     pub disposition: Disposition,

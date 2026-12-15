@@ -1,8 +1,5 @@
 //! The collector's record of one issue, which ingest works from.
-//!
-//! Snapshots are stored next to the derived dataset,
-//! so a change to the model or to these rules
-//! can be applied to all history without refetching from GitHub.
+//! Keeping these lets rule changes apply to all history without refetching.
 
 use fcp_model::{CommentId, IssueKind, IssueState, Login, Repo};
 use jiff::Timestamp;

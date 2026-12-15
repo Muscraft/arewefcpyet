@@ -9,7 +9,6 @@ use crate::Page;
 use crate::fmt::short_issue;
 use crate::pages::{fcp_path, team_path};
 
-/// Entries per feed; readers poll far more often than this many events happen.
 const ENTRIES: usize = 50;
 
 #[derive(Template)]
@@ -26,8 +25,7 @@ struct Feed<'a> {
 struct Entry<'a> {
     fcp: &'a Fcp,
     at: Timestamp,
-    /// Built from the FCP's status comment and the event,
-    /// so a rebuild from the same facts keeps every ID.
+    /// Stable across rebuilds: built from the status comment and the event.
     id: String,
     title: String,
     link: String,
@@ -36,9 +34,7 @@ struct Entry<'a> {
 }
 
 /// The site feed at `feed.xml`, then one per team beside its page.
-///
-/// `base` is the site's absolute URL, ending in `/`:
-/// feed readers need absolute links and IDs.
+/// `base` is the site's absolute URL, ending in `/`.
 pub(crate) fn render(data: &Dataset, base: &str) -> anyhow::Result<Vec<Page>> {
     let ix = Index::new(data);
     let mut entries: Vec<Entry<'_>> = data
@@ -82,8 +78,7 @@ fn feed(
         url: format!("{base}{path}"),
         title,
         page: format!("{base}{page}"),
-        // The newest event rather than the build time,
-        // so an unchanged feed stays byte-for-byte the same.
+        // Not the build time, so an unchanged feed stays byte-identical.
         updated: entries.first().map_or(data.as_of, |e| e.at),
         entries,
     };

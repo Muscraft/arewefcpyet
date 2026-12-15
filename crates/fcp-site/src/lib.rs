@@ -19,8 +19,6 @@ pub struct Page {
 pub const STYLE: &str = include_str!("../static/style.css");
 
 /// The site's script, served as `site.js`.
-///
-/// Pages work without it; it adds search and filtering.
 pub const SCRIPT: &str = include_str!("../static/site.js");
 
 macro_rules! asset {
@@ -41,13 +39,9 @@ const ASSETS: &[(&str, &[u8])] = &[
     asset!("fonts/OFL.txt"),
 ];
 
-/// Renders every page and feed, and publishes `data` and `warnings` beside them
-/// as `dataset.json` and `warnings.txt`.
+/// Renders every page and feed, with `data` and `warnings` as `dataset.json` and `warnings.txt`.
 ///
-/// `base_url` is where the site will be served, ending in `/`;
-/// feeds need it for absolute links.
-/// `now` decides ages and countdowns,
-/// so it should be the build time rather than the data's `as_of`.
+/// `base_url` ends in `/`. `now` decides ages and countdowns: pass the build time, not `as_of`.
 pub fn render(
     data: &Dataset,
     warnings: &[String],
