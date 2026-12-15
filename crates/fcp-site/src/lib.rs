@@ -29,6 +29,7 @@ macro_rules! asset {
 
 /// Files served as they are: Ferris, and the Rust theme's fonts with their licence.
 const ASSETS: &[(&str, &[u8])] = &[
+    asset!("favicon.svg"),
     asset!("ferris.svg"),
     asset!("fonts/AlfaSlabOne-Regular.latin.woff2"),
     asset!("fonts/AlfaSlabOne-Regular.latin-ext.woff2"),
