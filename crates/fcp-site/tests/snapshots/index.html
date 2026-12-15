@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final comment periods · Are we FCP yet?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+<div class="bar">
+<a class="brand" href="index.html">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2F43C4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2.5"></path><path d="M9 2h6"></path></svg>
+<span>Are we FCP yet?</span>
+</a>
+<nav class="nav" aria-label="Main">
+<a class="on" href="index.html">Overview</a>
+<a href="teams/index.html">Teams</a>
+<a href="concerns.html">Concerns</a>
+<a href="people/index.html">People</a>
+</nav>
+<span class="as-of mono muted">Data as of 10 Dec 2026, 14:45 UTC</span>
+</div>
+</header>
+<main>
+
+<div class="head">
+<div>
+<h1>Final comment periods</h1>
+<p class="lede">Every rfcbot FCP across rust-lang, rebuilt from GitHub each hour.</p>
+</div>
+</div>
+
+<section aria-label="Totals" class="stats">
+<div class="stat"><div class="k">Proposed <span class="chip c-prop">collecting sign-offs</span></div><div class="v">2</div><div class="s">median wait 1,823 days</div></div>
+<div class="stat"><div class="k">In FCP <span class="chip c-fcp">10-day clock</span></div><div class="v">2</div><div class="s">2 end within a week</div></div>
+<div class="stat"><div class="k">Finished, issue open <span class="chip c-done">needs merge or close</span></div><div class="v">1</div><div class="s">the decision is made; the work is not</div></div>
+<div class="stat"><div class="k">Open concerns <span class="chip c-concern">blocking</span></div><div class="v">2</div><div class="s">on 2 of 2 proposals</div></div>
+</section>
+
+<section aria-labelledby="why" class="card">
+<div class="head"><h2 id="why">What the 2 proposals are waiting on</h2><a href="concerns.html">See all concerns →</a></div>
+<div class="split"><div style="width: 50%; background: #B8441E"></div><div style="width: 50%; background: #E8A88E"></div></div>
+<div class="legend">
+<span><span class="swatch" style="background: #B8441E"></span><strong>1</strong> only a concern</span><span><span class="swatch" style="background: #E8A88E"></span><strong>1</strong> a concern and sign-offs</span>
+<span class="muted">2 still count boxes of people who have left the team</span>
+</div>
+</section>
+
+<section aria-labelledby="soon">
+<h2 id="soon">In FCP, ending soonest</h2>
+
+<div class="scroll">
+<table class="t" style="min-width: 680px">
+<thead><tr><th scope="col" style="width: 16%">Issue</th><th scope="col">Title</th><th scope="col" style="width: 14%">Team</th><th scope="col" style="width: 10%">To</th><th scope="col" style="width: 14%">Ends</th></tr></thead>
+<tbody>
+
+<tr><td class="mono"><a href="fcp/rust-lang/cargo/17858.html">cargo#17858</a></td><td>min-publish-age: 1 yanked crate stales all unrelated crates</td><td>Cargo</td><td><span class="chip c-sign">merge</span></td><td class="mono">Dec 18 · 4d</td></tr>
+
+<tr><td class="mono"><a href="fcp/rust-lang/rust/165256.html">rust#165256</a></td><td>Fix where clause parsing of type aliases &amp; const items</td><td>Language</td><td><span class="chip c-sign">merge</span></td><td class="mono">Dec 19 · 5d</td></tr>
+
+</tbody>
+</table>
+</div>
+
+</section>
+
+<section aria-labelledby="longest">
+<h2 id="longest">Waiting longest</h2>
+
+<div class="scroll">
+<table class="t" style="min-width: 760px">
+<thead><tr><th scope="col" style="width: 40%">Proposal</th><th scope="col">Team</th><th scope="col">Waiting</th><th scope="col">Sign-offs</th><th scope="col" style="width: 30%">Waiting on</th></tr></thead>
+<tbody>
+
+<tr><td><a class="mono" href="fcp/rust-lang/rust/91759.html">rust#91759</a><div class="sub">rustdoc: &quot;Namespace&quot; user-written Markdown headings</div></td><td>Rustdoc</td><td class="mono">1,823d</td><td><div class="mono">6 / 8</div><div class="progress"><div style="width: 75%"></div></div></td><td><div class="chips"><span class="chip c-concern">simplify</span><span class="chip c-left">2 left the team</span><span class="chip c-fcp">back from FCP</span></div></td></tr>
+
+<tr><td><a class="mono" href="fcp/rust-lang/cargo/13313.html">cargo#13313</a><div class="sub">Delegate <code>Cargo.toml</code> style guide to style team?</div></td><td>Cargo</td><td class="mono">1,062d</td><td><div class="mono">3 / 7</div><div class="progress"><div style="width: 42%"></div></div></td><td><div class="chips"><span class="chip c-concern">verify</span><span class="chip c-sign">2 more sign-offs</span><span class="chip c-left">ehuss left the team</span></div></td></tr>
+
+</tbody>
+</table>
+</div>
+
+</section>
+
+<section aria-labelledby="teams">
+<h2 id="teams">By team</h2>
+<div class="scroll">
+<table class="t" style="min-width: 640px">
+<thead><tr><th scope="col" style="width: 36%">Team</th><th scope="col">Members</th><th scope="col">Proposed</th><th scope="col">In FCP</th><th scope="col">Concerns</th></tr></thead>
+<tbody>
+
+<tr><th scope="row"><a href="teams/T-cargo.html">Cargo</a> <span class="mono muted">T-cargo</span></th><td class="mono">8</td><td class="mono">1</td><td class="mono">1</td><td class="mono">1</td></tr>
+
+<tr><th scope="row"><a href="teams/T-rustdoc.html">Rustdoc</a> <span class="mono muted">T-rustdoc</span></th><td class="mono">8</td><td class="mono">1</td><td class="mono">0</td><td class="mono">1</td></tr>
+
+<tr><th scope="row"><a href="teams/T-lang.html">Language</a> <span class="mono muted">T-lang</span></th><td class="mono">5</td><td class="mono">0</td><td class="mono">1</td><td class="mono">0</td></tr>
+
+</tbody>
+</table>
+</div>
+<p class="empty">2 more teams have no live FCPs. <a href="teams/index.html">All teams →</a></p>
+</section>
+
+</main>
+<footer>
+Rebuilt from rfcbot's GitHub comments every hour.
+rfcbot itself remains the source of truth.
+</footer>
+</body>
+</html>

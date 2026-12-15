@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rust#91759 rustdoc: &#34;Namespace&#34; user-written Markdown headings · Are we FCP yet?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<link rel="stylesheet" href="../../../style.css">
+</head>
+<body>
+<header class="top">
+<div class="bar">
+<a class="brand" href="../../../index.html">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2F43C4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2.5"></path><path d="M9 2h6"></path></svg>
+<span>Are we FCP yet?</span>
+</a>
+<nav class="nav" aria-label="Main">
+<a href="../../../index.html">Overview</a>
+<a href="../../../teams/index.html">Teams</a>
+<a href="../../../concerns.html">Concerns</a>
+<a href="../../../people/index.html">People</a>
+</nav>
+<span class="as-of mono muted">Data as of 10 Dec 2026, 14:45 UTC</span>
+</div>
+</header>
+<main>
+
+<div>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../../index.html">Overview</a> / rust#91759</nav>
+<h1>rustdoc: &quot;Namespace&quot; user-written Markdown headings</h1>
+<p class="lede"><a class="mono" href="https://github.com/rust-lang/rust/issues/91759">rust-lang/rust#91759</a> · open</p>
+</div>
+
+
+<div class="fcp" id="fcp-996996461">
+<div class="main">
+<div>
+<div class="chips"><span class="chip c-prop">proposed</span><span class="chip c-fcp">back from FCP</span><span class="chip c-sign">to merge</span><span class="chip c-sign">teams from issue labels</span></div>
+<p class="lede">Proposed by <a href="../../../people/camelid.html">camelid</a> on 17 Dec 2021 · 1,823 days ago · for <a href="../../../teams/T-rustdoc.html">Rustdoc</a></p>
+</div>
+
+<section aria-label="Timeline">
+<h2>Timeline</h2>
+<ol class="timeline">
+
+<li><div class="mono"><a href="https://github.com/rust-lang/rust/issues/91759#issuecomment-996996449">17 Dec 2021</a></div><div><div><strong>Proposed</strong> by <a href="../../../people/camelid.html">camelid</a>, to merge</div></div></li>
+
+<li><div class="mono"><a href="https://github.com/rust-lang/rust/issues/91759#issuecomment-996996829">17 Dec 2021</a></div><div><div><a href="../../../people/camelid.html">camelid</a> raised <span class="chip c-concern">breakage</span></div></div></li>
+
+<li><div class="mono"><a href="https://github.com/rust-lang/rust/issues/91759#issuecomment-996999490">17 Dec 2021</a></div><div><div><a href="../../../people/camelid.html">camelid</a> raised <span class="chip c-concern">impls</span></div></div></li>
+
+<li class="dim"><div class="mono"><a href="https://github.com/rust-lang/rust/issues/91759#issuecomment-997085268">17 Dec 2021</a></div><div><div><a href="../../../people/camelid.html">camelid</a> resolved <span class="chip c-sign">impls</span></div></div></li>
+
+<li><div class="mono"><a href="https://github.com/rust-lang/rust/issues/91759#issuecomment-1009463861">10 Jan 2022</a></div><div><div><a href="../../../people/camelid.html">camelid</a> raised <span class="chip c-concern">anchor formatting</span></div></div></li>
+
+<li class="dim"><div class="mono"><a href="https://github.com/rust-lang/rust/issues/91759#issuecomment-1012496534">13 Jan 2022</a></div><div><div><a href="../../../people/camelid.html">camelid</a> resolved <span class="chip c-sign">anchor formatting</span></div></div></li>
+
+<li class="dim"><div class="mono"><a href="https://github.com/rust-lang/rust/issues/91759#issuecomment-1012548149">13 Jan 2022</a></div><div><div><a href="../../../people/camelid.html">camelid</a> resolved <span class="chip c-sign">breakage</span></div></div></li>
+
+<li><div class="mono">13 Jan 2022</div><div><div><strong>Entered FCP</strong></div></div></li>
+
+<li><div class="mono"><a href="https://github.com/rust-lang/rust/issues/91759#issuecomment-1019004268">22 Jan 2022</a></div><div><div><a href="../../../people/jsha.html">jsha</a> raised <span class="chip c-concern">simplify</span></div></div></li>
+
+<li><div class="mono">22 Jan 2022</div><div><div><strong>Back to review</strong> over <span class="chip c-concern">simplify</span></div><div class="note">Inferred: rfcbot posts no comment when this happens.</div></div></li>
+
+<li class="dim"><div class="mono">now</div><div><div>Still waiting, 1,823 days after the proposal</div></div></li>
+
+</ol>
+</section>
+
+
+<section aria-label="Concerns">
+<h2>Concerns</h2>
+<div class="scroll">
+<table class="t">
+<thead><tr><th scope="col">Concern</th><th scope="col">Raised</th><th scope="col">Resolved</th></tr></thead>
+<tbody>
+
+<tr><td><span class="chip c-sign">anchor formatting</span></td><td>camelid · 10 Jan 2022</td><td>camelid · 13 Jan 2022</td></tr>
+
+<tr><td><span class="chip c-sign">breakage</span></td><td>camelid · 17 Dec 2021</td><td>camelid · 13 Jan 2022</td></tr>
+
+<tr><td><span class="chip c-sign">impls</span></td><td>camelid · 17 Dec 2021</td><td>camelid · 17 Dec 2021</td></tr>
+
+<tr><td><span class="chip c-concern">simplify</span></td><td>jsha · 22 Jan 2022</td><td><strong>open</strong></td></tr>
+
+</tbody>
+</table>
+</div>
+</section>
+
+</div>
+
+<aside>
+<section class="card waiting" aria-label="Waiting on">
+<h2>Waiting on</h2>
+<p><span class="chip c-concern">simplify</span> from <a href="../../../people/jsha.html">jsha</a>, open 1,787 days. Only they can resolve it.</p><p>Sign-offs are enough: once concerns are resolved, the 10-day FCP starts.</p>
+</section>
+
+<section class="card" aria-label="Sign-offs">
+<div class="head"><h2>Sign-offs</h2><span class="mono">6 / 8</span></div>
+<ul class="signoffs">
+
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1C5E33" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="signed off"><path d="M5 12l5 5 9-10"></path></svg><a href="../../../people/CraftSpider.html">CraftSpider</a></li>
+
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1C5E33" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="signed off"><path d="M5 12l5 5 9-10"></path></svg><a href="../../../people/GuillaumeGomez.html">GuillaumeGomez</a></li>
+
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1C5E33" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="signed off"><path d="M5 12l5 5 9-10"></path></svg><a href="../../../people/Manishearth.html">Manishearth</a></li>
+
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1C5E33" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="signed off"><path d="M5 12l5 5 9-10"></path></svg><a href="../../../people/Nemo157.html">Nemo157</a></li>
+
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1C5E33" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="signed off"><path d="M5 12l5 5 9-10"></path></svg><a href="../../../people/camelid.html">camelid</a> <span class="muted">proposer</span></li>
+
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1C5E33" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="signed off"><path d="M5 12l5 5 9-10"></path></svg><a href="../../../people/jsha.html">jsha</a></li>
+
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C93A3" stroke-width="2" role="img" aria-label="pending"><circle cx="12" cy="12" r="7"></circle></svg><a href="../../../people/jyn514.html">jyn514</a> <span class="chip c-left">left the team</span></li>
+
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C93A3" stroke-width="2" role="img" aria-label="pending"><circle cx="12" cy="12" r="7"></circle></svg><a href="../../../people/ollie27.html">ollie27</a> <span class="chip c-left">left the team</span></li>
+
+</ul>
+<p class="empty">rfcbot froze this list at proposal, so boxes of people who have left still count.</p>
+</section>
+
+<a href="https://github.com/rust-lang/rust/issues/91759#issuecomment-996996461">Open the status comment on GitHub →</a>
+</aside>
+</div>
+
+
+</main>
+<footer>
+Rebuilt from rfcbot's GitHub comments every hour.
+rfcbot itself remains the source of truth.
+</footer>
+</body>
+</html>

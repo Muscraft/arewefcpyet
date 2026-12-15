@@ -1,0 +1,137 @@
+use std::path::Path;
+
+use fcp_ingest::snapshot::IssueSnapshot;
+use fcp_model::{Dataset, Team};
+use snapbox::{Data, assert_data_eq, str};
+
+/// The ingest fixtures, assembled as the collector would.
+fn dataset() -> Dataset {
+    let tests = Path::new(env!("CARGO_MANIFEST_DIR")).join("../fcp-ingest/tests");
+    let read = |p: &Path| std::fs::read(p).unwrap();
+    let teams: Vec<Team> = serde_json::from_slice(&read(&tests.join("teams.json"))).unwrap();
+    let mut paths: Vec<_> = std::fs::read_dir(tests.join("fixtures"))
+        .unwrap()
+        .map(|e| e.unwrap().path())
+        .collect();
+    paths.sort();
+    let snapshots: Vec<IssueSnapshot> = paths
+        .iter()
+        .map(|p| serde_json::from_slice(&read(p)).unwrap())
+        .collect();
+    fcp_ingest::build(&snapshots, teams, Vec::new()).0
+}
+
+fn render() -> Vec<fcp_site::Page> {
+    fcp_site::render(&dataset(), "2026-12-15T00:00:00Z".parse().unwrap()).unwrap()
+}
+
+fn page(name: &str) -> String {
+    render()
+        .into_iter()
+        .find(|p| p.path == name)
+        .unwrap_or_else(|| panic!("no page {name}"))
+        .content
+}
+
+fn expected(name: &str) -> Data {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/snapshots")
+        .join(name.replace('/', "-"));
+    Data::read_from(&path, None).raw()
+}
+
+#[test]
+fn page_list() {
+    let paths: Vec<String> = render().into_iter().map(|p| p.path).collect();
+    assert_data_eq!(
+        paths.join("\n"),
+        str![[r#"
+index.html
+concerns.html
+teams/index.html
+people/index.html
+teams/T-cargo.html
+teams/T-compiler.html
+teams/T-lang.html
+teams/T-libs.html
+teams/T-rustdoc.html
+people/0xPoe.html
+people/Amanieu.html
+people/ChrisDenton.html
+people/CraftSpider.html
+people/Eh2406.html
+people/GuillaumeGomez.html
+people/Kimundi.html
+people/KodrAus.html
+people/Manishearth.html
+people/Mark-Simulacrum.html
+people/Muscraft.html
+people/Nemo157.html
+people/SimonSapin.html
+people/TaKO8Ki.html
+people/Urgau.html
+people/alexcrichton.html
+people/arlosi.html
+people/aturon.html
+people/camelid.html
+people/cramertj.html
+people/davidtwco.html
+people/dtolnay.html
+people/eddyb.html
+people/ehuss.html
+people/epage.html
+people/estebank.html
+people/fmease.html
+people/jdonszelmann.html
+people/jieyouxu.html
+people/joshtriplett.html
+people/jsha.html
+people/jyn514.html
+people/lolbinarycat.html
+people/nia-e.html
+people/nikomatsakis.html
+people/nnethercote.html
+people/notriddle.html
+people/nrc.html
+people/oli-obk.html
+people/ollie27.html
+people/petrochenkov.html
+people/pnkfelix.html
+people/ranger-ross.html
+people/scottmcm.html
+people/sfackler.html
+people/spastorino.html
+people/the8472.html
+people/thomcc.html
+people/tmandry.html
+people/traviscross.html
+people/weihanglo.html
+people/wesleywiser.html
+people/withoutboats.html
+people/yotamofek.html
+fcp/rust-lang/rust/35428.html
+fcp/rust-lang/rust/40062.html
+fcp/rust-lang/rfcs/1892.html
+fcp/rust-lang/rust/40062.html
+fcp/rust-lang/rust/72688.html
+fcp/rust-lang/rust/91759.html
+fcp/rust-lang/cargo/13313.html
+fcp/rust-lang/rust/165256.html
+fcp/rust-lang/cargo/17858.html
+style.css
+"#]]
+    );
+}
+
+#[test]
+fn pages() {
+    for name in [
+        "index.html",
+        "concerns.html",
+        "teams/T-cargo.html",
+        "people/epage.html",
+        "fcp/rust-lang/rust/91759.html",
+    ] {
+        assert_data_eq!(page(name), expected(name));
+    }
+}

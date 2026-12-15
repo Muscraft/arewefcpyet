@@ -300,9 +300,11 @@ dependencies = [
  "anyhow",
  "askama",
  "clap",
+ "fcp-ingest",
  "fcp-model",
  "jiff",
  "serde_json",
+ "snapbox",
 ]
 
 [[package]]
