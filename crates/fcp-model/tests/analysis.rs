@@ -1,7 +1,7 @@
 use fcp_model::analysis::{Index, Status, WaitingOn, approvals_needed};
 use fcp_model::{
     Action, CommentId, Concern, ConcernState, Dataset, Disposition, Fcp, IssueRef, IssueState,
-    Login, Review, Team, TeamsSource, Transition, TransitionKind,
+    Login, Person, Review, Team, TeamsSource, Transition, TransitionKind,
 };
 use jiff::Timestamp;
 use snapbox::{assert_data_eq, str};
@@ -212,4 +212,39 @@ fn index_queue_and_departed_reviewers() {
 
     let eve = Login::new("eve");
     assert_eq!(index.departed_reviewers(&data.fcps[0]), vec![&eve]);
+}
+
+/// The team API and rfcbot can spell one login differently.
+#[test]
+fn logins_differing_in_case() {
+    let proposed = fcp(
+        vec![review("alice", true), review("MarcoIeni", false)],
+        vec![concern("naming", "MarcoIeni", ConcernState::Active)],
+        vec![],
+    );
+    let data = Dataset {
+        schema_version: fcp_model::SCHEMA_VERSION,
+        as_of: ts("2026-01-06T00:00:00Z"),
+        issues: vec![],
+        fcps: vec![proposed],
+        teams: vec![Team {
+            label: "T-cargo".into(),
+            name: "Cargo".into(),
+            ping: "rust-lang/cargo".into(),
+            members: vec!["alice".into(), "marcoieni".into()],
+        }],
+        people: vec![Person {
+            login: "marcoieni".into(),
+            name: Some("Marco Ieni".into()),
+        }],
+    };
+    let index = Index::new(&data);
+
+    let queue = index.queue("marcoieni");
+    assert_eq!(queue.to_review.len(), 0);
+    assert_eq!(queue.concerns.len(), 0);
+    assert_eq!(index.teams_of("MarcoIeni").count(), 0);
+    assert!(index.person("MarcoIeni").is_none());
+    let marco = Login::new("MarcoIeni");
+    assert_eq!(index.departed_reviewers(&data.fcps[0]), vec![&marco]);
 }
