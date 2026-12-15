@@ -39,18 +39,10 @@
 {% endif %}
 
 <section aria-labelledby="decided">
-<h2 id="decided">Decisions <span class="muted" style="font-size: 16px">{{ decisions.len() }}</span></h2>
+<h2 id="decided">Decisions <span class="muted" style="font-size: 16px">{{ decision_count }}</span></h2>
 {% if decisions.is_empty() %}<p class="empty">No finished FCPs yet.</p>{% else %}
-<div class="scroll">
-<table class="t" style="min-width: 640px">
-<thead><tr><th scope="col" style="width: 16%">Issue</th><th scope="col">Title</th><th scope="col" style="width: 10%">To</th><th scope="col" style="width: 14%">Finished</th></tr></thead>
-<tbody>
-{% for d in decisions %}
-<tr><td class="mono"><a href="../{{ d.href }}">{{ d.issue }}</a></td><td>{{ d.title|safe }}</td><td><span class="chip c-sign">{{ d.disposition }}</span></td><td class="mono">{{ d.at }}</td></tr>
-{% endfor %}
-</tbody>
-</table>
-</div>
+{% call m::decisions("../", decisions) %}{% endcall %}
+{% if decision_count > decisions.len() %}<p class="empty"><a href="{{ history_href }}">All {{ decision_count }} decisions →</a></p>{% endif %}
 {% endif %}
 </section>
 {% endblock %}

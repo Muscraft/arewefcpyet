@@ -20,6 +20,8 @@ use crate::fmt::{
 
 /// Rows shown before a "show all" link would be needed.
 const LONGEST_ROWS: usize = 10;
+/// Recent decisions on a team page; the rest are on its history page.
+const RECENT_DECISIONS: usize = 10;
 
 pub(crate) struct Layout {
     /// Prefix that leads from this page back to the site root.
@@ -163,6 +165,18 @@ pub(crate) struct TeamPage {
     pub proposed: Vec<FcpRow>,
     pub followup: Vec<FcpRow>,
     pub decisions: Vec<DecisionRow>,
+    pub decision_count: usize,
+    /// The history page, relative to this one.
+    pub history_href: String,
+}
+
+#[derive(Template)]
+#[template(path = "decisions.html")]
+pub(crate) struct DecisionsPage {
+    pub layout: Layout,
+    pub name: String,
+    pub team_href: String,
+    pub decisions: Vec<DecisionRow>,
 }
 
 #[derive(Template)]
@@ -278,7 +292,11 @@ pub(crate) fn render(data: &Dataset, now: Timestamp) -> anyhow::Result<Vec<Page>
         },
     ];
     for team in &data.teams {
-        pages.push(page(&team_path(team.label.as_str()), ctx.team_page(team))?);
+        let label = team.label.as_str();
+        pages.push(page(&team_path(label), ctx.team_page(team))?);
+        if ctx.decided(label).len() > RECENT_DECISIONS {
+            pages.push(page(&history_path(label), ctx.decisions_page(team))?);
+        }
     }
     for login in ctx.people() {
         pages.push(page(
@@ -307,6 +325,10 @@ fn fcp_path(id: &IssueRef) -> String {
 
 fn team_path(label: &str) -> String {
     format!("teams/{label}.html")
+}
+
+fn history_path(label: &str) -> String {
+    format!("teams/{label}/decisions.html")
 }
 
 /// Lowercased, since logins are case-insensitive but paths are not.
@@ -668,14 +690,7 @@ impl<'a> Ctx<'a> {
             })
             .collect();
         in_fcp.sort_by_key(|(t, _)| *t);
-        let mut decided: Vec<(Timestamp, &Fcp)> = fcps
-            .iter()
-            .filter_map(|f| match f.status() {
-                Status::Finished { at } => Some((at, *f)),
-                _ => None,
-            })
-            .collect();
-        decided.sort_by_key(|(t, _)| std::cmp::Reverse(*t));
+        let decided = self.decided(label);
         // Oldest first, like the proposals: the longest left undone leads.
         let followup: Vec<&Fcp> = decided
             .iter()
@@ -748,19 +763,48 @@ impl<'a> Ctx<'a> {
             in_fcp: self.rows(in_fcp.iter().map(|(_, f)| *f)),
             proposed: self.rows(proposed),
             followup: self.rows(followup),
-            decisions: decided
-                .iter()
-                .map(|(at, f)| DecisionRow {
-                    href: fcp_path(&f.issue),
-                    issue: short_issue(&f.issue),
-                    title: self
-                        .issue(&f.issue)
-                        .map_or_else(String::new, |i| title_html(&i.title)),
-                    disposition: f.disposition.as_str(),
-                    at: date(*at),
-                })
-                .collect(),
+            decisions: self.decision_rows(&decided[..decided.len().min(RECENT_DECISIONS)]),
+            decision_count: decided.len(),
+            history_href: format!("{label}/decisions.html"),
         }
+    }
+
+    fn decisions_page(&self, team: &'a Team) -> DecisionsPage {
+        DecisionsPage {
+            layout: self.layout("../../", format!("{} decisions", team.name), "teams"),
+            name: team.name.clone(),
+            team_href: format!("../{}.html", team.label),
+            decisions: self.decision_rows(&self.decided(team.label.as_str())),
+        }
+    }
+
+    /// The team's finished FCPs, newest first.
+    fn decided(&self, label: &str) -> Vec<(Timestamp, &'a Fcp)> {
+        let mut decided: Vec<(Timestamp, &Fcp)> = self
+            .ix
+            .fcps_of_team(label)
+            .filter_map(|f| match f.status() {
+                Status::Finished { at } => Some((at, f)),
+                _ => None,
+            })
+            .collect();
+        decided.sort_by_key(|(t, _)| std::cmp::Reverse(*t));
+        decided
+    }
+
+    fn decision_rows(&self, decided: &[(Timestamp, &Fcp)]) -> Vec<DecisionRow> {
+        decided
+            .iter()
+            .map(|(at, f)| DecisionRow {
+                href: fcp_path(&f.issue),
+                issue: short_issue(&f.issue),
+                title: self
+                    .issue(&f.issue)
+                    .map_or_else(String::new, |i| title_html(&i.title)),
+                disposition: f.disposition.as_str(),
+                at: date(*at),
+            })
+            .collect()
     }
 
     fn concerns_page(&self) -> ConcernsPage {

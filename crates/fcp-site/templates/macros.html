@@ -53,3 +53,16 @@
 </table>
 </div>
 {% endmacro %}
+
+{% macro decisions(root, rows) %}
+<div class="scroll">
+<table class="t" style="min-width: 640px">
+<thead><tr><th scope="col" style="width: 16%">Issue</th><th scope="col">Title</th><th scope="col" style="width: 10%">To</th><th scope="col" style="width: 14%">Finished</th></tr></thead>
+<tbody>
+{% for d in rows.iter() %}
+<tr><td class="mono"><a href="{{ root }}{{ d.href }}">{{ d.issue }}</a></td><td>{{ d.title|safe }}</td><td><span class="chip c-sign">{{ d.disposition }}</span></td><td class="mono">{{ d.at }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% endmacro %}
