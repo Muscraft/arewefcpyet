@@ -35,9 +35,14 @@ jobs:
           git fetch --depth=1 origin data
           git worktree add --detach data FETCH_HEAD
 
+      - id: pages
+        uses: actions/configure-pages@v5
+
       # Built from snapshots each time, so ingest fixes apply without new data.
       - name: Render the site
-        run: cargo run --locked --quiet -p fcp-site -- --data data --out site
+        env:
+          BASE_URL: ${{ steps.pages.outputs.base_url }}
+        run: cargo run --locked --quiet -p fcp-site -- --data data --out site --base-url "$BASE_URL"
 
       - uses: actions/upload-pages-artifact@v5
         with:

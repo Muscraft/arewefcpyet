@@ -25,7 +25,14 @@ fn dataset() -> (Dataset, Vec<String>) {
 
 fn render() -> Vec<fcp_site::Page> {
     let (data, warnings) = dataset();
-    fcp_site::render(&data, &warnings, "2026-12-15T00:00:00Z".parse().unwrap()).unwrap()
+    let base_url = "https://example.org/fcp/";
+    fcp_site::render(
+        &data,
+        &warnings,
+        base_url,
+        "2026-12-15T00:00:00Z".parse().unwrap(),
+    )
+    .unwrap()
 }
 
 fn page(name: &str) -> String {
@@ -129,6 +136,13 @@ fcp/rust-lang/rust/156999.html
 fcp/rust-lang/rust/157734.html
 fcp/rust-lang/rust/165256.html
 fcp/rust-lang/cargo/17858.html
+feed.xml
+teams/T-cargo.xml
+teams/T-compiler.xml
+teams/T-lang.xml
+teams/T-libs.xml
+teams/T-libs-api.xml
+teams/T-rustdoc.xml
 dataset.json
 warnings.txt
 style.css
@@ -145,6 +159,7 @@ fn pages() {
         "teams/T-cargo.html",
         "people/epage.html",
         "fcp/rust-lang/rust/91759.html",
+        "teams/T-cargo.xml",
     ] {
         assert_data_eq!(page(name), expected(name));
     }

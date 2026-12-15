@@ -8,6 +8,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
 <script>try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 <link rel="stylesheet" href="{{ layout.root }}style.css">
+<link rel="alternate" type="application/atom+xml" title="All FCP activity" href="{{ layout.root }}feed.xml">
+{%- block head %}{% endblock %}
 <script src="{{ layout.root }}site.js" defer></script>
 </head>
 <body>
@@ -40,6 +42,7 @@
 <footer>
 Data as of <span class="mono">{{ layout.as_of }}</span>.
 Rebuilt from rfcbot's GitHub comments every hour:
+<a href="{{ layout.root }}feed.xml">Atom feed</a> ·
 <a href="{{ layout.root }}dataset.json">dataset.json</a> ·
 <a href="{{ layout.root }}warnings.txt">ingest warnings</a>.
 rfcbot itself remains the source of truth.

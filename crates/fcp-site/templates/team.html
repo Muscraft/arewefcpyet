@@ -1,10 +1,13 @@
 {% extends "base.html" %}
 {% import "macros.html" as m %}
+{% block head %}
+<link rel="alternate" type="application/atom+xml" title="{{ name }} FCP activity" href="{{ label }}.xml">
+{%- endblock %}
 {% block content %}
 <div>
 <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Overview</a> / <a href="index.html">Teams</a> / {{ name }}</nav>
 <h1>{{ name }} <span class="mono muted" style="font-size: 16px">{{ label }}</span></h1>
-<p class="lede">{% if unlisted %}rfcbot still serves this team, or once did, but the team API does not list it, so its roster is unknown.{% else %}{{ members }} members · rfcbot also accepts <span class="mono">@{{ ping }}</span>{% endif %}</p>
+<p class="lede">{% if unlisted %}rfcbot still serves this team, or once did, but the team API does not list it, so its roster is unknown.{% else %}{{ members }} members · rfcbot also accepts <span class="mono">@{{ ping }}</span>{% endif %} · <a href="{{ label }}.xml">Atom feed</a></p>
 </div>
 
 <section aria-label="Totals" class="stats">

@@ -319,11 +319,11 @@ fn page(path: &str, template: impl Template) -> anyhow::Result<Page> {
     })
 }
 
-fn fcp_path(id: &IssueRef) -> String {
+pub(crate) fn fcp_path(id: &IssueRef) -> String {
     format!("fcp/{}/{}.html", id.repo, id.number)
 }
 
-fn team_path(label: &str) -> String {
+pub(crate) fn team_path(label: &str) -> String {
     format!("teams/{label}.html")
 }
 

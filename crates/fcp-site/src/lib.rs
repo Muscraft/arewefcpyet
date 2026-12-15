@@ -2,6 +2,7 @@
 //!
 //! Rendering is pure: the same dataset and clock give the same pages.
 
+mod feed;
 mod fmt;
 mod pages;
 
@@ -22,13 +23,21 @@ pub const STYLE: &str = include_str!("../static/style.css");
 /// Pages work without it; it adds search and filtering.
 pub const SCRIPT: &str = include_str!("../static/site.js");
 
-/// Renders every page, and publishes `data` and `warnings` beside them
+/// Renders every page and feed, and publishes `data` and `warnings` beside them
 /// as `dataset.json` and `warnings.txt`.
 ///
+/// `base_url` is where the site will be served, ending in `/`;
+/// feeds need it for absolute links.
 /// `now` decides ages and countdowns,
 /// so it should be the build time rather than the data's `as_of`.
-pub fn render(data: &Dataset, warnings: &[String], now: Timestamp) -> anyhow::Result<Vec<Page>> {
+pub fn render(
+    data: &Dataset,
+    warnings: &[String],
+    base_url: &str,
+    now: Timestamp,
+) -> anyhow::Result<Vec<Page>> {
     let mut pages = pages::render(data, now)?;
+    pages.extend(feed::render(data, base_url)?);
     let mut dataset = serde_json::to_string_pretty(data)?;
     dataset.push('\n');
     pages.push(Page {

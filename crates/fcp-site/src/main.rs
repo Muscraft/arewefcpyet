@@ -16,6 +16,9 @@ struct Cli {
     /// Where to write the site. Existing files are overwritten, not removed.
     #[arg(long, default_value = "site")]
     out: PathBuf,
+    /// The URL the site will be served at, for absolute links in feeds.
+    #[arg(long)]
+    base_url: String,
 }
 
 fn main() -> anyhow::Result<()> {
@@ -29,7 +32,11 @@ fn main() -> anyhow::Result<()> {
     let (data, warnings) = fcp_ingest::build(&snapshots, teams, people);
     let warnings: Vec<String> = warnings.iter().map(ToString::to_string).collect();
 
-    let pages = fcp_site::render(&data, &warnings, Timestamp::now())?;
+    let mut base_url = cli.base_url;
+    if !base_url.ends_with('/') {
+        base_url.push('/');
+    }
+    let pages = fcp_site::render(&data, &warnings, &base_url, Timestamp::now())?;
     for page in &pages {
         let path = cli.out.join(&page.path);
         if let Some(parent) = path.parent() {
