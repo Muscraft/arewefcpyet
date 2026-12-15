@@ -829,17 +829,17 @@ impl<'a> Ctx<'a> {
     }
 
     fn concerns_page(&self) -> ConcernsPage {
-        let rows: Vec<ConcernRow> = self
-            .open_concerns()
-            .into_iter()
+        let concerns = self.open_concerns();
+        let rows: Vec<ConcernRow> = concerns
+            .iter()
+            .rev()
             .map(|(f, c)| self.concern_row(f, c))
             .collect();
         ConcernsPage {
             layout: self.layout("", "Open concerns", "concerns"),
             only_blockers: rows.iter().filter(|r| r.only_blocker).count(),
-            oldest: self
-                .open_concerns()
-                .into_iter()
+            oldest: concerns
+                .iter()
                 .find(|(_, c)| c.raised.is_some())
                 .map(|(f, c)| self.concern_row(f, c)),
             by_departed: rows.iter().filter(|r| r.by_left).count(),
