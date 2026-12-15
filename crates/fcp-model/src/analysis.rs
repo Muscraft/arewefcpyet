@@ -42,6 +42,18 @@ impl Status {
     }
 }
 
+/// How a finished FCP went.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Outcome {
+    /// When the comment period first started.
+    pub started_at: Timestamp,
+    pub finished_at: Timestamp,
+    /// Every box was ticked when the comment period started.
+    pub unanimous: bool,
+    /// A concern raised during the comment period sent it back to review.
+    pub reverted: bool,
+}
+
 /// What stands between an FCP and its next state.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum WaitingOn<'a> {
@@ -75,6 +87,27 @@ impl Fcp {
                     Status::Cancelled { at: t.at }
                 }
             })
+    }
+
+    /// `None` unless the FCP finished its comment period.
+    pub fn outcome(&self) -> Option<Outcome> {
+        let Status::Finished { at } = self.status() else {
+            return None;
+        };
+        let started_at = self
+            .transitions
+            .iter()
+            .find(|t| t.kind == TransitionKind::Started)?
+            .at;
+        Some(Outcome {
+            started_at,
+            finished_at: at,
+            unanimous: !self.reviews.is_empty() && self.reviews.iter().all(|r| r.approved),
+            reverted: self
+                .transitions
+                .iter()
+                .any(|t| matches!(t.kind, TransitionKind::Reverted { .. })),
+        })
     }
 
     pub fn approved_count(&self) -> usize {
