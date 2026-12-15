@@ -1,0 +1,31 @@
+{
+  "fcps": [
+    {
+      "fcp": {
+        "concerns": [],
+        "disposition": "merge",
+        "initiating_comment": 257727533,
+        "initiator": "alexcrichton",
+        "issue": {
+          "number": 35428,
+          "repo": "rust-lang/rust"
+        },
+        "proposed_at": "2016-11-01T23:48:55Z",
+        "reviews": [],
+        "status_comment": 257733213,
+        "teams": [
+          "T-libs"
+        ],
+        "teams_source": "issue_labels",
+        "transitions": [
+          {
+            "at": "2016-11-12T01:11:25Z",
+            "kind": "started"
+          }
+        ]
+      },
+      "status": "InFcp { started_at: 2016-11-12T01:11:25Z, ends_at: 2016-11-22T01:11:25Z }"
+    }
+  ],
+  "warnings": []
+}

@@ -1,0 +1,20 @@
+257727533 alexcrichton: [Propose { disposition: Merge, teams: [] }]
+257733213 rfcbot: Proposal(
+    Proposal {
+        initiator: Login(
+            "alexcrichton",
+        ),
+        disposition: Merge,
+        reviews: [],
+        concerns: [],
+    },
+)
+260090722 rfcbot: Started {
+    status_comment: Some(
+        CommentId(
+            257733213,
+        ),
+    ),
+}
+262122683 rfcbot: Other
+376867133 SimonSapin: [Propose { disposition: Merge, teams: [] }]
