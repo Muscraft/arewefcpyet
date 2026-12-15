@@ -63,7 +63,10 @@ pub fn parse(body: &str) -> BotComment {
             status_comment: comment_id_in(body),
         };
     }
-    if body.contains("The final comment period") && body.contains("is now **complete**") {
+    // Before 2017, rfcbot said only "The final comment period is now complete."
+    if body.contains("The final comment period")
+        && (body.contains("is now **complete**") || body.contains("is now complete"))
+    {
         let disposition = body
             .split_once("with a disposition to **")
             .and_then(|(_, rest)| rest.split_once("**"))

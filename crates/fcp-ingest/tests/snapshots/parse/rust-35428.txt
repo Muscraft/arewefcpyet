@@ -16,5 +16,8 @@
         ),
     ),
 }
-262122683 rfcbot: Other
+262122683 rfcbot: Finished {
+    status_comment: None,
+    disposition: None,
+}
 376867133 SimonSapin: [Propose { disposition: Merge, teams: [] }]
