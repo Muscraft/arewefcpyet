@@ -469,13 +469,6 @@ impl<'a> Ctx<'a> {
         fcps.into_iter().map(|f| self.row(f)).collect()
     }
 
-    fn rosters(&self, fcp: &Fcp) -> Vec<&'a Team> {
-        fcp.teams
-            .iter()
-            .filter_map(|t| self.ix.team(t.as_str()))
-            .collect()
-    }
-
     fn concern_row(&self, fcp: &'a Fcp, concern: &'a Concern) -> ConcernRow {
         let others = fcp.active_concerns().count() - 1;
         let needed = fcp.approvals_needed();
@@ -490,14 +483,11 @@ impl<'a> Ctx<'a> {
             ),
         };
         let raiser = concern.raised.as_ref().map(|a| &a.by);
-        let rosters = self.rosters(fcp);
         ConcernRow {
             name: concern.name.clone(),
             by: raiser.map_or_else(|| "unknown".to_owned(), |l| l.to_string()),
             by_href: raiser.map_or_else(String::new, |l| person_path(l.as_str())),
-            by_left: fcp.teams_source != TeamsSource::Unknown
-                && !rosters.is_empty()
-                && raiser.is_some_and(|l| !rosters.iter().any(|t| t.members.contains(l))),
+            by_left: raiser.is_some_and(|l| self.ix.has_left(fcp, l)),
             age: concern.raised.as_ref().map_or_else(
                 || "—".to_owned(),
                 |a| format!("{}d", thousands(days(a.at, self.now))),

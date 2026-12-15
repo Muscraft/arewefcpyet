@@ -7,10 +7,10 @@ use std::collections::HashMap;
 
 use jiff::{SignedDuration, Timestamp};
 
+use crate::TransitionKind;
 use crate::{
     Concern, ConcernState, Dataset, Fcp, Issue, IssueRef, IssueState, Login, Person, Team,
 };
-use crate::{TeamsSource, TransitionKind};
 
 /// How long the comment period lasts.
 ///
@@ -230,22 +230,29 @@ impl<'a> Index<'a> {
         queue
     }
 
+    /// The current rosters of the FCP's teams.
+    pub fn rosters(&self, fcp: &Fcp) -> Vec<&'a Team> {
+        fcp.teams
+            .iter()
+            .filter_map(|t| self.team(t.as_str()))
+            .collect()
+    }
+
+    /// Whether `login` has left every one of the FCP's teams.
+    /// False when the FCP's teams are unknown.
+    pub fn has_left(&self, fcp: &Fcp, login: &Login) -> bool {
+        let rosters = self.rosters(fcp);
+        !rosters.is_empty() && !rosters.iter().any(|t| t.members.contains(login))
+    }
+
     /// Pending reviewers who are no longer on any of the FCP's teams.
     ///
     /// rfcbot fixes the reviewer list at proposal time,
     /// so these boxes still count against the threshold.
     /// Empty when the FCP's teams are unknown.
     pub fn departed_reviewers(&self, fcp: &'a Fcp) -> Vec<&'a Login> {
-        if fcp.teams_source == TeamsSource::Unknown {
-            return Vec::new();
-        }
-        let rosters: Vec<&Team> = fcp
-            .teams
-            .iter()
-            .filter_map(|t| self.team(t.as_str()))
-            .collect();
         fcp.pending_reviewers()
-            .filter(|r| !rosters.iter().any(|t| t.members.contains(r)))
+            .filter(|r| self.has_left(fcp, r))
             .collect()
     }
 }
