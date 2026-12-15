@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cargo · Are we FCP yet?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
-<script>try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&amp;family=Fira+Mono:wght@400;500&amp;family=Fira+Sans:wght@400;500;600;700&amp;family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<script>try { const d = document.documentElement.dataset; for (const k of ["theme", "style"]) { const v = localStorage.getItem(k); if (v) d[k] = v; } } catch {}</script>
 <link rel="stylesheet" href="../style.css">
 <link rel="alternate" type="application/atom+xml" title="All FCP activity" href="../feed.xml">
 <link rel="alternate" type="application/atom+xml" title="Cargo FCP activity" href="T-cargo.xml">
@@ -132,7 +132,8 @@ Rebuilt from rfcbot's GitHub comments every hour:
 <a href="../dataset.json">dataset.json</a> ·
 <a href="../warnings.txt">ingest warnings</a>.
 rfcbot itself remains the source of truth.
-<p>Not an official Rust project site.</p>
+<p>Not an official Rust project site.
+<label class="style-pick" hidden>Theme <select><option value="">Default</option><option value="rust">After rust-lang.org</option></select></label></p>
 </footer>
 </body>
 </html>

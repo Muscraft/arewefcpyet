@@ -17,6 +17,23 @@
     stale.hidden = false;
   }
 
+  // The look, kept like the color scheme; the default has no `data-style`.
+  const pick = document.querySelector(".style-pick");
+  if (pick) {
+    const select = pick.querySelector("select");
+    select.value = document.documentElement.dataset.style || "";
+    select.addEventListener("change", () => {
+      const style = select.value;
+      try {
+        if (style) localStorage.setItem("style", style);
+        else localStorage.removeItem("style");
+      } catch {}
+      if (style) document.documentElement.dataset.style = style;
+      else delete document.documentElement.dataset.style;
+    });
+    pick.hidden = false;
+  }
+
   // An explicit choice is kept in localStorage and set as `data-theme`;
   // without one, the stylesheet follows the system.
   const toggle = document.querySelector("button.theme");

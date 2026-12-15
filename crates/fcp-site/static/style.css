@@ -36,6 +36,43 @@
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 
+/* After rust-lang.org: its typefaces and palette, in light and dark. */
+:root[data-style="rust"] {
+  --bg: light-dark(#FFFFFF, #1B2024);
+  --card: light-dark(#FFFFFF, #232A2F);
+  --ink: light-dark(#2A3439, #ECEBE8);
+  --ink-2: light-dark(#3E4A50, #CDD3D6);
+  --muted: light-dark(#5E6A70, #9DA8AE);
+  --line: light-dark(#E1E1E1, #36404A);
+  --line-2: light-dark(#ECECEC, #2E363D);
+  --head: light-dark(#F5F5F4, #2A3439);
+  --head-line: light-dark(#E1E1E1, #3A454C);
+  --hover: light-dark(#F3F3F2, #2E373D);
+  --active: light-dark(#EBEBEA, #36414A);
+  --field: light-dark(#CFCFCF, #46525A);
+  --accent: light-dark(#A72145, #FFC832);
+  --accent-ink: light-dark(#7E1934, #FFD966);
+  --prop-bg: light-dark(#FFF0C2, #4A3D12);
+  --prop-ink: light-dark(#6B4E00, #FFD966);
+  --fcp-bg: light-dark(#E3E0F2, #2E2459);
+  --fcp-ink: light-dark(#2E2459, #CFC6FF);
+  --done-bg: light-dark(#D8EEEA, #0B3F37);
+  --done-ink: light-dark(#0B7261, #8BD9C9);
+  --concern-bg: light-dark(#F6DCE3, #4A1424);
+  --concern-ink: light-dark(#A72145, #F4A3B8);
+  --left-line: light-dark(#C4C8CA, #4F5B62);
+  --pending: light-dark(#8A9498, #6F7B81);
+  --seg-concern: light-dark(#A72145, #E05A7C);
+  --seg-both: light-dark(#E7A1B3, #7D3B4E);
+  --seg-signoffs: light-dark(#8A9498, #6F7B81);
+  --seg-none: light-dark(#E1E1E1, #36404A);
+  --display: 'Alfa Slab One', Georgia, serif;
+  --text: 'Fira Sans', Helvetica, Arial, sans-serif;
+  --mono: 'Fira Mono', ui-monospace, monospace;
+}
+/* Alfa Slab One has one weight; anything bolder would be faked. */
+:root[data-style="rust"] :is(h1, h2, h3, .brand span, .stat .v) { font-weight: 400; }
+
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--text); line-height: 1.45; }
 a { color: var(--accent); text-decoration: none; }
@@ -79,6 +116,7 @@ main > *, section > *, .fcp > *, .fcp .main > * { min-width: 0; }
 .crumbs { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
 .scroll { overflow-x: auto; }
+.style-pick select { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--field); border-radius: 6px; padding: 2px 6px; }
 footer { max-width: 1200px; margin: 0 auto; padding: 0 32px 40px; font-size: 13px; color: var(--muted); }
 
 /* Totals */
