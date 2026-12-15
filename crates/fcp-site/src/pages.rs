@@ -201,6 +201,11 @@ pub(crate) struct YearRow {
     pub merge: Share,
     pub close: Share,
     pub postpone: Share,
+    /// Closed or postponed.
+    pub rejected: Share,
+    /// Bar height, in percent of the chart, so the tallest bar leaves room for its label.
+    pub height: u8,
+    pub partial: bool,
 }
 
 pub(crate) struct Share {
@@ -870,7 +875,7 @@ impl<'a> Ctx<'a> {
             overall: self.process_row("All teams".into(), String::new(), String::new(), &overall),
             recent: by_team(since),
             all_time: by_team(Timestamp::MIN),
-            years: year_rows(&finished(&mut self.fcps().iter(), Timestamp::MIN)),
+            years: year_rows(&finished(&mut self.fcps().iter(), Timestamp::MIN), self.now),
         }
     }
 
@@ -1399,10 +1404,11 @@ fn median(mut xs: Vec<i64>) -> Option<i64> {
     xs.get(xs.len() / 2).copied()
 }
 
-fn year_rows(fcps: &[(&Fcp, Outcome)]) -> Vec<YearRow> {
+fn year_rows(fcps: &[(&Fcp, Outcome)], now: Timestamp) -> Vec<YearRow> {
+    let year_of = |t| TimeZone::UTC.to_datetime(t).year();
     let mut years: BTreeMap<i16, [usize; 3]> = BTreeMap::new();
     for (f, o) in fcps {
-        let year = TimeZone::UTC.to_datetime(o.finished_at).year();
+        let year = year_of(o.finished_at);
         let i = match f.disposition {
             Disposition::Merge => 0,
             Disposition::Close => 1,
@@ -1410,9 +1416,24 @@ fn year_rows(fcps: &[(&Fcp, Outcome)]) -> Vec<YearRow> {
         };
         years.entry(year).or_default()[i] += 1;
     }
+    // Keep the chart's x-axis even.
+    if let (Some(&first), Some(&last)) = (years.keys().next(), years.keys().next_back()) {
+        for year in first..last {
+            years.entry(year).or_default();
+        }
+    }
+    let rejected = |[merge, close, postpone]: [usize; 3]| {
+        let n = merge + close + postpone;
+        if n == 0 {
+            0.0
+        } else {
+            (close + postpone) as f64 / n as f64
+        }
+    };
+    let max = years.values().copied().map(rejected).fold(0.0, f64::max);
     years
         .into_iter()
-        .map(|(year, [merge, close, postpone])| {
+        .map(|(year, counts @ [merge, close, postpone])| {
             let n = merge + close + postpone;
             YearRow {
                 year,
@@ -1420,6 +1441,13 @@ fn year_rows(fcps: &[(&Fcp, Outcome)]) -> Vec<YearRow> {
                 merge: Share::new(merge, n),
                 close: Share::new(close, n),
                 postpone: Share::new(postpone, n),
+                rejected: Share::new(close + postpone, n),
+                height: if max > 0.0 {
+                    (rejected(counts) / max * 85.0).round() as u8
+                } else {
+                    0
+                },
+                partial: year == year_of(now),
             }
         })
         .collect()

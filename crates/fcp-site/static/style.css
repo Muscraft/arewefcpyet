@@ -140,6 +140,17 @@ main > *, section > *, .fcp > *, .fcp .main > * { min-width: 0; }
 .crumbs { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
 .scroll { overflow-x: auto; }
+
+/* Bar chart */
+.chart { margin: 16px 0; }
+.chart figcaption { font-size: 14px; font-weight: 600; }
+.bars { display: flex; margin: 12px 0 8px; }
+.bars .col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+.bars .p { height: 160px; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.bars .bar { width: 60%; max-width: 24px; background: var(--accent); border-radius: 4px 4px 0 0; }
+.bars :is(.v, .x) { font-family: var(--mono); font-size: 12px; color: var(--muted); text-align: center; }
+.bars .v { margin-bottom: 4px; }
+.bars .x { border-top: 1px solid var(--line); padding-top: 6px; }
 .style-pick select { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--field); border-radius: 6px; padding: 2px 6px; }
 footer { max-width: 1200px; margin: 0 auto; padding: 0 32px 40px; font-size: 13px; color: var(--muted); }
 
@@ -214,6 +225,7 @@ a.stat:hover { border-color: var(--accent); }
 .waiting p { margin: 0 0 8px; font-size: 14px; }
 
 @media (max-width: 800px) {
+  .bars :is(.v, .x) { font-size: 10px; }
   .fcp { grid-template-columns: minmax(0, 1fr); }
   .timeline li { grid-template-columns: 1fr; gap: 2px; }
   main { padding: 24px 16px 48px; }
