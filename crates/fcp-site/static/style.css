@@ -36,42 +36,48 @@
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
 
-/* After rust-lang.org: its typefaces and palette, in light and dark. */
+/* After blog.rust-lang.org: its typefaces, palette and underlined links. */
 :root[data-style="rust"] {
-  --bg: light-dark(#FFFFFF, #1B2024);
-  --card: light-dark(#FFFFFF, #232A2F);
-  --ink: light-dark(#2A3439, #ECEBE8);
-  --ink-2: light-dark(#3E4A50, #CDD3D6);
-  --muted: light-dark(#5E6A70, #9DA8AE);
-  --line: light-dark(#E1E1E1, #36404A);
-  --line-2: light-dark(#ECECEC, #2E363D);
-  --head: light-dark(#F5F5F4, #2A3439);
-  --head-line: light-dark(#E1E1E1, #3A454C);
-  --hover: light-dark(#F3F3F2, #2E373D);
-  --active: light-dark(#EBEBEA, #36414A);
-  --field: light-dark(#CFCFCF, #46525A);
+  --bg: light-dark(#FFFFFF, #181A1B);
+  --card: light-dark(#FFFFFF, #1E2122);
+  --ink: light-dark(#222222, #D6DADB);
+  --ink-2: light-dark(#2A3439, #C3CDD2);
+  --muted: light-dark(#5E6A70, #9AA3A7);
+  --line: light-dark(#E1E1E1, #2E3234);
+  --line-2: light-dark(#ECECEC, #26292B);
+  --head: light-dark(#F7F9F9, #212426);
+  --head-line: light-dark(#E1E1E1, #33373A);
+  --hover: light-dark(#F2F4F4, #262A2C);
+  --active: light-dark(#EAEDEE, #2E3235);
+  --field: light-dark(#C3CDD2, #43484D);
   --accent: light-dark(#A72145, #FFC832);
   --accent-ink: light-dark(#7E1934, #FFD966);
-  --prop-bg: light-dark(#FFF0C2, #4A3D12);
+  --prop-bg: light-dark(#FFF0C2, #3F3412);
   --prop-ink: light-dark(#6B4E00, #FFD966);
-  --fcp-bg: light-dark(#E3E0F2, #2E2459);
+  --fcp-bg: light-dark(#E3E0F2, #2A2442);
   --fcp-ink: light-dark(#2E2459, #CFC6FF);
-  --done-bg: light-dark(#D8EEEA, #0B3F37);
+  --done-bg: light-dark(#D8EEEA, #10332D);
   --done-ink: light-dark(#0B7261, #8BD9C9);
-  --concern-bg: light-dark(#F6DCE3, #4A1424);
+  --concern-bg: light-dark(#F6DCE3, #3F1824);
   --concern-ink: light-dark(#A72145, #F4A3B8);
-  --left-line: light-dark(#C4C8CA, #4F5B62);
-  --pending: light-dark(#8A9498, #6F7B81);
+  --left-line: light-dark(#C3CDD2, #4F5559);
+  --pending: light-dark(#8A9498, #6F777B);
   --seg-concern: light-dark(#A72145, #E05A7C);
   --seg-both: light-dark(#E7A1B3, #7D3B4E);
-  --seg-signoffs: light-dark(#8A9498, #6F7B81);
-  --seg-none: light-dark(#E1E1E1, #36404A);
-  --display: 'Alfa Slab One', Georgia, serif;
+  --seg-signoffs: light-dark(#8A9498, #6F777B);
+  --seg-none: light-dark(#E1E1E1, #2E3234);
+  --display: 'Alfa Slab One', serif;
   --text: 'Fira Sans', Helvetica, Arial, sans-serif;
-  --mono: 'Fira Mono', ui-monospace, monospace;
+  /* The blog sets no code face, leaving the browser's monospace. */
+  --mono: ui-monospace, monospace;
 }
 /* Alfa Slab One has one weight; anything bolder would be faked. */
 :root[data-style="rust"] :is(h1, h2, h3, .brand span, .stat .v) { font-weight: 400; }
+/* Links in the text color, told apart by an underline. */
+:root[data-style="rust"] a { color: light-dark(#2A3439, #D5CBC6); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+:root[data-style="rust"] a:hover { color: var(--accent); }
+:root[data-style="rust"] :is(.brand, .nav a, a.stat) { text-decoration: none; }
+:root[data-style="rust"] a.stat { color: inherit; }
 
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--text); line-height: 1.45; }
