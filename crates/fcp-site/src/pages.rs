@@ -21,6 +21,8 @@ use crate::fmt::{
 
 const LONGEST_ROWS: usize = 10;
 const RECENT_DECISIONS: usize = 10;
+/// Fewer FCPs in a year than this make its share too noisy to chart.
+const CHARTED_FROM: usize = 10;
 
 pub(crate) struct Layout {
     /// Prefix that leads from this page back to the site root.
@@ -203,6 +205,7 @@ pub(crate) struct YearRow {
     pub postpone: Share,
     /// Closed or postponed.
     pub rejected: Share,
+    pub charted: bool,
     /// Bar height, in percent of the chart, so the tallest bar leaves room for its label.
     pub height: u8,
 }
@@ -1437,7 +1440,13 @@ fn year_rows(fcps: &[(&Fcp, Outcome)]) -> Vec<YearRow> {
             (close + postpone) as f64 / n as f64
         }
     };
-    let max = years.values().copied().map(rejected).fold(0.0, f64::max);
+    let charted = |[merge, close, postpone]: [usize; 3]| merge + close + postpone >= CHARTED_FROM;
+    let max = years
+        .values()
+        .copied()
+        .filter(|&c| charted(c))
+        .map(rejected)
+        .fold(0.0, f64::max);
     years
         .into_iter()
         .map(|(year, counts @ [merge, close, postpone])| {
@@ -1449,6 +1458,7 @@ fn year_rows(fcps: &[(&Fcp, Outcome)]) -> Vec<YearRow> {
                 close: Share::new(close, n),
                 postpone: Share::new(postpone, n),
                 rejected: Share::new(close + postpone, n),
+                charted: charted(counts),
                 height: if max > 0.0 {
                     (rejected(counts) / max * 85.0).round() as u8
                 } else {
