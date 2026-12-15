@@ -169,6 +169,7 @@ fn pages() {
     for name in [
         "index.html",
         "concerns.html",
+        "process.html",
         "teams/T-cargo.html",
         "people/epage.html",
         "fcp/rust-lang/rust/91759.html",
