@@ -76,6 +76,8 @@ dependencies = [
  "fcp-model",
  "jiff",
  "serde",
+ "serde_json",
+ "snapbox",
 ]
 
 [[package]]

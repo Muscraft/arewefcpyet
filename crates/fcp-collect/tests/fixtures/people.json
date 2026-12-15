@@ -1,0 +1,16 @@
+{
+  "people": {
+    "weihanglo": {
+      "name": "Weihang Lo",
+      "email": "placeholder@example.com",
+      "github_id": 1,
+      "github_sponsors": false
+    },
+    "nameless": {
+      "name": null,
+      "email": null,
+      "github_id": 2,
+      "github_sponsors": false
+    }
+  }
+}

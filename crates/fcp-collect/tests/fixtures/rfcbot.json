@@ -1,0 +1,30 @@
+{
+  "teams": {
+    "T-cargo": {
+      "name": "Cargo",
+      "ping": "rust-lang/cargo",
+      "members": [
+        "0xPoe",
+        "Eh2406",
+        "Muscraft",
+        "arlosi",
+        "epage",
+        "joshtriplett",
+        "ranger-ross",
+        "weihanglo"
+      ]
+    },
+    "T-lang": {
+      "name": "Language",
+      "ping": "rust-lang/lang",
+      "members": [
+        "joshtriplett",
+        "nikomatsakis",
+        "scottmcm",
+        "tmandry",
+        "traviscross"
+      ]
+    }
+  },
+  "all_members": []
+}
