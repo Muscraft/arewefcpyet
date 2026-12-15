@@ -5,9 +5,9 @@ use anyhow::{Context as _, bail};
 use clap::{Parser, Subcommand};
 use fcp_collect::convert::{self, People, RfcbotTeams};
 use fcp_collect::github::{GitHub, RateLimited, SEARCH_CAP};
-use fcp_collect::store::Store;
 use fcp_ingest::assemble::assemble;
 use fcp_model::{Person, Repo, Team};
+use fcp_store::Store;
 use jiff::{SignedDuration, Timestamp};
 
 const TEAM_API: &str = "https://team-api.infra.rust-lang.org/v1";

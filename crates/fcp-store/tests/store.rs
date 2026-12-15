@@ -1,8 +1,8 @@
 use std::path::PathBuf;
 
-use fcp_collect::store::Store;
 use fcp_ingest::snapshot::IssueSnapshot;
 use fcp_model::{IssueKind, IssueState, Repo};
+use fcp_store::Store;
 
 fn dir(name: &str) -> PathBuf {
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(name);
