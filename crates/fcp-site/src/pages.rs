@@ -294,7 +294,7 @@ pub(crate) fn render(data: &Dataset, now: Timestamp) -> anyhow::Result<Vec<Page>
     for team in &data.teams {
         let label = team.label.as_str();
         pages.push(page(&team_path(label), ctx.team_page(team))?);
-        if ctx.decided(label).len() > RECENT_DECISIONS {
+        if ctx.decided(ctx.ix.fcps_of_team(label)).len() > RECENT_DECISIONS {
             pages.push(page(&history_path(label), ctx.decisions_page(team))?);
         }
     }
@@ -636,14 +636,7 @@ impl<'a> Ctx<'a> {
             ),
             in_fcp: in_fcp.len(),
             ending_week: in_fcp.iter().filter(|(t, _)| *t <= week).count(),
-            followup: self
-                .fcps()
-                .iter()
-                .filter(|f| {
-                    f.waiting_on(self.issue_state(f))
-                        .contains(&WaitingOn::Followup)
-                })
-                .count(),
+            followup: self.followup(&self.decided(self.fcps().iter())).len(),
             concerns: proposed.iter().map(|f| f.active_concerns().count()).sum(),
             concern_fcps: only_concern + both,
             breakdown,
@@ -690,17 +683,8 @@ impl<'a> Ctx<'a> {
             })
             .collect();
         in_fcp.sort_by_key(|(t, _)| *t);
-        let decided = self.decided(label);
-        // Oldest first, like the proposals: the longest left undone leads.
-        let followup: Vec<&Fcp> = decided
-            .iter()
-            .rev()
-            .map(|(_, f)| *f)
-            .filter(|f| {
-                f.waiting_on(self.issue_state(f))
-                    .contains(&WaitingOn::Followup)
-            })
-            .collect();
+        let decided = self.decided(fcps.iter().copied());
+        let followup = self.followup(&decided);
 
         let members: Vec<&Login> = if team.unlisted {
             // No roster to go by: list whoever rfcbot asked on the live proposals.
@@ -774,15 +758,13 @@ impl<'a> Ctx<'a> {
             layout: self.layout("../../", format!("{} decisions", team.name), "teams"),
             name: team.name.clone(),
             team_href: format!("../{}.html", team.label),
-            decisions: self.decision_rows(&self.decided(team.label.as_str())),
+            decisions: self.decision_rows(&self.decided(self.ix.fcps_of_team(team.label.as_str()))),
         }
     }
 
-    /// The team's finished FCPs, newest first.
-    fn decided(&self, label: &str) -> Vec<(Timestamp, &'a Fcp)> {
-        let mut decided: Vec<(Timestamp, &Fcp)> = self
-            .ix
-            .fcps_of_team(label)
+    /// The finished ones among `fcps`, newest first.
+    fn decided(&self, fcps: impl Iterator<Item = &'a Fcp>) -> Vec<(Timestamp, &'a Fcp)> {
+        let mut decided: Vec<(Timestamp, &Fcp)> = fcps
             .filter_map(|f| match f.status() {
                 Status::Finished { at } => Some((at, f)),
                 _ => None,
@@ -790,6 +772,20 @@ impl<'a> Ctx<'a> {
             .collect();
         decided.sort_by_key(|(t, _)| std::cmp::Reverse(*t));
         decided
+    }
+
+    /// Those of `decided` whose issue is still open, oldest first:
+    /// the longest left undone leads.
+    fn followup(&self, decided: &[(Timestamp, &'a Fcp)]) -> Vec<&'a Fcp> {
+        decided
+            .iter()
+            .rev()
+            .map(|(_, f)| *f)
+            .filter(|f| {
+                f.waiting_on(self.issue_state(f))
+                    .contains(&WaitingOn::Followup)
+            })
+            .collect()
     }
 
     fn decision_rows(&self, decided: &[(Timestamp, &Fcp)]) -> Vec<DecisionRow> {
