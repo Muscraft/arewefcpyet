@@ -15,22 +15,6 @@
     stale.hidden = false;
   }
 
-  const pick = document.querySelector(".style-pick");
-  if (pick) {
-    const select = pick.querySelector("select");
-    select.value = document.documentElement.dataset.style || "";
-    select.addEventListener("change", () => {
-      const style = select.value;
-      try {
-        if (style) localStorage.setItem("style", style);
-        else localStorage.removeItem("style");
-      } catch {}
-      if (style) document.documentElement.dataset.style = style;
-      else delete document.documentElement.dataset.style;
-    });
-    pick.hidden = false;
-  }
-
   const toggle = document.querySelector("button.theme");
   if (toggle) {
     const html = document.documentElement;
