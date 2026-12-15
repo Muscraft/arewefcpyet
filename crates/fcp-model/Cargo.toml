@@ -3,6 +3,7 @@ name = "fcp-model"
 version = "0.0.0"
 description = "Domain model of Rust project final comment periods"
 edition.workspace = true
+license.workspace = true
 publish.workspace = true
 
 [dependencies]

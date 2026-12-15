@@ -3,6 +3,7 @@ name = "fcp-store"
 version = "0.0.0"
 description = "Reads and writes the data directory"
 edition.workspace = true
+license.workspace = true
 publish.workspace = true
 
 [dependencies]

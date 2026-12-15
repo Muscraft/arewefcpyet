@@ -3,6 +3,7 @@ name = "fcp-ingest"
 version = "0.0.0"
 description = "Reconstructs FCPs from rfcbot's GitHub comments"
 edition.workspace = true
+license.workspace = true
 publish.workspace = true
 
 [dependencies]

@@ -30,3 +30,22 @@ Not an official Rust project site.
 GITHUB_TOKEN=... cargo run -p fcp-collect -- --data data fetch
 cargo run -p fcp-site -- --data data --out site --base-url http://localhost:8000/
 ```
+
+## License
+
+arewefcpyet is primarily distributed under the terms of both the MIT license
+and the Apache License (Version 2.0).
+
+See [LICENSE-APACHE](LICENSE-APACHE) and [LICENSE-MIT](LICENSE-MIT) for details.
+
+### Third party content
+
+The site serves Fira Sans, Fira Mono and Alfa Slab One,
+licensed under the SIL Open Font License, Version 1.1.
+See [OFL.txt](crates/fcp-site/static/fonts/OFL.txt) for details.
+
+Ferris, by Karen Rustad Tölva, is dedicated to the public domain
+([rustacean.net](https://rustacean.net/)).
+
+The `data` branch quotes GitHub comments,
+which remain their authors' and are not covered by the licenses above.
