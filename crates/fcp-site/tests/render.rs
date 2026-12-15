@@ -58,6 +58,7 @@ fn page_list() {
         str![[r#"
 index.html
 concerns.html
+followup.html
 teams/index.html
 people/index.html
 search.json

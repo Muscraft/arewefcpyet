@@ -11,9 +11,9 @@
 </div>
 
 <section aria-label="Totals" class="stats">
-<div class="stat"><div class="k">Proposed <span class="chip c-prop">collecting sign-offs</span></div><div class="v">{{ proposed.len() }}</div><div class="s">{{ median_wait }}</div></div>
-<div class="stat"><div class="k">In FCP <span class="chip c-fcp">10-day clock</span></div><div class="v">{{ in_fcp.len() }}</div><div class="s">{{ next_end }}</div></div>
-<div class="stat"><div class="k">Open concerns <span class="chip c-concern">blocking</span></div><div class="v">{{ concerns }}</div><div class="s">{% if reverted == 0 %}none went back from FCP{% else %}{{ reverted }} went back from FCP over one{% endif %}{% if concerns > 0 %} · <a href="../concerns.html#team={{ label }}">see them</a>{% endif %}</div></div>
+<a class="stat" href="#proposed"><div class="k">Proposed <span class="chip c-prop">collecting sign-offs</span></div><div class="v">{{ proposed.len() }}</div><div class="s">{{ median_wait }}</div></a>
+<a class="stat" href="#infcp"><div class="k">In FCP <span class="chip c-fcp">10-day clock</span></div><div class="v">{{ in_fcp.len() }}</div><div class="s">{{ next_end }}</div></a>
+<a class="stat" href="../concerns.html#team={{ label }}"><div class="k">Open concerns <span class="chip c-concern">blocking</span></div><div class="v">{{ concerns }}</div><div class="s">{% if reverted == 0 %}none went back from FCP{% else %}{{ reverted }} went back from FCP over one{% endif %}</div></a>
 </section>
 
 <section aria-labelledby="roster">
@@ -22,24 +22,20 @@
 {% call m::people("../", roster, false) %}{% endcall %}
 </section>
 
-{% if !in_fcp.is_empty() %}
 <section aria-labelledby="infcp">
 <h2 id="infcp">In FCP</h2>
-{% call m::running("../", in_fcp, false, "Ends") %}{% endcall %}
+{% if in_fcp.is_empty() %}<p class="empty">No comment period is running.</p>{% else %}{% call m::running("../", in_fcp, false, "Ends") %}{% endcall %}{% endif %}
 </section>
-{% endif %}
 
 <section aria-labelledby="proposed">
 <h2 id="proposed">Proposed, oldest first</h2>
 {% if proposed.is_empty() %}<p class="empty">Nothing is collecting sign-offs.</p>{% else %}{% call m::proposals("../", proposed, false) %}{% endcall %}{% endif %}
 </section>
 
-{% if !followup.is_empty() %}
 <section aria-labelledby="followup">
 <h2 id="followup">Finished, issue still open</h2>
-{% call m::running("../", followup, false, "Finished") %}{% endcall %}
+{% if followup.is_empty() %}<p class="empty">Every decision has been carried out.</p>{% else %}{% call m::running("../", followup, false, "Finished") %}{% endcall %}{% endif %}
 </section>
-{% endif %}
 
 <section aria-labelledby="decided">
 <h2 id="decided">Decisions <span class="muted" style="font-size: 16px">{{ decision_count }}</span></h2>

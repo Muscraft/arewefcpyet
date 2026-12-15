@@ -10,9 +10,9 @@
 </div>
 
 <section aria-label="Summary" class="stats">
-<div class="stat"><div class="k">Sign-off awaited</div><div class="v">{{ to_review.len() }}</div></div>
-<div class="stat"><div class="k">Open concerns</div><div class="v">{{ concerns.len() }}</div></div>
-<div class="stat"><div class="k">Live proposals</div><div class="v">{{ proposed.len() }}</div><div class="s">{{ decided }} past proposals decided</div></div>
+<a class="stat" href="#review"><div class="k">Sign-off awaited</div><div class="v">{{ to_review.len() }}</div></a>
+<a class="stat" href="#mine"><div class="k">Open concerns</div><div class="v">{{ concerns.len() }}</div></a>
+<a class="stat" href="#props"><div class="k">Live proposals</div><div class="v">{{ proposed.len() }}</div><div class="s">{{ decided }} past proposals decided</div></a>
 </section>
 
 <section aria-labelledby="review">
