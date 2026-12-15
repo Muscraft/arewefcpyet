@@ -38,8 +38,52 @@
 }
 :root[data-theme="light"] { color-scheme: light; }
 :root[data-theme="dark"] { color-scheme: dark; }
+/* After crates.io, with darker greens and greys for contrast. */
+:root[data-style="crates"] {
+  --bg: light-dark(#F9F7EC, #313030);
+  --card: light-dark(#FFFFFF, #141413);
+  --ink: light-dark(#383838, #F9F7EC);
+  --ink-2: light-dark(#454545, #E4E2D6);
+  --muted: light-dark(#6B6B6B, #A6A6A6);
+  --line: light-dark(#D5D3CB, #474644);
+  --line-2: light-dark(#E8E6DC, #2A2A29);
+  --head: light-dark(#EDEBDD, #1F1F1E);
+  --head-line: light-dark(#D5D3CB, #474644);
+  --hover: light-dark(#F3F1E4, #252524);
+  --active: light-dark(#EDEBDD, #2D2D2C);
+  --field: light-dark(#D5D3CB, #666561);
+  --accent: light-dark(#007940, #04DA75);
+  --accent-ink: light-dark(#005C30, #00F27F);
+  --prop-bg: light-dark(#FFF1CC, #4C4329);
+  --prop-ink: light-dark(#55410F, #FFCB33);
+  --fcp-bg: light-dark(#E6E2F5, #2B2545);
+  --fcp-ink: light-dark(#2E2259, #CFC6FF);
+  --done-bg: light-dark(#DCEFD8, #1F3A1C);
+  --done-ink: light-dark(#3B6836, #9BD68F);
+  --concern-bg: light-dark(#FFEDD5, #431A0A);
+  --concern-ink: light-dark(#9A3412, #FDBA74);
+  --left-line: light-dark(#D5D3CB, #666561);
+  --pending: light-dark(#858585, #7A7A7A);
+  --seg-concern: light-dark(#EA580C, #F97316);
+  --seg-both: light-dark(#FDBA74, #9A3412);
+  --seg-signoffs: light-dark(#A6A6A6, #6E6E6E);
+  --seg-none: light-dark(#E3E1D6, #3A3938);
+  --display: 'Fira Sans', sans-serif;
+  --text: 'Fira Sans', sans-serif;
+  --mono: 'Fira Mono', ui-monospace, monospace;
+  --display-weight: 600;
+  --link: var(--accent);
+}
+:root[data-style="crates"] a { text-decoration: none; }
+:root[data-style="crates"] a:hover { color: var(--accent-ink); }
+:root[data-style="crates"] .top { background: light-dark(hsl(115 31% 20%), #141413); border-color: transparent; }
+:root[data-style="crates"] :is(.brand, .nav a) { color: #F9F7EC; }
+:root[data-style="crates"] .nav a:hover { background: hsl(0 0% 100% / .1); }
+:root[data-style="crates"] .nav a.on { background: hsl(0 0% 100% / .18); }
+:root[data-style="crates"] .find { color: #C9C7BC; }
 
 /* See fonts/OFL.txt. SemiBold also serves bold, which the blog does not ship. */
+@font-face { font-family: "Fira Mono"; font-weight: 400 500; font-display: swap; src: url("fonts/FiraMono-Regular.woff2") format("woff2"); }
 @font-face { font-family: "Alfa Slab One"; font-weight: 400; font-display: swap; src: url("fonts/AlfaSlabOne-Regular.latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
 @font-face { font-family: "Alfa Slab One"; font-weight: 400; font-display: swap; src: url("fonts/AlfaSlabOne-Regular.latin-ext.woff2") format("woff2"); unicode-range: U+0100-024F, U+0259, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "Fira Sans"; font-weight: 400 500; font-display: swap; src: url("fonts/FiraSans-Regular.latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -93,6 +137,7 @@ main > *, section > *, .fcp > *, .fcp .main > * { min-width: 0; }
 .crumbs { font-size: 14px; color: var(--muted); margin-bottom: 10px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px 22px; }
 .scroll { overflow-x: auto; }
+.style-pick select { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--field); border-radius: 6px; padding: 2px 6px; }
 footer { max-width: 1200px; margin: 0 auto; padding: 0 32px 40px; font-size: 13px; color: var(--muted); }
 
 /* Totals */

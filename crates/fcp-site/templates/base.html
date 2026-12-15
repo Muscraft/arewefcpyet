@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ layout.title }} · Are we FCP yet?</title>
-<script>try { const v = localStorage.getItem("theme"); if (v) document.documentElement.dataset.theme = v; } catch {}</script>
+<script>try { const d = document.documentElement.dataset; for (const k of ["theme", "style"]) { const v = localStorage.getItem(k); if (v) d[k] = v; } } catch {}</script>
 <link rel="stylesheet" href="{{ layout.root }}style.css">
 <link rel="alternate" type="application/atom+xml" title="All FCP activity" href="{{ layout.root }}feed.xml">
 {%- block head %}{% endblock %}
@@ -45,7 +45,8 @@ Rebuilt from rfcbot's GitHub comments every hour:
 <a href="{{ layout.root }}dataset.json">dataset.json</a> ·
 <a href="{{ layout.root }}warnings.txt">ingest warnings</a>.
 rfcbot itself remains the source of truth.
-<p>Not an official Rust project site.</p>
+<p>Not an official Rust project site.
+<label class="style-pick" hidden>Theme <select><option value="">Rust</option><option value="crates">crates.io</option></select></label></p>
 </footer>
 </body>
 </html>

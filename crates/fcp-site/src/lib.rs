@@ -32,6 +32,7 @@ const ASSETS: &[(&str, &[u8])] = &[
     asset!("ferris.svg"),
     asset!("fonts/AlfaSlabOne-Regular.latin.woff2"),
     asset!("fonts/AlfaSlabOne-Regular.latin-ext.woff2"),
+    asset!("fonts/FiraMono-Regular.woff2"),
     asset!("fonts/FiraSans-Regular.latin.woff2"),
     asset!("fonts/FiraSans-Regular.latin-ext.woff2"),
     asset!("fonts/FiraSans-SemiBold.latin.woff2"),

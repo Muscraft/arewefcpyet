@@ -151,6 +151,7 @@ site.js
 ferris.svg
 fonts/AlfaSlabOne-Regular.latin.woff2
 fonts/AlfaSlabOne-Regular.latin-ext.woff2
+fonts/FiraMono-Regular.woff2
 fonts/FiraSans-Regular.latin.woff2
 fonts/FiraSans-Regular.latin-ext.woff2
 fonts/FiraSans-SemiBold.latin.woff2
