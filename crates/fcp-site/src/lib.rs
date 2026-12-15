@@ -23,22 +23,22 @@ pub const STYLE: &str = include_str!("../static/style.css");
 /// Pages work without it; it adds search and filtering.
 pub const SCRIPT: &str = include_str!("../static/site.js");
 
-macro_rules! font {
-    ($name:literal) => {
-        ($name, include_bytes!(concat!("../static/fonts/", $name)))
+macro_rules! asset {
+    ($path:literal) => {
+        ($path, include_bytes!(concat!("../static/", $path)))
     };
 }
 
-/// The Rust theme's fonts, from blog.rust-lang.org, served under `fonts/`
-/// with their licence, so the theme needs no third-party request.
-const FONTS: &[(&str, &[u8])] = &[
-    font!("AlfaSlabOne-Regular.latin.woff2"),
-    font!("AlfaSlabOne-Regular.latin-ext.woff2"),
-    font!("FiraSans-Regular.latin.woff2"),
-    font!("FiraSans-Regular.latin-ext.woff2"),
-    font!("FiraSans-SemiBold.latin.woff2"),
-    font!("FiraSans-SemiBold.latin-ext.woff2"),
-    font!("OFL.txt"),
+/// Files served as they are: Ferris, and the Rust theme's fonts with their licence.
+const ASSETS: &[(&str, &[u8])] = &[
+    asset!("ferris.svg"),
+    asset!("fonts/AlfaSlabOne-Regular.latin.woff2"),
+    asset!("fonts/AlfaSlabOne-Regular.latin-ext.woff2"),
+    asset!("fonts/FiraSans-Regular.latin.woff2"),
+    asset!("fonts/FiraSans-Regular.latin-ext.woff2"),
+    asset!("fonts/FiraSans-SemiBold.latin.woff2"),
+    asset!("fonts/FiraSans-SemiBold.latin-ext.woff2"),
+    asset!("fonts/OFL.txt"),
 ];
 
 /// Renders every page and feed, and publishes `data` and `warnings` beside them
@@ -80,8 +80,8 @@ pub fn render(
         path: "site.js".to_owned(),
         content: SCRIPT.into(),
     });
-    pages.extend(FONTS.iter().map(|(name, bytes)| Page {
-        path: format!("fonts/{name}"),
+    pages.extend(ASSETS.iter().map(|(path, bytes)| Page {
+        path: (*path).to_owned(),
         content: bytes.to_vec(),
     }));
     Ok(pages)

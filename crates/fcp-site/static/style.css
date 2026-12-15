@@ -182,6 +182,9 @@ a.stat:hover { border-color: var(--accent); }
 .seg-signoffs { background: var(--seg-signoffs); }
 .seg-none { background: var(--seg-none); }
 .brand svg { color: var(--accent); }
+.ferris { display: none; }
+:root[data-style="rust"] .brand svg { display: none; }
+:root[data-style="rust"] .ferris { display: block; width: 42px; height: 28px; background: url("ferris.svg") center / contain no-repeat; }
 .icon-ok { color: var(--done-ink); }
 .icon-pending { color: var(--pending); }
 .theme { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--field); border-radius: 8px; background: var(--card); color: var(--ink-2); cursor: pointer; }

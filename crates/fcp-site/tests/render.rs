@@ -148,6 +148,7 @@ dataset.json
 warnings.txt
 style.css
 site.js
+ferris.svg
 fonts/AlfaSlabOne-Regular.latin.woff2
 fonts/AlfaSlabOne-Regular.latin-ext.woff2
 fonts/FiraSans-Regular.latin.woff2
