@@ -676,14 +676,16 @@ impl<'a> Ctx<'a> {
             })
             .collect();
         decided.sort_by_key(|(t, _)| std::cmp::Reverse(*t));
-        let followup = fcps
+        // Oldest first, like the proposals: the longest left undone leads.
+        let followup: Vec<&Fcp> = decided
             .iter()
-            .copied()
+            .rev()
+            .map(|(_, f)| *f)
             .filter(|f| {
                 f.waiting_on(self.issue_state(f))
                     .contains(&WaitingOn::Followup)
             })
-            .collect::<Vec<_>>();
+            .collect();
 
         let members: Vec<&Login> = if team.unlisted {
             // No roster to go by: list whoever rfcbot asked on the live proposals.
