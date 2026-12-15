@@ -8,9 +8,10 @@ use std::collections::{BTreeMap, BTreeSet};
 use askama::Template;
 use fcp_model::analysis::{Index, Outcome, Status, WaitingOn};
 use fcp_model::{
-    Concern, ConcernState, Dataset, Fcp, Issue, IssueRef, IssueState, Login, Team, TeamsSource,
-    TransitionKind,
+    Concern, ConcernState, Dataset, Disposition, Fcp, Issue, IssueRef, IssueState, Login, Team,
+    TeamsSource, TransitionKind,
 };
+use jiff::tz::TimeZone;
 use jiff::{SignedDuration, Timestamp};
 
 use crate::Page;
@@ -190,6 +191,30 @@ pub(crate) struct ProcessPage {
     pub overall: ProcessRow,
     pub recent: Vec<ProcessRow>,
     pub all_time: Vec<ProcessRow>,
+    pub years: Vec<YearRow>,
+}
+
+/// FCPs whose comment period ended in one year, by disposition.
+pub(crate) struct YearRow {
+    pub year: i16,
+    pub decided: usize,
+    pub merge: Share,
+    pub close: Share,
+    pub postpone: Share,
+}
+
+pub(crate) struct Share {
+    pub percent: String,
+    pub of: String,
+}
+
+impl Share {
+    fn new(k: usize, n: usize) -> Self {
+        Self {
+            percent: percent(k, n),
+            of: format!("{k} of {n}"),
+        }
+    }
 }
 
 /// Finished FCPs of one team, or of all of them.
@@ -840,6 +865,7 @@ impl<'a> Ctx<'a> {
             overall: process_row("All teams".into(), String::new(), String::new(), &overall),
             recent: by_team(since),
             all_time: by_team(Timestamp::MIN),
+            years: year_rows(&finished(&mut self.fcps().iter(), Timestamp::MIN)),
         }
     }
 
@@ -1339,6 +1365,32 @@ fn process_row(name: String, href: String, label: String, fcps: &[(&Fcp, Outcome
         reverted: percent(reverted, n),
         reverted_of: format!("{reverted} of {n}"),
     }
+}
+
+fn year_rows(fcps: &[(&Fcp, Outcome)]) -> Vec<YearRow> {
+    let mut years: BTreeMap<i16, [usize; 3]> = BTreeMap::new();
+    for (f, o) in fcps {
+        let year = TimeZone::UTC.to_datetime(o.finished_at).year();
+        let i = match f.disposition {
+            Disposition::Merge => 0,
+            Disposition::Close => 1,
+            Disposition::Postpone => 2,
+        };
+        years.entry(year).or_default()[i] += 1;
+    }
+    years
+        .into_iter()
+        .map(|(year, [merge, close, postpone])| {
+            let n = merge + close + postpone;
+            YearRow {
+                year,
+                decided: n,
+                merge: Share::new(merge, n),
+                close: Share::new(close, n),
+                postpone: Share::new(postpone, n),
+            }
+        })
+        .collect()
 }
 
 fn percent(k: usize, n: usize) -> String {
