@@ -13,6 +13,14 @@ pub struct Team {
     /// An FCP freezes its reviewers when proposed,
     /// so the two can differ.
     pub members: Vec<Login>,
+    /// Known only from issue labels because the team API does not list it,
+    /// so `ping` and `members` are empty rather than known.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub unlisted: bool,
+}
+
+fn is_false(b: &bool) -> bool {
+    !b
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

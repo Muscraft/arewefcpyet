@@ -4,7 +4,7 @@
 <div>
 <nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Overview</a> / <a href="index.html">Teams</a> / {{ name }}</nav>
 <h1>{{ name }} <span class="mono muted" style="font-size: 16px">{{ label }}</span></h1>
-<p class="lede">{{ members }} members · rfcbot also accepts <span class="mono">@{{ ping }}</span></p>
+<p class="lede">{% if unlisted %}rfcbot still serves this team, or once did, but the team API does not list it, so its roster is unknown.{% else %}{{ members }} members · rfcbot also accepts <span class="mono">@{{ ping }}</span>{% endif %}</p>
 </div>
 
 <section aria-label="Totals" class="stats">
@@ -15,7 +15,7 @@
 
 <section aria-labelledby="roster">
 <h2 id="roster">Who holds what</h2>
-<p class="empty">Counts cover this team's live proposals. An unticked box is often deliberate; this is a queue, not a ranking.</p>
+<p class="empty">Counts cover this team's live proposals{% if unlisted %}, and the people are the reviewers rfcbot named on them{% endif %}. An unticked box is often deliberate; this is a queue, not a ranking.</p>
 {% call m::people("../", roster, false) %}{% endcall %}
 </section>
 

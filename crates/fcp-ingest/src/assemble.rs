@@ -343,7 +343,7 @@ fn match_team<'t>(teams: &'t [Team], arg: &str) -> Option<&'t Team> {
     let ping = arg.strip_prefix('@').unwrap_or(arg);
     teams.iter().find(|t| {
         let label = t.label.as_str();
-        label.strip_prefix("T-").unwrap_or(label) == bare || t.ping == ping
+        label.strip_prefix("T-").unwrap_or(label) == bare || (!t.ping.is_empty() && t.ping == ping)
     })
 }
 

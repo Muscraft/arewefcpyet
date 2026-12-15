@@ -78,7 +78,8 @@ pub(crate) struct TeamRow {
     pub href: String,
     pub name: String,
     pub label: String,
-    pub members: usize,
+    /// A count, or a dash when the roster is unknown.
+    pub members: String,
     pub proposed: usize,
     pub in_fcp: usize,
     pub concerns: usize,
@@ -152,6 +153,7 @@ pub(crate) struct TeamPage {
     pub label: String,
     pub ping: String,
     pub members: usize,
+    pub unlisted: bool,
     pub median_wait: String,
     pub next_end: String,
     pub concerns: usize,
@@ -516,7 +518,11 @@ impl<'a> Ctx<'a> {
             href: team_path(team.label.as_str()),
             name: team.name.clone(),
             label: team.label.to_string(),
-            members: team.members.len(),
+            members: if team.unlisted {
+                "—".to_owned()
+            } else {
+                team.members.len().to_string()
+            },
             proposed: fcps
                 .iter()
                 .filter(|f| f.status() == Status::Proposed)
@@ -679,9 +685,21 @@ impl<'a> Ctx<'a> {
             })
             .collect::<Vec<_>>();
 
-        let mut roster: Vec<PersonRow> = team
-            .members
-            .iter()
+        let members: Vec<&Login> = if team.unlisted {
+            // No roster to go by: list whoever rfcbot asked on the live proposals.
+            let mut asked: Vec<&Login> = fcps
+                .iter()
+                .filter(|f| f.status().is_live())
+                .flat_map(|f| f.reviews.iter().map(|r| &r.reviewer))
+                .collect();
+            asked.sort();
+            asked.dedup();
+            asked
+        } else {
+            team.members.iter().collect()
+        };
+        let mut roster: Vec<PersonRow> = members
+            .into_iter()
             .map(|m| PersonRow {
                 href: person_path(m.as_str()),
                 name: self.name(m.as_str()),
@@ -711,6 +729,7 @@ impl<'a> Ctx<'a> {
             label: label.to_owned(),
             ping: team.ping.clone(),
             members: team.members.len(),
+            unlisted: team.unlisted,
             median_wait: median_days(
                 proposed
                     .iter()

@@ -230,26 +230,31 @@ impl<'a> Index<'a> {
         queue
     }
 
-    /// The current rosters of the FCP's teams.
-    pub fn rosters(&self, fcp: &Fcp) -> Vec<&'a Team> {
+    /// The current rosters of all the FCP's teams,
+    /// or `None` if it has no team or any roster is unknown,
+    /// since someone missing from the others may be on that one.
+    pub fn rosters(&self, fcp: &Fcp) -> Option<Vec<&'a Team>> {
+        if fcp.teams.is_empty() {
+            return None;
+        }
         fcp.teams
             .iter()
-            .filter_map(|t| self.team(t.as_str()))
+            .map(|t| self.team(t.as_str()).filter(|t| !t.unlisted))
             .collect()
     }
 
     /// Whether `login` has left every one of the FCP's teams.
-    /// False when the FCP's teams are unknown.
+    /// False when that cannot be known.
     pub fn has_left(&self, fcp: &Fcp, login: &Login) -> bool {
-        let rosters = self.rosters(fcp);
-        !rosters.is_empty() && !rosters.iter().any(|t| t.members.contains(login))
+        self.rosters(fcp)
+            .is_some_and(|rosters| !rosters.iter().any(|t| t.members.contains(login)))
     }
 
     /// Pending reviewers who are no longer on any of the FCP's teams.
     ///
     /// rfcbot fixes the reviewer list at proposal time,
     /// so these boxes still count against the threshold.
-    /// Empty when the FCP's teams are unknown.
+    /// Empty when any of the FCP's rosters is unknown.
     pub fn departed_reviewers(&self, fcp: &'a Fcp) -> Vec<&'a Login> {
         fcp.pending_reviewers()
             .filter(|r| self.has_left(fcp, r))

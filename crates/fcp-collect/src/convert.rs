@@ -152,6 +152,7 @@ pub fn teams(api: &RfcbotTeams) -> Vec<Team> {
                 name: t.name.clone(),
                 ping: t.ping.clone(),
                 members,
+                unlisted: false,
             }
         })
         .collect()

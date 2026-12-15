@@ -11,6 +11,8 @@ pub mod bot;
 pub mod command;
 pub mod snapshot;
 
+use std::collections::BTreeSet;
+
 use fcp_model::{Dataset, Person, SCHEMA_VERSION, Team};
 use jiff::Timestamp;
 
@@ -27,6 +29,7 @@ pub fn build(
     teams: Vec<Team>,
     people: Vec<Person>,
 ) -> (Dataset, Vec<Warning>) {
+    let mut teams = with_unlisted(snapshots, teams);
     let mut issues = Vec::new();
     let mut fcps = Vec::new();
     let mut warnings = Vec::new();
@@ -40,6 +43,7 @@ pub fn build(
     }
     issues.sort_by(|a, b| a.id.cmp(&b.id));
     fcps.sort_by_key(|f| f.status_comment);
+    teams.retain(|t| !t.unlisted || fcps.iter().any(|f| f.teams.contains(&t.label)));
 
     let dataset = Dataset {
         schema_version: SCHEMA_VERSION,
@@ -50,6 +54,30 @@ pub fn build(
         people,
     };
     (dataset, warnings)
+}
+
+/// Adds a team for every `T-` label on an issue that `teams` lacks.
+///
+/// The team API drops teams rfcbot still serves, libs-api among them,
+/// and old FCPs name teams that no longer exist.
+/// A label on some issue is the evidence a name is a team, not prose after the command.
+fn with_unlisted(snapshots: &[IssueSnapshot], mut teams: Vec<Team>) -> Vec<Team> {
+    let labels: BTreeSet<&str> = snapshots
+        .iter()
+        .flat_map(|s| &s.labels)
+        .map(String::as_str)
+        .filter(|l| l.starts_with("T-"))
+        .filter(|l| !teams.iter().any(|t| t.label.as_str() == *l))
+        .collect();
+    teams.extend(labels.into_iter().map(|label| Team {
+        label: label.into(),
+        name: label.trim_start_matches("T-").to_owned(),
+        ping: String::new(),
+        members: Vec::new(),
+        unlisted: true,
+    }));
+    teams.sort_by(|a, b| a.label.cmp(&b.label));
+    teams
 }
 
 fn as_of(snapshots: &[IssueSnapshot]) -> Timestamp {

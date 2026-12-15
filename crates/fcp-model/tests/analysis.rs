@@ -199,6 +199,7 @@ fn index_queue_and_departed_reviewers() {
             name: "Cargo".into(),
             ping: "rust-lang/cargo".into(),
             members: vec!["alice".into(), "bob".into()],
+            unlisted: false,
         }],
         people: vec![],
     };
@@ -232,6 +233,7 @@ fn logins_differing_in_case() {
             name: "Cargo".into(),
             ping: "rust-lang/cargo".into(),
             members: vec!["alice".into(), "marcoieni".into()],
+            unlisted: false,
         }],
         people: vec![Person {
             login: "marcoieni".into(),

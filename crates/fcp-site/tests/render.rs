@@ -58,6 +58,7 @@ teams/T-cargo.html
 teams/T-compiler.html
 teams/T-lang.html
 teams/T-libs.html
+teams/T-libs-api.html
 teams/T-rustdoc.html
 people/0xpoe.html
 people/alexcrichton.html

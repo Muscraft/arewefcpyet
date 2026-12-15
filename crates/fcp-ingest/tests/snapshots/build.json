@@ -9,25 +9,32 @@
     },
     {
       "issue": "rust-lang/rust#40062",
-      "teams": [],
-      "teams_source": "unknown"
+      "teams": [
+        "T-libs-api"
+      ],
+      "teams_source": "issue_labels"
     },
     {
       "issue": "rust-lang/rfcs#1892",
       "teams": [
-        "T-lang"
+        "T-lang",
+        "T-libs-api"
       ],
       "teams_source": "issue_labels"
     },
     {
       "issue": "rust-lang/rust#40062",
-      "teams": [],
-      "teams_source": "unknown"
+      "teams": [
+        "T-libs-api"
+      ],
+      "teams_source": "issue_labels"
     },
     {
       "issue": "rust-lang/rust#72688",
-      "teams": [],
-      "teams_source": "unknown"
+      "teams": [
+        "T-libs-api"
+      ],
+      "teams_source": "issue_labels"
     },
     {
       "issue": "rust-lang/rust#91759",
@@ -46,14 +53,16 @@
     {
       "issue": "rust-lang/rust#156999",
       "teams": [
-        "T-libs"
+        "T-libs-api"
       ],
-      "teams_source": "issue_labels"
+      "teams_source": "command"
     },
     {
       "issue": "rust-lang/rust#157734",
-      "teams": [],
-      "teams_source": "unknown"
+      "teams": [
+        "T-libs-api"
+      ],
+      "teams_source": "command"
     },
     {
       "issue": "rust-lang/rust#165256",
@@ -75,6 +84,7 @@
     "T-compiler",
     "T-lang",
     "T-libs",
+    "T-libs-api",
     "T-rustdoc"
   ]
 }
