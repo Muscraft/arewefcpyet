@@ -39,6 +39,22 @@
 </table>
 </div>
 </details>
+{% if !trends.is_empty() %}
+<h3>By team</h3>
+<p class="muted">Teams with 100 or more finished FCPs, on one scale.</p>
+<div class="multiples">
+{% for t in trends %}
+<figure class="chart mini">
+<figcaption><a href="{{ t.href }}">{{ t.name }}</a> <span class="muted">{{ t.summary }}</span></figcaption>
+<div class="bars" role="img" aria-label="{{ t.name }}, closed or postponed by year: {% for y in t.years %}{% if y.charted %}{{ y.year }} {{ y.rejected.percent }}, {% endif %}{% endfor %}">
+{% for y in t.years %}
+<div class="col" title="{{ y.year }}: {{ y.rejected.of }} closed or postponed"><div class="p">{% if y.charted %}<span class="bar" style="height: {{ y.height }}%"></span>{% endif %}</div><span class="x">{% if loop.first || loop.last %}{{ y.year }}{% else %}&nbsp;{% endif %}</span></div>
+{% endfor %}
+</div>
+</figure>
+{% endfor %}
+</div>
+{% endif %}
 </section>
 
 <section aria-labelledby="recent">
