@@ -240,3 +240,74 @@ fn encode(s: &str) -> String {
     }
     out
 }
+
+#[cfg(test)]
+mod tests {
+    use ureq::http::{HeaderMap, HeaderValue};
+
+    use super::*;
+
+    fn headers(pairs: &[(&'static str, &str)]) -> HeaderMap {
+        let mut map = HeaderMap::new();
+        for (k, v) in pairs {
+            map.insert(*k, HeaderValue::from_str(v).unwrap());
+        }
+        map
+    }
+
+    #[test]
+    fn next_link_picks_rel_next() {
+        let h = headers(&[(
+            "link",
+            r#"<https://api.github.com/repositories/1/issues/2/comments?per_page=100&page=2>; rel="next", <https://api.github.com/repositories/1/issues/2/comments?per_page=100&page=4>; rel="last""#,
+        )]);
+        assert_eq!(
+            next_link(&h).as_deref(),
+            Some("https://api.github.com/repositories/1/issues/2/comments?per_page=100&page=2")
+        );
+        let last_page = headers(&[(
+            "link",
+            r#"<https://api.github.com/x?page=1>; rel="prev", <https://api.github.com/x?page=1>; rel="first""#,
+        )]);
+        assert_eq!(next_link(&last_page), None);
+        assert_eq!(next_link(&HeaderMap::new()), None);
+    }
+
+    #[test]
+    fn encode_escapes_search_syntax() {
+        assert_eq!(
+            encode("org:rust-lang label:a,b updated:>=2026-12-14T10:00:00+00:00"),
+            "org%3Arust-lang%20label%3Aa%2Cb%20updated%3A%3E%3D2026-12-14T10%3A00%3A00%2B00%3A00"
+        );
+    }
+
+    #[test]
+    fn rate_limit_wait_reads_github_signals() {
+        assert_eq!(
+            rate_limit_wait(&headers(&[("retry-after", "30")]), ""),
+            Some(Duration::from_secs(30))
+        );
+        let reset = (Timestamp::now().as_second() + 120).to_string();
+        let wait = rate_limit_wait(
+            &headers(&[
+                ("x-ratelimit-remaining", "0"),
+                ("x-ratelimit-reset", &reset),
+            ]),
+            "",
+        )
+        .unwrap();
+        assert!((119..=122).contains(&wait.as_secs()), "{wait:?}");
+        assert_eq!(
+            rate_limit_wait(
+                &HeaderMap::new(),
+                "You have exceeded a secondary rate limit."
+            ),
+            Some(Duration::from_secs(60))
+        );
+        // A plain 403, such as a private repository, is not worth retrying.
+        assert_eq!(
+            rate_limit_wait(&headers(&[("x-ratelimit-remaining", "4999")]), "Forbidden"),
+            None
+        );
+    }
+}
