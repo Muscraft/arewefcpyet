@@ -59,6 +59,7 @@ fn page_list() {
 index.html
 concerns.html
 followup.html
+about.html
 teams/index.html
 people/index.html
 search.json

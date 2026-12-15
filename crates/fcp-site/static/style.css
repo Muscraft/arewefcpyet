@@ -131,6 +131,9 @@ h2 { font-size: 22px; }
 /* Layout */
 main { max-width: 1200px; margin: 0 auto; padding: 36px 32px 64px; display: flex; flex-direction: column; gap: 36px; }
 section { display: flex; flex-direction: column; gap: 12px; }
+.prose { max-width: 72ch; }
+.prose :is(p, ul) { margin: 0; }
+.prose li + li { margin-top: 6px; }
 /* Lets wide tables scroll in place instead of widening the page. */
 main > *, section > *, .fcp > *, .fcp .main > * { min-width: 0; }
 .head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; }

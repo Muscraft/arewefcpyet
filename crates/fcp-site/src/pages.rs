@@ -183,6 +183,12 @@ pub(crate) struct DecisionsPage {
 }
 
 #[derive(Template)]
+#[template(path = "about.html")]
+pub(crate) struct AboutPage {
+    pub layout: Layout,
+}
+
+#[derive(Template)]
 #[template(path = "followup.html")]
 pub(crate) struct FollowupPage {
     pub layout: Layout,
@@ -295,6 +301,12 @@ pub(crate) fn render(data: &Dataset, now: Timestamp) -> anyhow::Result<Vec<Page>
         page("index.html", ctx.overview())?,
         page("concerns.html", ctx.concerns_page())?,
         page("followup.html", ctx.followup_page())?,
+        page(
+            "about.html",
+            AboutPage {
+                layout: ctx.layout("", "About", ""),
+            },
+        )?,
         page("teams/index.html", ctx.teams_page())?,
         page("people/index.html", ctx.people_page())?,
         Page {

@@ -16,6 +16,7 @@ Not an official Rust project site.
 - **FCP pages**: the timeline of one proposal, with sign-offs and concerns.
 - **Atom feeds**: `feed.xml` for the whole site, `teams/<label>.xml` per team.
 - **Data**: `dataset.json` and the ingest warnings, published with the site.
+- **About**: how the data is derived, and its known gaps.
 - Sortable tables, team and person search, a staleness banner.
 - Rust and crates.io themes, light and dark; pages work without JavaScript.
 

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<div>
+<h1>About</h1>
+<p class="lede">How this site knows what it shows, and where it can be wrong.</p>
+</div>
+<section class="prose">
+<h2>Where the data comes from</h2>
+<p>Every hour, a job snapshots the issues and pull requests rfcbot has commented on
+across rust-lang, rust-lang-nursery and rust-lang-deprecated,
+plus team rosters from the <a href="https://team-api.infra.rust-lang.org/v1/rfcbot.json">team API</a>.
+The site is rebuilt from those snapshots after each run.
+It reconstructs each FCP from rfcbot's own comments, so rfcbot remains the source of truth.</p>
+</section>
+<section class="prose">
+<h2>Known gaps</h2>
+<ul>
+<li>Sign-offs are as rfcbot last wrote them. It stops updating the checkboxes once the comment period starts, so later ticks are not shown.</li>
+<li>A concern raised during the comment period sends the FCP back to review. rfcbot says nothing when that happens, so it is inferred from when the concern was raised.</li>
+<li>rfcbot does not record an FCP's teams. They come from the proposing command, or else from the issue's current team labels, which may have changed since.</li>
+<li>Reviewers are fixed when an FCP is proposed; rosters are today's. Someone who has since left a team is marked, since their box still counts.</li>
+<li>Some teams rfcbot serves, such as libs-api, are missing from the team API, so their rosters are unknown.</li>
+<li>rfcbot checks on a schedule, so an FCP closes a little after its comment period ends.</li>
+</ul>
+<p>Comments ingest could not make sense of are listed in <a href="warnings.txt">ingest warnings</a>.</p>
+</section>
+<section class="prose">
+<h2>Using the data</h2>
+<p>Follow the <a href="feed.xml">site feed</a>, or a team's feed from its page.
+The whole dataset is in <a href="dataset.json">dataset.json</a>.
+The source is on <a href="https://github.com/weihanglo/arewefcpyet">GitHub</a>.</p>
+</section>
+{% endblock %}
