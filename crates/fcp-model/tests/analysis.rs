@@ -1,0 +1,215 @@
+use fcp_model::analysis::{Index, Status, WaitingOn, approvals_needed};
+use fcp_model::{
+    Action, CommentId, Concern, ConcernState, Dataset, Disposition, Fcp, IssueRef, IssueState,
+    Login, Review, Team, TeamsSource, Transition, TransitionKind,
+};
+use jiff::Timestamp;
+use snapbox::{assert_data_eq, str};
+
+fn ts(s: &str) -> Timestamp {
+    s.parse().unwrap()
+}
+
+fn review(login: &str, approved: bool) -> Review {
+    Review {
+        reviewer: login.into(),
+        approved,
+    }
+}
+
+fn concern(name: &str, by: &str, state: ConcernState) -> Concern {
+    Concern {
+        name: name.into(),
+        raised: Some(Action {
+            by: by.into(),
+            at: ts("2026-01-02T00:00:00Z"),
+            comment: CommentId(2),
+        }),
+        state,
+    }
+}
+
+fn transition(at: &str, kind: TransitionKind) -> Transition {
+    Transition { at: ts(at), kind }
+}
+
+fn fcp(reviews: Vec<Review>, concerns: Vec<Concern>, transitions: Vec<Transition>) -> Fcp {
+    Fcp {
+        status_comment: CommentId(1),
+        issue: IssueRef {
+            repo: "rust-lang/cargo".into(),
+            number: 1,
+        },
+        disposition: Disposition::Merge,
+        initiator: "alice".into(),
+        initiating_comment: None,
+        proposed_at: ts("2026-01-01T00:00:00Z"),
+        teams: vec!["T-cargo".into()],
+        teams_source: TeamsSource::Command,
+        reviews,
+        concerns,
+        transitions,
+    }
+}
+
+#[test]
+fn approvals_needed_matches_rfcbot_rule() {
+    let mut table = String::from("approved x pending 0 1 2 3 4 5 6\n");
+    for approved in 0..=6 {
+        table.push_str(&format!("{approved:>17}"));
+        for pending in 0..=6 {
+            table.push_str(&format!(" {}", approvals_needed(approved, pending)));
+        }
+        table.push('\n');
+    }
+    assert_data_eq!(
+        table,
+        str![[r#"
+approved x pending 0 1 2 3 4 5 6
+                0 0 1 2 2 3 3 4
+                1 0 1 1 2 2 3 4
+                2 0 0 1 1 2 3 4
+                3 0 0 0 1 2 3 4
+                4 0 0 0 1 2 3 4
+                5 0 0 0 1 2 3 4
+                6 0 0 0 1 2 3 4
+
+"#]]
+    );
+}
+
+#[test]
+fn status_follows_last_transition() {
+    use TransitionKind::*;
+    let at = |s| ts(s);
+    let cases = [
+        (vec![], Status::Proposed),
+        (
+            vec![transition("2026-01-05T00:00:00Z", Started)],
+            Status::InFcp {
+                started_at: at("2026-01-05T00:00:00Z"),
+                ends_at: at("2026-01-15T00:00:00Z"),
+            },
+        ),
+        (
+            vec![
+                transition("2026-01-05T00:00:00Z", Started),
+                transition(
+                    "2026-01-06T00:00:00Z",
+                    Reverted {
+                        concern: "x".into(),
+                    },
+                ),
+            ],
+            Status::Proposed,
+        ),
+        (
+            vec![
+                transition("2026-01-05T00:00:00Z", Started),
+                transition("2026-01-15T01:00:00Z", Finished),
+            ],
+            Status::Finished {
+                at: at("2026-01-15T01:00:00Z"),
+            },
+        ),
+        (
+            vec![transition("2026-01-03T00:00:00Z", IssueClosed)],
+            Status::Cancelled {
+                at: at("2026-01-03T00:00:00Z"),
+            },
+        ),
+    ];
+    for (transitions, expected) in cases {
+        assert_eq!(
+            fcp(vec![], vec![], transitions.clone()).status(),
+            expected,
+            "{transitions:?}"
+        );
+    }
+}
+
+#[test]
+fn waiting_on_reports_concerns_and_sign_offs_together() {
+    let f = fcp(
+        vec![
+            review("alice", true),
+            review("bob", false),
+            review("carol", false),
+            review("dave", false),
+        ],
+        vec![
+            concern("naming", "bob", ConcernState::Active),
+            concern("old", "carol", ConcernState::Resolved { resolution: None }),
+        ],
+        vec![],
+    );
+    let bob = Login::new("bob");
+    let carol = Login::new("carol");
+    let dave = Login::new("dave");
+    assert_eq!(
+        f.waiting_on(IssueState::Open),
+        vec![
+            WaitingOn::Concerns(vec![&f.concerns[0]]),
+            WaitingOn::SignOffs {
+                needed: 2,
+                candidates: vec![&bob, &carol, &dave],
+            },
+        ]
+    );
+}
+
+#[test]
+fn waiting_on_after_finish_depends_on_issue_state() {
+    let f = fcp(
+        vec![review("alice", true)],
+        vec![],
+        vec![
+            transition("2026-01-05T00:00:00Z", TransitionKind::Started),
+            transition("2026-01-15T00:00:00Z", TransitionKind::Finished),
+        ],
+    );
+    assert_eq!(f.waiting_on(IssueState::Open), vec![WaitingOn::Followup]);
+    assert_eq!(f.waiting_on(IssueState::Merged), vec![]);
+}
+
+#[test]
+fn index_queue_and_departed_reviewers() {
+    let proposed = fcp(
+        vec![
+            review("alice", true),
+            review("bob", false),
+            review("eve", false),
+        ],
+        vec![concern("naming", "bob", ConcernState::Active)],
+        vec![],
+    );
+    let in_fcp = Fcp {
+        status_comment: CommentId(9),
+        reviews: vec![review("alice", true), review("bob", false)],
+        transitions: vec![transition("2026-01-05T00:00:00Z", TransitionKind::Started)],
+        ..proposed.clone()
+    };
+    let data = Dataset {
+        schema_version: fcp_model::SCHEMA_VERSION,
+        generated_at: ts("2026-01-06T00:00:00Z"),
+        issues: vec![],
+        fcps: vec![proposed, in_fcp],
+        teams: vec![Team {
+            label: "T-cargo".into(),
+            name: "Cargo".into(),
+            ping: "rust-lang/cargo".into(),
+            members: vec!["alice".into(), "bob".into()],
+        }],
+        people: vec![],
+    };
+    let index = Index::new(&data);
+
+    let bob = index.queue("bob");
+    assert_eq!(bob.to_review.len(), 1, "boxes stop mattering once in FCP");
+    assert_eq!(bob.concerns.len(), 1);
+    assert!(bob.proposed.is_empty());
+    assert_eq!(index.queue("alice").proposed.len(), 2);
+
+    let eve = Login::new("eve");
+    assert_eq!(index.departed_reviewers(&data.fcps[0]), vec![&eve]);
+}
