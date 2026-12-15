@@ -168,21 +168,32 @@ impl GitHub {
             {
                 request = request.header("Authorization", format!("Bearer {token}"));
             }
-            let mut response = request.call().with_context(|| format!("GET {url}"))?;
-            let status = response.status().as_u16();
-            let headers = response.headers().clone();
-            let body = response
-                .body_mut()
-                .with_config()
-                .limit(MAX_BODY)
-                .read_to_string()
-                .with_context(|| format!("reading {url}"))?;
+            let result = request.call().and_then(|mut response| {
+                let status = response.status().as_u16();
+                let headers = response.headers().clone();
+                let body = response
+                    .body_mut()
+                    .with_config()
+                    .limit(MAX_BODY)
+                    .read_to_string()?;
+                Ok((status, headers, body))
+            });
+            let (status, headers, body) = match result {
+                Ok(r) => r,
+                Err(e) if is_transient(&e) && attempt < MAX_ATTEMPTS => {
+                    let wait = backoff(attempt);
+                    eprintln!("{e} for {url}; retrying in {}s", wait.as_secs());
+                    sleep(wait);
+                    continue;
+                }
+                Err(e) => return Err(anyhow::Error::new(e).context(format!("GET {url}"))),
+            };
 
             let retry_after = match status {
                 200 => return Ok(Some((body, next_link(&headers)))),
                 404 | 410 => return Ok(None),
                 403 | 429 => rate_limit_wait(&headers, &body),
-                500..=599 => Some(Duration::from_secs(2u64.pow(attempt))),
+                500..=599 => Some(backoff(attempt)),
                 _ => None,
             };
             match retry_after {
@@ -195,6 +206,19 @@ impl GitHub {
             }
         }
     }
+}
+
+/// Network failures that a later attempt may not hit.
+fn is_transient(e: &ureq::Error) -> bool {
+    use ureq::Error::*;
+    matches!(
+        e,
+        Io(_) | Timeout(_) | ConnectionFailed | HostNotFound | BodyStalled
+    )
+}
+
+fn backoff(attempt: u32) -> Duration {
+    Duration::from_secs(2u64.pow(attempt))
 }
 
 /// How long GitHub asks us to back off, if this is a rate limit at all.
