@@ -7,6 +7,7 @@ edition = "2024"
 publish = false
 
 [workspace.dependencies]
+fcp-ingest = { path = "crates/fcp-ingest" }
 fcp-model = { path = "crates/fcp-model" }
 jiff = { version = "1.1.1", default-features = false, features = ["std", "serde"] }
 serde = { version = "1.0.230", features = ["derive"] }

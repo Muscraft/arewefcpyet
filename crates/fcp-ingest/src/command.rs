@@ -6,7 +6,7 @@
 
 use fcp_model::Disposition;
 
-const MENTIONS: &[&str] = &["@rfcbot", "@rust-rfcbot"];
+pub(crate) const MENTIONS: &[&str] = &["@rfcbot", "@rust-rfcbot"];
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Command {

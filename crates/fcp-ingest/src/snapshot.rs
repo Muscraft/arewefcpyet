@@ -33,3 +33,9 @@ pub struct CommentSnapshot {
     /// With `\r\n` normalized to `\n`.
     pub body: String,
 }
+
+/// Whether a comment carries anything ingest reads,
+/// and so belongs in a snapshot.
+pub fn is_relevant(author: &str, body: &str) -> bool {
+    crate::bot::is_bot(author) || crate::command::MENTIONS.iter().any(|m| body.contains(m))
+}
