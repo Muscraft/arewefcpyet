@@ -1,0 +1,60 @@
+name: pages
+
+# Rebuilds the site whenever the code or the data changes.
+# Data commits come from `collect` with the workflow token,
+# which never triggers `push` workflows, so chain off its runs instead.
+
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: [collect]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Check out the data branch
+        run: |
+          git fetch --depth=1 origin data
+          git worktree add --detach data FETCH_HEAD
+
+      # Rebuilt from snapshots so ingest fixes apply without new data.
+      - name: Build the dataset
+        run: cargo run --locked --quiet -p fcp-collect -- --data data build
+
+      - name: Render the site
+        run: cargo run --locked --quiet -p fcp-site -- --dataset data/dataset.json --out site
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
