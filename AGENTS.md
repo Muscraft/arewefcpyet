@@ -6,7 +6,7 @@ Run both, and commit only when they pass:
 
 ```sh
 cargo fmt --check
-cargo +stable clippy --all-targets --locked -- -D warnings
+CARGO_BUILD_WARNINGS=deny cargo +stable clippy --all-targets --locked
 ```
 
 Use `+stable` so lints match CI.
