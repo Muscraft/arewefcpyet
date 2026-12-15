@@ -1,7 +1,7 @@
 use fcp_model::analysis::{Index, Status, WaitingOn, approvals_needed};
 use fcp_model::{
-    Action, CommentId, Concern, ConcernState, Dataset, Disposition, Fcp, IssueRef, IssueState,
-    Login, Person, Review, Team, TeamsSource, Transition, TransitionKind,
+    Action, CommentId, Concern, ConcernState, Dataset, Disposition, Fcp, Issue, IssueKind,
+    IssueRef, IssueState, Login, Person, Review, Team, TeamsSource, Transition, TransitionKind,
 };
 use jiff::Timestamp;
 use snapbox::{assert_data_eq, str};
@@ -251,4 +251,38 @@ fn logins_differing_in_case() {
         Some("Marco Ieni")
     );
     assert!(index.departed_reviewers(&data.fcps[0]).is_empty());
+}
+
+/// A second FCP on the same issue, as when a team re-decides.
+#[test]
+fn followup_with_a_later_fcp_on_the_issue() {
+    let finished = vec![
+        transition("2026-01-05T00:00:00Z", TransitionKind::Started),
+        transition("2026-01-15T00:00:00Z", TransitionKind::Finished),
+    ];
+    let first = fcp(vec![review("alice", true)], vec![], finished.clone());
+    let second = Fcp {
+        status_comment: CommentId(9),
+        ..first.clone()
+    };
+    let data = Dataset {
+        schema_version: fcp_model::SCHEMA_VERSION,
+        as_of: ts("2026-01-16T00:00:00Z"),
+        issues: vec![Issue {
+            id: first.issue.clone(),
+            title: "t".into(),
+            kind: IssueKind::Issue,
+            state: IssueState::Open,
+            author: "alice".into(),
+            labels: vec![],
+            created_at: ts("2026-01-01T00:00:00Z"),
+            closed_at: None,
+        }],
+        fcps: vec![first, second],
+        teams: vec![],
+        people: vec![],
+    };
+    let index = Index::new(&data);
+    assert_eq!(index.waiting_on(&data.fcps[0]), vec![WaitingOn::Followup]);
+    assert_eq!(index.waiting_on(&data.fcps[1]), vec![WaitingOn::Followup]);
 }
