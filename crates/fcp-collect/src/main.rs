@@ -155,7 +155,8 @@ fn fetch(
     }
 
     let total = targets.len();
-    let (mut changed, mut gone, mut failed) = (0, 0, 0);
+    let (mut changed, mut gone) = (0, 0);
+    let mut failed = Vec::new();
     for (i, (repo, number)) in targets.iter().enumerate() {
         if i > 0 && i % 50 == 0 {
             eprintln!("{i}/{total}");
@@ -178,13 +179,19 @@ fn fetch(
                 break;
             }
             Err(e) => {
-                failed += 1;
                 eprintln!("warning: {repo}#{number}: {e:#}");
+                failed.push(format!("{repo}#{number}"));
             }
         }
     }
-    eprintln!("fetched {total}: {changed} changed, {gone} gone, {failed} failed");
-    if failed > 0 && failed == total {
+    eprintln!(
+        "fetched {total}: {changed} changed, {gone} gone, {} failed",
+        failed.len()
+    );
+    if !failed.is_empty() {
+        eprintln!("failed: {}", failed.join(" "));
+    }
+    if !failed.is_empty() && failed.len() == total {
         bail!("every fetch failed");
     }
     Ok(())
