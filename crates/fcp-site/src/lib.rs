@@ -23,6 +23,24 @@ pub const STYLE: &str = include_str!("../static/style.css");
 /// Pages work without it; it adds search and filtering.
 pub const SCRIPT: &str = include_str!("../static/site.js");
 
+macro_rules! font {
+    ($name:literal) => {
+        ($name, include_bytes!(concat!("../static/fonts/", $name)))
+    };
+}
+
+/// The Rust theme's fonts, from blog.rust-lang.org, served under `fonts/`
+/// with their licence, so the theme needs no third-party request.
+const FONTS: &[(&str, &[u8])] = &[
+    font!("AlfaSlabOne-Regular.latin.woff2"),
+    font!("AlfaSlabOne-Regular.latin-ext.woff2"),
+    font!("FiraSans-Regular.latin.woff2"),
+    font!("FiraSans-Regular.latin-ext.woff2"),
+    font!("FiraSans-SemiBold.latin.woff2"),
+    font!("FiraSans-SemiBold.latin-ext.woff2"),
+    font!("OFL.txt"),
+];
+
 /// Renders every page and feed, and publishes `data` and `warnings` beside them
 /// as `dataset.json` and `warnings.txt`.
 ///
@@ -62,5 +80,9 @@ pub fn render(
         path: "site.js".to_owned(),
         content: SCRIPT.into(),
     });
+    pages.extend(FONTS.iter().map(|(name, bytes)| Page {
+        path: format!("fonts/{name}"),
+        content: bytes.to_vec(),
+    }));
     Ok(pages)
 }

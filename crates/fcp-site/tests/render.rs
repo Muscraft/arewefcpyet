@@ -148,6 +148,13 @@ dataset.json
 warnings.txt
 style.css
 site.js
+fonts/AlfaSlabOne-Regular.latin.woff2
+fonts/AlfaSlabOne-Regular.latin-ext.woff2
+fonts/FiraSans-Regular.latin.woff2
+fonts/FiraSans-Regular.latin-ext.woff2
+fonts/FiraSans-SemiBold.latin.woff2
+fonts/FiraSans-SemiBold.latin-ext.woff2
+fonts/OFL.txt
 "#]]
     );
 }
@@ -178,7 +185,7 @@ fn relative_links_resolve() {
         };
         let mut dir: Vec<&str> = page.path.split('/').collect();
         dir.pop();
-        for attr in ["href=\"", "src=\""] {
+        for attr in ["href=\"", "src=\"", "url(\""] {
             for (i, _) in content.match_indices(attr) {
                 let rest = &content[i + attr.len()..];
                 let link = &rest[..rest.find('"').unwrap()];
