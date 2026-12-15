@@ -1,0 +1,246 @@
+//! Views computed from the stored facts.
+//!
+//! Nothing here is serialized,
+//! so these rules can change without touching stored data.
+
+use std::collections::HashMap;
+
+use jiff::{SignedDuration, Timestamp};
+
+use crate::{
+    Concern, ConcernState, Dataset, Fcp, Issue, IssueRef, IssueState, Login, Person, Team,
+};
+use crate::{TeamsSource, TransitionKind};
+
+/// How long the comment period lasts.
+///
+/// rfcbot checks on a schedule,
+/// so its "complete" comment lands somewhat after this elapses.
+pub const COMMENT_PERIOD: SignedDuration = SignedDuration::from_hours(10 * 24);
+
+/// The most unticked boxes rfcbot tolerates when starting the comment period.
+pub const MAX_OUTSTANDING_REVIEWS: usize = 2;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Status {
+    /// Collecting sign-offs, or blocked on concerns.
+    Proposed,
+    InFcp {
+        started_at: Timestamp,
+        ends_at: Timestamp,
+    },
+    Finished {
+        at: Timestamp,
+    },
+    /// Cancelled by command, or dropped because the issue closed.
+    Cancelled {
+        at: Timestamp,
+    },
+}
+
+impl Status {
+    /// Whether the FCP can still change state.
+    pub fn is_live(self) -> bool {
+        matches!(self, Status::Proposed | Status::InFcp { .. })
+    }
+}
+
+/// What stands between an FCP and its next state.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum WaitingOn<'a> {
+    /// `needed` more sign-offs, from any of `candidates`.
+    SignOffs {
+        needed: usize,
+        candidates: Vec<&'a Login>,
+    },
+    Concerns(Vec<&'a Concern>),
+    /// The comment period runs until `ends_at`.
+    Clock {
+        ends_at: Timestamp,
+    },
+    /// The comment period finished,
+    /// and the issue still needs to be merged or closed.
+    Followup,
+}
+
+impl Fcp {
+    pub fn status(&self) -> Status {
+        self.transitions
+            .iter()
+            .fold(Status::Proposed, |_, t| match t.kind {
+                TransitionKind::Started => Status::InFcp {
+                    started_at: t.at,
+                    ends_at: t.at + COMMENT_PERIOD,
+                },
+                TransitionKind::Reverted { .. } => Status::Proposed,
+                TransitionKind::Finished => Status::Finished { at: t.at },
+                TransitionKind::Cancelled { .. } | TransitionKind::IssueClosed => {
+                    Status::Cancelled { at: t.at }
+                }
+            })
+    }
+
+    pub fn approved_count(&self) -> usize {
+        self.reviews.iter().filter(|r| r.approved).count()
+    }
+
+    pub fn pending_reviewers(&self) -> impl Iterator<Item = &Login> {
+        self.reviews
+            .iter()
+            .filter(|r| !r.approved)
+            .map(|r| &r.reviewer)
+    }
+
+    pub fn active_concerns(&self) -> impl Iterator<Item = &Concern> {
+        self.concerns
+            .iter()
+            .filter(|c| c.state == ConcernState::Active)
+    }
+
+    /// Sign-offs still needed to start the comment period, concerns aside.
+    pub fn approvals_needed(&self) -> usize {
+        let approved = self.approved_count();
+        approvals_needed(approved, self.reviews.len() - approved)
+    }
+
+    /// Everything currently holding this FCP back.
+    ///
+    /// `issue_state` is the state of the FCP's issue,
+    /// which decides whether a finished FCP still needs follow-up.
+    pub fn waiting_on(&self, issue_state: IssueState) -> Vec<WaitingOn<'_>> {
+        match self.status() {
+            Status::Proposed => {
+                let mut waits = Vec::new();
+                let concerns: Vec<_> = self.active_concerns().collect();
+                if !concerns.is_empty() {
+                    waits.push(WaitingOn::Concerns(concerns));
+                }
+                let needed = self.approvals_needed();
+                if needed > 0 {
+                    waits.push(WaitingOn::SignOffs {
+                        needed,
+                        candidates: self.pending_reviewers().collect(),
+                    });
+                }
+                waits
+            }
+            Status::InFcp { ends_at, .. } => vec![WaitingOn::Clock { ends_at }],
+            Status::Finished { .. } if issue_state == IssueState::Open => {
+                vec![WaitingOn::Followup]
+            }
+            Status::Finished { .. } | Status::Cancelled { .. } => Vec::new(),
+        }
+    }
+}
+
+/// Sign-offs needed before rfcbot starts the comment period.
+///
+/// rfcbot starts it once fewer boxes are unticked than ticked
+/// and at most [`MAX_OUTSTANDING_REVIEWS`] remain unticked.
+/// With no reviewers at all the period can never start,
+/// and this returns zero.
+pub fn approvals_needed(approved: usize, pending: usize) -> usize {
+    (0..=pending)
+        .find(|&more| {
+            let left = pending - more;
+            left < approved + more && left <= MAX_OUTSTANDING_REVIEWS
+        })
+        .unwrap_or(pending)
+}
+
+/// Lookups over a [`Dataset`].
+pub struct Index<'a> {
+    pub data: &'a Dataset,
+    issues: HashMap<&'a IssueRef, &'a Issue>,
+    teams: HashMap<&'a str, &'a Team>,
+    people: HashMap<&'a str, &'a Person>,
+}
+
+/// What one person could act on.
+#[derive(Debug, Default)]
+pub struct Queue<'a> {
+    /// Proposals awaiting their sign-off.
+    pub to_review: Vec<&'a Fcp>,
+    /// Their unresolved concerns on proposals.
+    pub concerns: Vec<(&'a Fcp, &'a Concern)>,
+    /// Live FCPs they proposed.
+    pub proposed: Vec<&'a Fcp>,
+}
+
+impl<'a> Index<'a> {
+    pub fn new(data: &'a Dataset) -> Self {
+        Self {
+            data,
+            issues: data.issues.iter().map(|i| (&i.id, i)).collect(),
+            teams: data.teams.iter().map(|t| (t.label.as_str(), t)).collect(),
+            people: data.people.iter().map(|p| (p.login.as_str(), p)).collect(),
+        }
+    }
+
+    pub fn issue(&self, id: &IssueRef) -> Option<&'a Issue> {
+        self.issues.get(id).copied()
+    }
+
+    pub fn team(&self, label: &str) -> Option<&'a Team> {
+        self.teams.get(label).copied()
+    }
+
+    pub fn person(&self, login: &str) -> Option<&'a Person> {
+        self.people.get(login).copied()
+    }
+
+    /// Teams whose current roster includes `login`.
+    pub fn teams_of(&self, login: &str) -> impl Iterator<Item = &'a Team> {
+        self.data
+            .teams
+            .iter()
+            .filter(move |t| t.members.iter().any(|m| m.as_str() == login))
+    }
+
+    pub fn fcps_of_team(&self, label: &str) -> impl Iterator<Item = &'a Fcp> {
+        self.data
+            .fcps
+            .iter()
+            .filter(move |f| f.teams.iter().any(|t| t.as_str() == label))
+    }
+
+    pub fn queue(&self, login: &str) -> Queue<'a> {
+        let mut queue = Queue::default();
+        for fcp in &self.data.fcps {
+            let status = fcp.status();
+            if status == Status::Proposed {
+                if fcp.pending_reviewers().any(|r| r.as_str() == login) {
+                    queue.to_review.push(fcp);
+                }
+                queue.concerns.extend(
+                    fcp.active_concerns()
+                        .filter(|c| c.raised.as_ref().is_some_and(|a| a.by.as_str() == login))
+                        .map(|c| (fcp, c)),
+                );
+            }
+            if status.is_live() && fcp.initiator.as_str() == login {
+                queue.proposed.push(fcp);
+            }
+        }
+        queue
+    }
+
+    /// Pending reviewers who are no longer on any of the FCP's teams.
+    ///
+    /// rfcbot fixes the reviewer list at proposal time,
+    /// so these boxes still count against the threshold.
+    /// Empty when the FCP's teams are unknown.
+    pub fn departed_reviewers(&self, fcp: &'a Fcp) -> Vec<&'a Login> {
+        if fcp.teams_source == TeamsSource::Unknown {
+            return Vec::new();
+        }
+        let rosters: Vec<&Team> = fcp
+            .teams
+            .iter()
+            .filter_map(|t| self.team(t.as_str()))
+            .collect();
+        fcp.pending_reviewers()
+            .filter(|r| !rosters.iter().any(|t| t.members.contains(r)))
+            .collect()
+    }
+}

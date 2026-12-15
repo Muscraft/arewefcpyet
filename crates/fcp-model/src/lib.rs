@@ -9,8 +9,9 @@
 //! Only facts are stored.
 //! Anything that can be computed from facts
 //! (current status, what an FCP is waiting on, a person's queue)
-//! is never serialized.
+//! lives in [`analysis`] and is never serialized.
 
+pub mod analysis;
 mod fcp;
 mod ids;
 mod team;
