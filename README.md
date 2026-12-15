@@ -1,21 +1,10 @@
 # Are we FCP yet?
 
-A static dashboard of every rfcbot [final comment period] (FCP) across rust-lang,
-rebuilt from rfcbot's GitHub comments every hour.
+A static dashboard of every rfcbot [final comment period] (FCP) across rust-lang.
 
 Not an official Rust project site.
 
 [final comment period]: https://rust-lang.zulipchat.com/#narrow/channel/122651-general/topic/FCP.20vs.20FCP.20vs.20FCP/with/639390075
-
-## Features
-
-- **Overview**: live FCPs and what each is waiting on.
-- **Teams, Concerns, People**: who holds what, open concerns, what each person could act on.
-- **FCP pages**: the timeline of one proposal.
-- **How FCPs go**: per-team speed and outcomes, and how they changed over the years.
-- **Atom feeds**: for the whole site, each team, and each person.
-- **Data**: `dataset.json`, published with the site.
-- Rust and crates.io themes, light and dark; works without JavaScript.
 
 ## License
 
