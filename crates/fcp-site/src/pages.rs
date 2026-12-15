@@ -446,26 +446,21 @@ impl<'a> Ctx<'a> {
                     }
                 }
                 WaitingOn::SignOffs { needed, .. } => {
-                    chips.push(Chip::new(
-                        "c-sign",
-                        plural(needed, "more sign-off", "more sign-offs"),
-                    ));
+                    // Departed reviewers matter only while sign-offs are short:
+                    // their boxes count, but are unlikely to be ticked.
+                    let more = plural(needed, "more sign-off", "more sign-offs");
+                    let text = match self.ix.departed_reviewers(fcp).as_slice() {
+                        [] => more,
+                        [one] => format!("{more}; {one} left the team"),
+                        many => format!("{more}; {} left the team", many.len()),
+                    };
+                    chips.push(Chip::new("c-sign", text));
                 }
                 WaitingOn::Clock { ends_at } => {
                     chips.push(Chip::new("c-fcp", format!("ends {}", self.ends(ends_at))));
                 }
                 WaitingOn::Followup => chips.push(Chip::new("c-done", "needs merge or close")),
             }
-        }
-        if fcp.status() == Status::Proposed {
-            match self.ix.departed_reviewers(fcp).as_slice() {
-                [] => {}
-                [one] => chips.push(Chip::new("c-left", format!("{one} left the team"))),
-                many => chips.push(Chip::new("c-left", format!("{} left the team", many.len()))),
-            }
-        }
-        if Self::is_reverted(fcp) {
-            chips.push(Chip::new("c-fcp", "back from FCP"));
         }
         chips
     }
