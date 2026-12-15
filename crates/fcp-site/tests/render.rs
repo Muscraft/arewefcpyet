@@ -36,11 +36,11 @@ fn render() -> Vec<fcp_site::Page> {
 }
 
 fn page(name: &str) -> String {
-    render()
+    let page = render()
         .into_iter()
         .find(|p| p.path == name)
-        .unwrap_or_else(|| panic!("no page {name}"))
-        .content
+        .unwrap_or_else(|| panic!("no page {name}"));
+    String::from_utf8(page.content).unwrap()
 }
 
 fn expected(name: &str) -> Data {
@@ -173,11 +173,14 @@ fn relative_links_resolve() {
     let paths: BTreeSet<&str> = pages.iter().map(|p| p.path.as_str()).collect();
     let mut broken = BTreeSet::new();
     for page in &pages {
+        let Ok(content) = std::str::from_utf8(&page.content) else {
+            continue;
+        };
         let mut dir: Vec<&str> = page.path.split('/').collect();
         dir.pop();
         for attr in ["href=\"", "src=\""] {
-            for (i, _) in page.content.match_indices(attr) {
-                let rest = &page.content[i + attr.len()..];
+            for (i, _) in content.match_indices(attr) {
+                let rest = &content[i + attr.len()..];
                 let link = &rest[..rest.find('"').unwrap()];
                 if link.contains("://") || link.starts_with('#') {
                     continue;

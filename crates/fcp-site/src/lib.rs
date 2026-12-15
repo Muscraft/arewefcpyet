@@ -12,7 +12,7 @@ use jiff::Timestamp;
 /// One output file, at a path relative to the site root.
 pub struct Page {
     pub path: String,
-    pub content: String,
+    pub content: Vec<u8>,
 }
 
 /// The site's stylesheet, served as `style.css`.
@@ -42,21 +42,25 @@ pub fn render(
     dataset.push('\n');
     pages.push(Page {
         path: "dataset.json".to_owned(),
-        content: dataset,
+        content: dataset.into_bytes(),
     });
     let mut warnings = warnings.to_vec();
     warnings.sort();
     pages.push(Page {
         path: "warnings.txt".to_owned(),
-        content: warnings.iter().map(|w| format!("{w}\n")).collect(),
+        content: warnings
+            .iter()
+            .map(|w| format!("{w}\n"))
+            .collect::<String>()
+            .into_bytes(),
     });
     pages.push(Page {
         path: "style.css".to_owned(),
-        content: STYLE.to_owned(),
+        content: STYLE.into(),
     });
     pages.push(Page {
         path: "site.js".to_owned(),
-        content: SCRIPT.to_owned(),
+        content: SCRIPT.into(),
     });
     Ok(pages)
 }

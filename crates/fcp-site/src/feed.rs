@@ -89,7 +89,7 @@ fn feed(
     };
     Ok(Page {
         path: path.to_owned(),
-        content: feed.render()?,
+        content: feed.render()?.into_bytes(),
     })
 }
 

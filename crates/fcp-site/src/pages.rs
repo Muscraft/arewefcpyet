@@ -302,7 +302,7 @@ pub(crate) fn render(data: &Dataset, now: Timestamp) -> anyhow::Result<Vec<Page>
         page("people/index.html", ctx.people_page())?,
         Page {
             path: "search.json".to_owned(),
-            content: ctx.search_index(),
+            content: ctx.search_index().into_bytes(),
         },
     ];
     for team in &data.teams {
@@ -329,7 +329,7 @@ pub(crate) fn render(data: &Dataset, now: Timestamp) -> anyhow::Result<Vec<Page>
 fn page(path: &str, template: impl Template) -> anyhow::Result<Page> {
     Ok(Page {
         path: path.to_owned(),
-        content: template.render()?,
+        content: template.render()?.into_bytes(),
     })
 }
 
