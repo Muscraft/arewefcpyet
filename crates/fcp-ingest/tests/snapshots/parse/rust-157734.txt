@@ -1,0 +1,48 @@
+4781589769 joshtriplett: [Propose { disposition: Merge, teams: ["libs-api"] }]
+4781590088 rust-rfcbot: Proposal(
+    Proposal {
+        initiator: Login(
+            "joshtriplett",
+        ),
+        disposition: Merge,
+        reviews: [
+            Review {
+                reviewer: Login(
+                    "Amanieu",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "BurntSushi",
+                ),
+                approved: false,
+            },
+            Review {
+                reviewer: Login(
+                    "dtolnay",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "joshtriplett",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "the8472",
+                ),
+                approved: false,
+            },
+        ],
+        concerns: [],
+    },
+)
+4845388332 Amanieu: [Cancel]
+4845388630 rust-rfcbot: Cancelled {
+    by: Login(
+        "Amanieu",
+    ),
+}

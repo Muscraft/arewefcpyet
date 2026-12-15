@@ -1,0 +1,42 @@
+4643001793 Mark-Simulacrum: [Propose { disposition: Merge, teams: ["libs-api"] }]
+4643001860 rust-rfcbot: Proposal(
+    Proposal {
+        initiator: Login(
+            "Mark-Simulacrum",
+        ),
+        disposition: Merge,
+        reviews: [
+            Review {
+                reviewer: Login(
+                    "Amanieu",
+                ),
+                approved: false,
+            },
+            Review {
+                reviewer: Login(
+                    "BurntSushi",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "dtolnay",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "joshtriplett",
+                ),
+                approved: false,
+            },
+            Review {
+                reviewer: Login(
+                    "the8472",
+                ),
+                approved: false,
+            },
+        ],
+        concerns: [],
+    },
+)

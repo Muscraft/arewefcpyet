@@ -64,6 +64,7 @@ people/alexcrichton.html
 people/amanieu.html
 people/arlosi.html
 people/aturon.html
+people/burntsushi.html
 people/camelid.html
 people/chrisdenton.html
 people/craftspider.html
@@ -120,6 +121,8 @@ fcp/rust-lang/rust/40062.html
 fcp/rust-lang/rust/72688.html
 fcp/rust-lang/rust/91759.html
 fcp/rust-lang/cargo/13313.html
+fcp/rust-lang/rust/156999.html
+fcp/rust-lang/rust/157734.html
 fcp/rust-lang/rust/165256.html
 fcp/rust-lang/cargo/17858.html
 dataset.json

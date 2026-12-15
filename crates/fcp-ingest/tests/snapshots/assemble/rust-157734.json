@@ -1,0 +1,53 @@
+{
+  "fcps": [
+    {
+      "fcp": {
+        "concerns": [],
+        "disposition": "merge",
+        "initiating_comment": 4781589769,
+        "initiator": "joshtriplett",
+        "issue": {
+          "number": 157734,
+          "repo": "rust-lang/rust"
+        },
+        "proposed_at": "2026-06-23T17:03:52Z",
+        "reviews": [
+          {
+            "approved": true,
+            "reviewer": "Amanieu"
+          },
+          {
+            "approved": false,
+            "reviewer": "BurntSushi"
+          },
+          {
+            "approved": true,
+            "reviewer": "dtolnay"
+          },
+          {
+            "approved": true,
+            "reviewer": "joshtriplett"
+          },
+          {
+            "approved": false,
+            "reviewer": "the8472"
+          }
+        ],
+        "status_comment": 4781590088,
+        "teams": [],
+        "teams_source": "unknown",
+        "transitions": [
+          {
+            "at": "2026-06-30T15:47:08Z",
+            "by": "Amanieu",
+            "kind": "cancelled"
+          }
+        ]
+      },
+      "status": "Cancelled { at: 2026-06-30T15:47:08Z }"
+    }
+  ],
+  "warnings": [
+    "https://github.com/rust-lang/rust/issues/157734#issuecomment-4781589769: unknown team `libs-api`"
+  ]
+}

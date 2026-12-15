@@ -1,0 +1,80 @@
+{
+  "fcps": [
+    {
+      "issue": "rust-lang/rust#35428",
+      "teams": [
+        "T-libs"
+      ],
+      "teams_source": "issue_labels"
+    },
+    {
+      "issue": "rust-lang/rust#40062",
+      "teams": [],
+      "teams_source": "unknown"
+    },
+    {
+      "issue": "rust-lang/rfcs#1892",
+      "teams": [
+        "T-lang"
+      ],
+      "teams_source": "issue_labels"
+    },
+    {
+      "issue": "rust-lang/rust#40062",
+      "teams": [],
+      "teams_source": "unknown"
+    },
+    {
+      "issue": "rust-lang/rust#72688",
+      "teams": [],
+      "teams_source": "unknown"
+    },
+    {
+      "issue": "rust-lang/rust#91759",
+      "teams": [
+        "T-rustdoc"
+      ],
+      "teams_source": "issue_labels"
+    },
+    {
+      "issue": "rust-lang/cargo#13313",
+      "teams": [
+        "T-cargo"
+      ],
+      "teams_source": "issue_labels"
+    },
+    {
+      "issue": "rust-lang/rust#156999",
+      "teams": [
+        "T-libs"
+      ],
+      "teams_source": "issue_labels"
+    },
+    {
+      "issue": "rust-lang/rust#157734",
+      "teams": [],
+      "teams_source": "unknown"
+    },
+    {
+      "issue": "rust-lang/rust#165256",
+      "teams": [
+        "T-lang"
+      ],
+      "teams_source": "command"
+    },
+    {
+      "issue": "rust-lang/cargo#17858",
+      "teams": [
+        "T-cargo"
+      ],
+      "teams_source": "issue_labels"
+    }
+  ],
+  "teams": [
+    "T-cargo",
+    "T-compiler",
+    "T-lang",
+    "T-libs",
+    "T-rustdoc"
+  ]
+}
