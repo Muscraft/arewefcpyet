@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block content %}
+<div>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Overview</a> / How FCPs go</nav>
+<h1>How FCPs go</h1>
+<p class="lede">FCPs whose 10-day comment period ran out: how long they waited to start, how often every box was ticked, and how often a concern sent them back.</p>
+</div>
+
+<section aria-label="All teams, last 12 months" class="stats">
+<div class="stat"><div class="k">Decided</div><div class="v">{{ overall.decided }}</div><div class="s">since {{ since }}</div></div>
+<div class="stat"><div class="k">Days to start</div><div class="v">{{ overall.wait }}</div><div class="s">median, from proposal to the 10-day clock</div></div>
+<div class="stat"><div class="k">Every box ticked</div><div class="v">{{ overall.unanimous }}</div><div class="s">{{ overall.unanimous_of }} started unanimous</div></div>
+<div class="stat"><div class="k">Sent back</div><div class="v">{{ overall.reverted }}</div><div class="s">{{ overall.reverted_of }} got a concern during the 10 days</div></div>
+</section>
+
+<section aria-labelledby="recent">
+<h2 id="recent">By team, last 12 months</h2>
+{% call m::process(recent) %}{% endcall %}
+</section>
+
+<section aria-labelledby="all">
+<h2 id="all">By team, all time</h2>
+{% call m::process(all_time) %}{% endcall %}
+</section>
+
+<section class="prose">
+<h2>How to read this</h2>
+<ul>
+<li>Only FCPs whose comment period ran out count; cancelled and live ones do not. An FCP for several teams counts for each.</li>
+<li>Days to start runs from the proposal to the first start of the comment period: waiting for sign-offs, and for concerns to be resolved.</li>
+<li>Every box ticked reads the checkboxes as rfcbot last wrote them, which it stops updating once the comment period starts. Otherwise rfcbot starts with up to two boxes unticked.</li>
+<li>Sent back is inferred from when a concern was raised, since rfcbot posts nothing when it happens.</li>
+</ul>
+</section>
+{% endblock %}
