@@ -1,0 +1,51 @@
+7354488432 fmease: [Propose { disposition: Merge, teams: ["lang"] }]
+7354867141 rust-rfcbot: Proposal(
+    Proposal {
+        initiator: Login(
+            "fmease",
+        ),
+        disposition: Merge,
+        reviews: [
+            Review {
+                reviewer: Login(
+                    "joshtriplett",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "nikomatsakis",
+                ),
+                approved: false,
+            },
+            Review {
+                reviewer: Login(
+                    "scottmcm",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "tmandry",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "traviscross",
+                ),
+                approved: true,
+            },
+        ],
+        concerns: [],
+    },
+)
+7357008864 traviscross: [Reviewed]
+7533021927 tmandry: [Reviewed]
+7559045189 rust-rfcbot: Started {
+    status_comment: Some(
+        CommentId(
+            7354867141,
+        ),
+    ),
+}

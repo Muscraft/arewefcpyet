@@ -1,0 +1,156 @@
+373913140 SimonSapin: [Propose { disposition: Merge, teams: [] }]
+373913141 rfcbot: Proposal(
+    Proposal {
+        initiator: Login(
+            "SimonSapin",
+        ),
+        disposition: Merge,
+        reviews: [
+            Review {
+                reviewer: Login(
+                    "Kimundi",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "SimonSapin",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "alexcrichton",
+                ),
+                approved: false,
+            },
+            Review {
+                reviewer: Login(
+                    "aturon",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "dtolnay",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "sfackler",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "withoutboats",
+                ),
+                approved: true,
+            },
+        ],
+        concerns: [
+            ListedConcern {
+                name: "rationale-and-vecdeque",
+                state: Resolved {
+                    resolution: Some(
+                        CommentId(
+                            465694305,
+                        ),
+                    ),
+                },
+            },
+        ],
+    },
+)
+374223786 alexcrichton: [Concern("rationale-and-vecdeque")]
+465694305 alexcrichton: [Resolve("rationale-and-vecdeque")]
+465694315 rfcbot: Started {
+    status_comment: Some(
+        CommentId(
+            373913141,
+        ),
+    ),
+}
+468946403 rfcbot: Finished {
+    status_comment: Some(
+        CommentId(
+            373913141,
+        ),
+    ),
+    disposition: Some(
+        Merge,
+    ),
+}
+590186866 dtolnay: [Propose { disposition: Close, teams: [] }]
+590513960 dtolnay: [Cancel]
+590513965 rfcbot: Cancelled {
+    by: Login(
+        "dtolnay",
+    ),
+}
+590514169 dtolnay: [Propose { disposition: Close, teams: [] }]
+590514180 rfcbot: Proposal(
+    Proposal {
+        initiator: Login(
+            "dtolnay",
+        ),
+        disposition: Close,
+        reviews: [
+            Review {
+                reviewer: Login(
+                    "Amanieu",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "KodrAus",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "SimonSapin",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "dtolnay",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "sfackler",
+                ),
+                approved: false,
+            },
+            Review {
+                reviewer: Login(
+                    "withoutboats",
+                ),
+                approved: true,
+            },
+        ],
+        concerns: [],
+    },
+)
+614001099 rfcbot: Started {
+    status_comment: Some(
+        CommentId(
+            590514180,
+        ),
+    ),
+}
+619370458 rfcbot: Finished {
+    status_comment: Some(
+        CommentId(
+            590514180,
+        ),
+    ),
+    disposition: Some(
+        Close,
+    ),
+}

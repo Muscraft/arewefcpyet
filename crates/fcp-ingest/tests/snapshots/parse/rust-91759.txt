@@ -1,0 +1,115 @@
+996996449 camelid: [Propose { disposition: Merge, teams: [] }]
+996996461 rfcbot: Proposal(
+    Proposal {
+        initiator: Login(
+            "camelid",
+        ),
+        disposition: Merge,
+        reviews: [
+            Review {
+                reviewer: Login(
+                    "CraftSpider",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "GuillaumeGomez",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "Manishearth",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "Nemo157",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "camelid",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "jsha",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "jyn514",
+                ),
+                approved: false,
+            },
+            Review {
+                reviewer: Login(
+                    "ollie27",
+                ),
+                approved: false,
+            },
+        ],
+        concerns: [
+            ListedConcern {
+                name: "anchor formatting",
+                state: Resolved {
+                    resolution: Some(
+                        CommentId(
+                            1012496534,
+                        ),
+                    ),
+                },
+            },
+            ListedConcern {
+                name: "breakage",
+                state: Resolved {
+                    resolution: Some(
+                        CommentId(
+                            1012548149,
+                        ),
+                    ),
+                },
+            },
+            ListedConcern {
+                name: "impls",
+                state: Resolved {
+                    resolution: Some(
+                        CommentId(
+                            997085268,
+                        ),
+                    ),
+                },
+            },
+            ListedConcern {
+                name: "simplify",
+                state: Active {
+                    raised: Some(
+                        CommentId(
+                            1019004268,
+                        ),
+                    ),
+                },
+            },
+        ],
+    },
+)
+996996829 camelid: [Concern("breakage")]
+996999490 camelid: [Concern("impls")]
+997085268 camelid: [Resolve("impls")]
+1009463861 camelid: [Concern("anchor formatting")]
+1012496534 camelid: [Resolve("anchor formatting")]
+1012548149 camelid: [Resolve("breakage")]
+1012548193 rfcbot: Started {
+    status_comment: Some(
+        CommentId(
+            996996461,
+        ),
+    ),
+}
+1019004268 jsha: [Concern("simplify")]

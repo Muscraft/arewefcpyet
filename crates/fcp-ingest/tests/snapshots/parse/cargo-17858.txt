@@ -1,0 +1,67 @@
+7458761596 weihanglo: [Propose { disposition: Merge, teams: [] }]
+7458762547 rust-rfcbot: Proposal(
+    Proposal {
+        initiator: Login(
+            "weihanglo",
+        ),
+        disposition: Merge,
+        reviews: [
+            Review {
+                reviewer: Login(
+                    "0xPoe",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "Eh2406",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "Muscraft",
+                ),
+                approved: false,
+            },
+            Review {
+                reviewer: Login(
+                    "arlosi",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "epage",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "joshtriplett",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "ranger-ross",
+                ),
+                approved: false,
+            },
+            Review {
+                reviewer: Login(
+                    "weihanglo",
+                ),
+                approved: true,
+            },
+        ],
+        concerns: [],
+    },
+)
+7526939675 rust-rfcbot: Started {
+    status_comment: Some(
+        CommentId(
+            7458762547,
+        ),
+    ),
+}

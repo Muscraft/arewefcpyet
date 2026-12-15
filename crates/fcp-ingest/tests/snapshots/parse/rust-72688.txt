@@ -1,0 +1,60 @@
+648293618 Amanieu: [Propose { disposition: Merge, teams: [] }]
+648293799 Amanieu: [Propose { disposition: Merge, teams: [] }]
+648293804 rfcbot: Proposal(
+    Proposal {
+        initiator: Login(
+            "Amanieu",
+        ),
+        disposition: Merge,
+        reviews: [
+            Review {
+                reviewer: Login(
+                    "Amanieu",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "SimonSapin",
+                ),
+                approved: false,
+            },
+            Review {
+                reviewer: Login(
+                    "dtolnay",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "sfackler",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "withoutboats",
+                ),
+                approved: true,
+            },
+        ],
+        concerns: [],
+    },
+)
+648436320 rfcbot: Started {
+    status_comment: Some(
+        CommentId(
+            648293804,
+        ),
+    ),
+}
+653680510 rfcbot: Finished {
+    status_comment: Some(
+        CommentId(
+            648293804,
+        ),
+    ),
+    disposition: Some(
+        Merge,
+    ),
+}

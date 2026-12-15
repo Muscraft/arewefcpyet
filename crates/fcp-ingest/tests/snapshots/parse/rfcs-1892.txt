@@ -1,0 +1,177 @@
+374385534 nikomatsakis: [Propose { disposition: Merge, teams: [] }]
+374385537 rfcbot: Proposal(
+    Proposal {
+        initiator: Login(
+            "nikomatsakis",
+        ),
+        disposition: Merge,
+        reviews: [
+            Review {
+                reviewer: Login(
+                    "Kimundi",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "SimonSapin",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "alexcrichton",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "aturon",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "cramertj",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "dtolnay",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "eddyb",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "nikomatsakis",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "nrc",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "pnkfelix",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "sfackler",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "withoutboats",
+                ),
+                approved: false,
+            },
+        ],
+        concerns: [
+            ListedConcern {
+                name: "as_mut_ptr-for-initializing",
+                state: Resolved {
+                    resolution: Some(
+                        CommentId(
+                            411169336,
+                        ),
+                    ),
+                },
+            },
+            ListedConcern {
+                name: "drop",
+                state: Resolved {
+                    resolution: Some(
+                        CommentId(
+                            411698430,
+                        ),
+                    ),
+                },
+            },
+            ListedConcern {
+                name: "get",
+                state: Resolved {
+                    resolution: Some(
+                        CommentId(
+                            411696606,
+                        ),
+                    ),
+                },
+            },
+            ListedConcern {
+                name: "set",
+                state: Resolved {
+                    resolution: Some(
+                        CommentId(
+                            411696857,
+                        ),
+                    ),
+                },
+            },
+            ListedConcern {
+                name: "union-semantics",
+                state: Resolved {
+                    resolution: Some(
+                        CommentId(
+                            385062222,
+                        ),
+                    ),
+                },
+            },
+            ListedConcern {
+                name: "zeroed",
+                state: Resolved {
+                    resolution: Some(
+                        CommentId(
+                            411169383,
+                        ),
+                    ),
+                },
+            },
+        ],
+    },
+)
+382789111 SimonSapin: [Concern("drop")]
+382789223 SimonSapin: [Concern("set")]
+382789295 SimonSapin: [Concern("get")]
+384773097 joshtriplett: [Concern("union-semantics")]
+384974401 RalfJung: [Concern("zeroed")]
+385062222 joshtriplett: [Resolve("union-semantics")]
+385062394 joshtriplett: [Concern("zeroed")]
+385062759 joshtriplett: [Concern("as_mut_ptr-for-initializing")]
+395920837 comex: [Concern("deref How about adding `impl<T> Deref<[MaybeUninitialized<T>]> for MaybeUninitialized<[T]>`?")]
+411004349 RalfJung: [Resolve("as_mut_ptr-for-initializing")]
+411169336 joshtriplett: [Resolve("as_mut_ptr-for-initializing")]
+411169383 joshtriplett: [Resolve("zeroed")]
+411696606 SimonSapin: [Resolve("get")]
+411696857 SimonSapin: [Resolve("set")]
+411698430 SimonSapin: [Resolve("drop")]
+411698439 rfcbot: Started {
+    status_comment: Some(
+        CommentId(
+            374385537,
+        ),
+    ),
+}
+414115941 rfcbot: Finished {
+    status_comment: Some(
+        CommentId(
+            374385537,
+        ),
+    ),
+    disposition: Some(
+        Merge,
+    ),
+}

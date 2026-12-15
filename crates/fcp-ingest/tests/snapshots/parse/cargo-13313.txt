@@ -1,0 +1,66 @@
+1896889702 joshtriplett: [Propose { disposition: Merge, teams: [] }]
+1896889862 rfcbot: Proposal(
+    Proposal {
+        initiator: Login(
+            "joshtriplett",
+        ),
+        disposition: Merge,
+        reviews: [
+            Review {
+                reviewer: Login(
+                    "Eh2406",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "Muscraft",
+                ),
+                approved: false,
+            },
+            Review {
+                reviewer: Login(
+                    "arlosi",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "ehuss",
+                ),
+                approved: false,
+            },
+            Review {
+                reviewer: Login(
+                    "epage",
+                ),
+                approved: false,
+            },
+            Review {
+                reviewer: Login(
+                    "joshtriplett",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "weihanglo",
+                ),
+                approved: false,
+            },
+        ],
+        concerns: [
+            ListedConcern {
+                name: "verify",
+                state: Active {
+                    raised: Some(
+                        CommentId(
+                            1897034699,
+                        ),
+                    ),
+                },
+            },
+        ],
+    },
+)
+1897034699 epage: [Concern("verify")]
