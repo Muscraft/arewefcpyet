@@ -1,0 +1,67 @@
+name: collect
+
+# Refreshes the `data` branch from GitHub and the team API.
+# Only scheduled and manual runs exist, never pull requests,
+# because this job can push.
+
+on:
+  schedule:
+    # Hourly, off the top of the hour when GitHub's scheduler is busiest.
+    - cron: "17 * * * *"
+    # Daily, with a wider window, to catch up after missed hourly runs.
+    - cron: "47 3 * * *"
+  workflow_dispatch:
+    inputs:
+      updated_within:
+        description: "How far back to look for updated issues, such as 2h or 72h"
+        default: "2h"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: collect
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Check out the data branch
+        run: |
+          if git ls-remote --exit-code --heads origin data > /dev/null; then
+            git fetch --depth=1 origin data
+            git worktree add --detach data FETCH_HEAD
+          else
+            git worktree add --orphan -b data data
+          fi
+
+      - name: Collect
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SCHEDULE: ${{ github.event.schedule }}
+          INPUT_WINDOW: ${{ inputs.updated_within }}
+        run: |
+          window="${INPUT_WINDOW:-2h}"
+          if [ "$SCHEDULE" = "47 3 * * *" ]; then window=72h; fi
+          collect() { cargo run --locked --quiet -p fcp-collect -- --data data "$@"; }
+          collect teams
+          collect fetch --updated-within "$window"
+          collect build
+
+      - name: Commit changes
+        working-directory: data
+        run: |
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No FCP changed."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit --quiet -m "data: refresh $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push origin HEAD:refs/heads/data
