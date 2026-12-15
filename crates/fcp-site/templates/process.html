@@ -4,7 +4,7 @@
 <div>
 <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Overview</a> / How FCPs go</nav>
 <h1>How FCPs go</h1>
-<p class="lede">FCPs whose 10-day comment period ran out: how long they waited to start, how often every box was ticked, and how often a concern sent them back.</p>
+<p class="lede">FCPs whose 10-day comment period ran out: how long they waited before and after, how often every box was ticked, and how often a concern sent them back.</p>
 </div>
 
 <section aria-label="All teams, last 12 months" class="stats">
@@ -43,7 +43,9 @@
 <h2>How to read this</h2>
 <ul>
 <li>Only FCPs whose comment period ran out count; cancelled and live ones do not. An FCP for several teams counts for each.</li>
+<li>Days open before runs from the issue or PR opening to the proposal. For a tracking issue, that is how long the feature waited for its stabilization FCP. Issues that never got an FCP are not here, so this understates how long proposals wait.</li>
 <li>Days to start runs from the proposal to the first start of the comment period: waiting for sign-offs, and for concerns to be resolved.</li>
+<li>Days to close after runs from the end of the comment period to the issue being merged or closed, over issues closed so far.</li>
 <li>Every box ticked reads the checkboxes as rfcbot last wrote them, which it stops updating once the comment period starts. Otherwise rfcbot starts with up to two boxes unticked.</li>
 <li>Sent back is inferred from when a concern was raised, since rfcbot posts nothing when it happens.</li>
 </ul>

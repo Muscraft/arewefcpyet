@@ -69,11 +69,11 @@
 
 {% macro process(rows) %}
 <div class="scroll">
-<table class="t" style="min-width: 560px">
-<thead><tr><th scope="col" style="width: 36%">Team</th><th scope="col">Decided</th><th scope="col">Median days to start</th><th scope="col">Every box ticked</th><th scope="col">Sent back</th></tr></thead>
+<table class="t" style="min-width: 720px">
+<thead><tr><th scope="col" style="width: 30%">Team</th><th scope="col">Decided</th><th scope="col">Median days open before</th><th scope="col">Median days to start</th><th scope="col">Median days to close after</th><th scope="col">Every box ticked</th><th scope="col">Sent back</th></tr></thead>
 <tbody>
 {% for r in rows %}
-<tr><th scope="row"><a href="{{ r.href }}">{{ r.name }}</a> <span class="mono muted">{{ r.label }}</span></th><td class="mono">{{ r.decided }}</td><td class="mono">{{ r.wait }}</td><td class="mono" title="{{ r.unanimous_of }}">{{ r.unanimous }}</td><td class="mono" title="{{ r.reverted_of }}">{{ r.reverted }}</td></tr>
+<tr><th scope="row"><a href="{{ r.href }}">{{ r.name }}</a> <span class="mono muted">{{ r.label }}</span></th><td class="mono">{{ r.decided }}</td><td class="mono">{{ r.before }}</td><td class="mono">{{ r.wait }}</td><td class="mono">{{ r.after }}</td><td class="mono" title="{{ r.unanimous_of }}">{{ r.unanimous }}</td><td class="mono" title="{{ r.reverted_of }}">{{ r.reverted }}</td></tr>
 {% endfor %}
 </tbody>
 </table>

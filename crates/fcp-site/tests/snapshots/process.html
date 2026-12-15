@@ -40,7 +40,7 @@
 <div>
 <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Overview</a> / How FCPs go</nav>
 <h1>How FCPs go</h1>
-<p class="lede">FCPs whose 10-day comment period ran out: how long they waited to start, how often every box was ticked, and how often a concern sent them back.</p>
+<p class="lede">FCPs whose 10-day comment period ran out: how long they waited before and after, how often every box was ticked, and how often a concern sent them back.</p>
 </div>
 
 <section aria-label="All teams, last 12 months" class="stats">
@@ -54,8 +54,8 @@
 <h2 id="recent">By team, last 12 months</h2>
 
 <div class="scroll">
-<table class="t" style="min-width: 560px">
-<thead><tr><th scope="col" style="width: 36%">Team</th><th scope="col">Decided</th><th scope="col">Median days to start</th><th scope="col">Every box ticked</th><th scope="col">Sent back</th></tr></thead>
+<table class="t" style="min-width: 720px">
+<thead><tr><th scope="col" style="width: 30%">Team</th><th scope="col">Decided</th><th scope="col">Median days open before</th><th scope="col">Median days to start</th><th scope="col">Median days to close after</th><th scope="col">Every box ticked</th><th scope="col">Sent back</th></tr></thead>
 <tbody>
 
 </tbody>
@@ -68,15 +68,15 @@
 <h2 id="all">By team, all time</h2>
 
 <div class="scroll">
-<table class="t" style="min-width: 560px">
-<thead><tr><th scope="col" style="width: 36%">Team</th><th scope="col">Decided</th><th scope="col">Median days to start</th><th scope="col">Every box ticked</th><th scope="col">Sent back</th></tr></thead>
+<table class="t" style="min-width: 720px">
+<thead><tr><th scope="col" style="width: 30%">Team</th><th scope="col">Decided</th><th scope="col">Median days open before</th><th scope="col">Median days to start</th><th scope="col">Median days to close after</th><th scope="col">Every box ticked</th><th scope="col">Sent back</th></tr></thead>
 <tbody>
 
-<tr><th scope="row"><a href="teams/T-libs-api.html">libs-api</a> <span class="mono muted">T-libs-api</span></th><td class="mono">4</td><td class="mono">142</td><td class="mono" title="0 of 4">0%</td><td class="mono" title="0 of 4">0%</td></tr>
+<tr><th scope="row"><a href="teams/T-libs-api.html">libs-api</a> <span class="mono muted">T-libs-api</span></th><td class="mono">4</td><td class="mono">403</td><td class="mono">142</td><td class="mono">264</td><td class="mono" title="0 of 4">0%</td><td class="mono" title="0 of 4">0%</td></tr>
 
-<tr><th scope="row"><a href="teams/T-libs.html">Library</a> <span class="mono muted">T-libs</span></th><td class="mono">3</td><td class="mono">13</td><td class="mono" title="0 of 3">0%</td><td class="mono" title="0 of 3">0%</td></tr>
+<tr><th scope="row"><a href="teams/T-libs.html">Library</a> <span class="mono muted">T-libs</span></th><td class="mono">3</td><td class="mono">87</td><td class="mono">13</td><td class="mono">—</td><td class="mono" title="0 of 3">0%</td><td class="mono" title="0 of 3">0%</td></tr>
 
-<tr><th scope="row"><a href="teams/T-lang.html">Language</a> <span class="mono muted">T-lang</span></th><td class="mono">1</td><td class="mono">142</td><td class="mono" title="0 of 1">0%</td><td class="mono" title="0 of 1">0%</td></tr>
+<tr><th scope="row"><a href="teams/T-lang.html">Language</a> <span class="mono muted">T-lang</span></th><td class="mono">1</td><td class="mono">403</td><td class="mono">142</td><td class="mono">0</td><td class="mono" title="0 of 1">0%</td><td class="mono" title="0 of 1">0%</td></tr>
 
 </tbody>
 </table>
@@ -111,7 +111,9 @@
 <h2>How to read this</h2>
 <ul>
 <li>Only FCPs whose comment period ran out count; cancelled and live ones do not. An FCP for several teams counts for each.</li>
+<li>Days open before runs from the issue or PR opening to the proposal. For a tracking issue, that is how long the feature waited for its stabilization FCP. Issues that never got an FCP are not here, so this understates how long proposals wait.</li>
 <li>Days to start runs from the proposal to the first start of the comment period: waiting for sign-offs, and for concerns to be resolved.</li>
+<li>Days to close after runs from the end of the comment period to the issue being merged or closed, over issues closed so far.</li>
 <li>Every box ticked reads the checkboxes as rfcbot last wrote them, which it stops updating once the comment period starts. Otherwise rfcbot starts with up to two boxes unticked.</li>
 <li>Sent back is inferred from when a concern was raised, since rfcbot posts nothing when it happens.</li>
 </ul>

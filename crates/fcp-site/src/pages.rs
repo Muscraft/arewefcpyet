@@ -223,8 +223,13 @@ pub(crate) struct ProcessRow {
     pub href: String,
     pub label: String,
     pub decided: usize,
+    /// Median whole days from the issue's opening to the proposal.
+    pub before: String,
     /// Median whole days from proposal to the comment period's first start.
     pub wait: i64,
+    /// Median whole days from the comment period's end to the issue closing,
+    /// over issues already closed.
+    pub after: String,
     pub unanimous: String,
     pub unanimous_of: String,
     pub reverted: String,
@@ -849,7 +854,7 @@ impl<'a> Ctx<'a> {
                     let label = t.label.as_str();
                     let fcps = finished(&mut self.ix.fcps_of_team(label), from);
                     (!fcps.is_empty()).then(|| {
-                        process_row(t.name.clone(), team_path(label), label.to_owned(), &fcps)
+                        self.process_row(t.name.clone(), team_path(label), label.to_owned(), &fcps)
                     })
                 })
                 .collect();
@@ -862,10 +867,53 @@ impl<'a> Ctx<'a> {
         ProcessPage {
             layout: self.layout("", "How FCPs go", "overview"),
             since: date(since),
-            overall: process_row("All teams".into(), String::new(), String::new(), &overall),
+            overall: self.process_row("All teams".into(), String::new(), String::new(), &overall),
             recent: by_team(since),
             all_time: by_team(Timestamp::MIN),
             years: year_rows(&finished(&mut self.fcps().iter(), Timestamp::MIN)),
+        }
+    }
+
+    fn process_row(
+        &self,
+        name: String,
+        href: String,
+        label: String,
+        fcps: &[(&Fcp, Outcome)],
+    ) -> ProcessRow {
+        let n = fcps.len();
+        let issues = || {
+            fcps.iter()
+                .filter_map(|(f, o)| Some((f, o, self.ix.issue(&f.issue)?)))
+        };
+        let before = issues()
+            .map(|(f, _, i)| days(i.created_at, f.proposed_at))
+            .collect();
+        let after = issues()
+            .filter_map(|(_, o, i)| {
+                i.closed_at
+                    .filter(|&c| c >= o.finished_at)
+                    .map(|c| days(o.finished_at, c))
+            })
+            .collect();
+        let wait = fcps
+            .iter()
+            .map(|(f, o)| days(f.proposed_at, o.started_at))
+            .collect();
+        let unanimous = fcps.iter().filter(|(_, o)| o.unanimous).count();
+        let reverted = fcps.iter().filter(|(_, o)| o.reverted).count();
+        ProcessRow {
+            name,
+            href,
+            label,
+            decided: n,
+            before: median(before).map_or("—".to_owned(), |d| d.to_string()),
+            wait: median(wait).unwrap_or_default(),
+            after: median(after).map_or("—".to_owned(), |d| d.to_string()),
+            unanimous: percent(unanimous, n),
+            unanimous_of: format!("{unanimous} of {n}"),
+            reverted: percent(reverted, n),
+            reverted_of: format!("{reverted} of {n}"),
         }
     }
 
@@ -1345,26 +1393,10 @@ impl<'a> Ctx<'a> {
     }
 }
 
-fn process_row(name: String, href: String, label: String, fcps: &[(&Fcp, Outcome)]) -> ProcessRow {
-    let n = fcps.len();
-    let mut waits: Vec<i64> = fcps
-        .iter()
-        .map(|(f, o)| days(f.proposed_at, o.started_at))
-        .collect();
-    waits.sort_unstable();
-    let unanimous = fcps.iter().filter(|(_, o)| o.unanimous).count();
-    let reverted = fcps.iter().filter(|(_, o)| o.reverted).count();
-    ProcessRow {
-        name,
-        href,
-        label,
-        decided: n,
-        wait: waits.get(n / 2).copied().unwrap_or_default(),
-        unanimous: percent(unanimous, n),
-        unanimous_of: format!("{unanimous} of {n}"),
-        reverted: percent(reverted, n),
-        reverted_of: format!("{reverted} of {n}"),
-    }
+/// The upper median.
+fn median(mut xs: Vec<i64>) -> Option<i64> {
+    xs.sort_unstable();
+    xs.get(xs.len() / 2).copied()
 }
 
 fn year_rows(fcps: &[(&Fcp, Outcome)]) -> Vec<YearRow> {
