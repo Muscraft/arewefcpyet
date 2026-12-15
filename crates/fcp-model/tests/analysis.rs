@@ -283,6 +283,6 @@ fn followup_with_a_later_fcp_on_the_issue() {
         people: vec![],
     };
     let index = Index::new(&data);
-    assert_eq!(index.waiting_on(&data.fcps[0]), vec![WaitingOn::Followup]);
+    assert_eq!(index.waiting_on(&data.fcps[0]), vec![]);
     assert_eq!(index.waiting_on(&data.fcps[1]), vec![WaitingOn::Followup]);
 }

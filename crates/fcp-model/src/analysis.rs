@@ -7,9 +7,9 @@ use std::collections::HashMap;
 
 use jiff::{SignedDuration, Timestamp};
 
-use crate::TransitionKind;
 use crate::{
-    Concern, ConcernState, Dataset, Fcp, Issue, IssueRef, IssueState, Login, Person, Team,
+    CommentId, Concern, ConcernState, Dataset, Fcp, Issue, IssueRef, IssueState, Login, Person,
+    Team, TransitionKind,
 };
 
 /// How long the comment period lasts.
@@ -152,6 +152,8 @@ pub fn approvals_needed(approved: usize, pending: usize) -> usize {
 pub struct Index<'a> {
     pub data: &'a Dataset,
     issues: HashMap<&'a IssueRef, &'a Issue>,
+    /// Each issue's newest FCP, by status comment.
+    latest: HashMap<&'a IssueRef, CommentId>,
     teams: HashMap<&'a str, &'a Team>,
     /// Keyed by lowercased login.
     people: HashMap<String, &'a Person>,
@@ -173,6 +175,11 @@ impl<'a> Index<'a> {
         Self {
             data,
             issues: data.issues.iter().map(|i| (&i.id, i)).collect(),
+            latest: data.fcps.iter().fold(HashMap::new(), |mut latest, f| {
+                let newest = latest.entry(&f.issue).or_insert(f.status_comment);
+                *newest = (*newest).max(f.status_comment);
+                latest
+            }),
             teams: data.teams.iter().map(|t| (t.label.as_str(), t)).collect(),
             people: data
                 .people
@@ -188,9 +195,16 @@ impl<'a> Index<'a> {
 
     /// Everything currently holding `fcp` back, given its issue's state.
     /// An issue missing from the dataset counts as open.
+    ///
+    /// Only an issue's newest FCP can need follow-up:
+    /// a later one on the same issue supersedes its decision.
     pub fn waiting_on(&self, fcp: &'a Fcp) -> Vec<WaitingOn<'a>> {
         let state = self.issue(&fcp.issue).map_or(IssueState::Open, |i| i.state);
-        fcp.waiting_on(state)
+        let mut waits = fcp.waiting_on(state);
+        if self.latest.get(&fcp.issue) != Some(&fcp.status_comment) {
+            waits.retain(|w| *w != WaitingOn::Followup);
+        }
+        waits
     }
 
     pub fn team(&self, label: &str) -> Option<&'a Team> {
