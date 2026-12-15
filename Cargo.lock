@@ -73,6 +73,8 @@ name = "fcp-ingest"
 version = "0.0.0"
 dependencies = [
  "fcp-model",
+ "jiff",
+ "serde",
  "serde_json",
  "snapbox",
 ]
