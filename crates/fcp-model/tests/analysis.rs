@@ -1,4 +1,4 @@
-use fcp_model::analysis::{Index, Status, WaitingOn, approvals_needed};
+use fcp_model::analysis::{Index, Outcome, Status, WaitingOn, approvals_needed};
 use fcp_model::{
     Action, CommentId, Concern, ConcernState, Dataset, Disposition, Fcp, Issue, IssueKind,
     IssueRef, IssueState, Login, Person, Review, Team, TeamsSource, Transition, TransitionKind,
@@ -126,6 +126,63 @@ fn status_follows_last_transition() {
             "{transitions:?}"
         );
     }
+}
+
+#[test]
+fn outcome_only_for_finished_fcps() {
+    use TransitionKind::*;
+    let unfinished = [
+        vec![],
+        vec![transition("2026-01-05T00:00:00Z", Started)],
+        vec![transition("2026-01-03T00:00:00Z", IssueClosed)],
+    ];
+    for transitions in unfinished {
+        let f = fcp(vec![review("alice", true)], vec![], transitions.clone());
+        assert_eq!(f.outcome(), None, "{transitions:?}");
+    }
+
+    let smooth = fcp(
+        vec![review("alice", true), review("bob", true)],
+        vec![],
+        vec![
+            transition("2026-01-05T00:00:00Z", Started),
+            transition("2026-01-15T01:00:00Z", Finished),
+        ],
+    );
+    assert_eq!(
+        smooth.outcome(),
+        Some(Outcome {
+            started_at: ts("2026-01-05T00:00:00Z"),
+            finished_at: ts("2026-01-15T01:00:00Z"),
+            unanimous: true,
+            reverted: false,
+        })
+    );
+
+    let bumpy = fcp(
+        vec![review("alice", true), review("bob", false)],
+        vec![],
+        vec![
+            transition("2026-01-05T00:00:00Z", Started),
+            transition(
+                "2026-01-06T00:00:00Z",
+                Reverted {
+                    concern: "x".into(),
+                },
+            ),
+            transition("2026-01-08T00:00:00Z", Started),
+            transition("2026-01-18T01:00:00Z", Finished),
+        ],
+    );
+    assert_eq!(
+        bumpy.outcome(),
+        Some(Outcome {
+            started_at: ts("2026-01-05T00:00:00Z"),
+            finished_at: ts("2026-01-18T01:00:00Z"),
+            unanimous: false,
+            reverted: true,
+        })
+    );
 }
 
 #[test]
