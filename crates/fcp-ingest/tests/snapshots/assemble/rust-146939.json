@@ -1,0 +1,56 @@
+{
+  "fcps": [
+    {
+      "fcp": {
+        "concerns": [],
+        "disposition": "merge",
+        "initiating_comment": 3353071319,
+        "initiator": "the8472",
+        "issue": {
+          "number": 146939,
+          "repo": "rust-lang/rust"
+        },
+        "proposed_at": "2025-09-30T17:03:37Z",
+        "reviews": [
+          {
+            "approved": false,
+            "reviewer": "Amanieu"
+          },
+          {
+            "approved": false,
+            "reviewer": "BurntSushi"
+          },
+          {
+            "approved": true,
+            "reviewer": "dtolnay"
+          },
+          {
+            "approved": true,
+            "reviewer": "joshtriplett"
+          },
+          {
+            "approved": true,
+            "reviewer": "the8472"
+          }
+        ],
+        "status_comment": 3353071465,
+        "teams": [
+          "T-libs"
+        ],
+        "teams_source": "issue_labels",
+        "transitions": [
+          {
+            "at": "2025-10-14T15:15:48Z",
+            "kind": "started"
+          },
+          {
+            "at": "2025-10-24T15:16:56Z",
+            "kind": "finished"
+          }
+        ]
+      },
+      "status": "Finished { at: 2025-10-24T15:16:56Z }"
+    }
+  ],
+  "warnings": []
+}

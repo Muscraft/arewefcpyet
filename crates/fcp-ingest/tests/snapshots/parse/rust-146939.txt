@@ -1,0 +1,59 @@
+3353071319 the8472: [Propose { disposition: Merge, teams: [] }]
+3353071465 rust-rfcbot: Proposal(
+    Proposal {
+        initiator: Login(
+            "the8472",
+        ),
+        disposition: Merge,
+        reviews: [
+            Review {
+                reviewer: Login(
+                    "Amanieu",
+                ),
+                approved: false,
+            },
+            Review {
+                reviewer: Login(
+                    "BurntSushi",
+                ),
+                approved: false,
+            },
+            Review {
+                reviewer: Login(
+                    "dtolnay",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "joshtriplett",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "the8472",
+                ),
+                approved: true,
+            },
+        ],
+        concerns: [],
+    },
+)
+3402376508 rust-rfcbot: Started {
+    status_comment: Some(
+        CommentId(
+            3353071465,
+        ),
+    ),
+}
+3443684706 rust-rfcbot: Finished {
+    status_comment: Some(
+        CommentId(
+            3353071465,
+        ),
+    ),
+    disposition: Some(
+        Merge,
+    ),
+}

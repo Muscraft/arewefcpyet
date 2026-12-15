@@ -87,6 +87,7 @@ people/jyn514.html
 people/kimundi.html
 people/kodraus.html
 people/lolbinarycat.html
+people/m-ou-se.html
 people/manishearth.html
 people/mark-simulacrum.html
 people/muscraft.html
@@ -122,6 +123,8 @@ fcp/rust-lang/rust/40062.html
 fcp/rust-lang/rust/72688.html
 fcp/rust-lang/rust/91759.html
 fcp/rust-lang/cargo/13313.html
+fcp/rust-lang/rust/136306.html
+fcp/rust-lang/rust/146939.html
 fcp/rust-lang/rust/156999.html
 fcp/rust-lang/rust/157734.html
 fcp/rust-lang/rust/165256.html
@@ -180,4 +183,38 @@ fn relative_links_resolve() {
     }
     let broken: Vec<_> = broken.into_iter().collect();
     assert_data_eq!(broken.join("\n"), str![]);
+}
+
+/// A team page's issues awaiting follow-up, with when each FCP finished.
+#[test]
+fn followup_order() {
+    let page = page("teams/T-libs.html");
+    let section = page
+        .split(r#"<h2 id="followup">"#)
+        .nth(1)
+        .and_then(|s| s.split("</section>").next())
+        .expect("a follow-up section");
+    let rows: Vec<String> = section
+        .split("<tr>")
+        .skip(2)
+        .map(|row| {
+            let issue = row
+                .split("</a>")
+                .next()
+                .unwrap()
+                .rsplit('>')
+                .next()
+                .unwrap();
+            let when = row.rsplit("<td class=\"mono\">").next().unwrap();
+            format!("{issue}  {}", when.split('<').next().unwrap())
+        })
+        .collect();
+    assert_data_eq!(
+        rows.join("\n"),
+        str![[r#"
+rust#35428  22 Nov 2016
+rust#136306  25 Oct 2025
+rust#146939  24 Oct 2025
+"#]]
+    );
 }

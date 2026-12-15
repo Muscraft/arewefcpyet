@@ -51,6 +51,20 @@
       "teams_source": "issue_labels"
     },
     {
+      "issue": "rust-lang/rust#136306",
+      "teams": [
+        "T-libs"
+      ],
+      "teams_source": "issue_labels"
+    },
+    {
+      "issue": "rust-lang/rust#146939",
+      "teams": [
+        "T-libs"
+      ],
+      "teams_source": "issue_labels"
+    },
+    {
       "issue": "rust-lang/rust#156999",
       "teams": [
         "T-libs-api"

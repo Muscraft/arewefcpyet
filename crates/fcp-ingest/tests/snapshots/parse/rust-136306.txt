@@ -1,0 +1,59 @@
+2932064483 Amanieu: [Propose { disposition: Merge, teams: [] }]
+2932064583 rfcbot: Proposal(
+    Proposal {
+        initiator: Login(
+            "Amanieu",
+        ),
+        disposition: Merge,
+        reviews: [
+            Review {
+                reviewer: Login(
+                    "Amanieu",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "BurntSushi",
+                ),
+                approved: false,
+            },
+            Review {
+                reviewer: Login(
+                    "dtolnay",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "joshtriplett",
+                ),
+                approved: true,
+            },
+            Review {
+                reviewer: Login(
+                    "m-ou-se",
+                ),
+                approved: true,
+            },
+        ],
+        concerns: [],
+    },
+)
+3407036048 rust-rfcbot: Started {
+    status_comment: Some(
+        CommentId(
+            2932064583,
+        ),
+    ),
+}
+3446838776 rust-rfcbot: Finished {
+    status_comment: Some(
+        CommentId(
+            2932064583,
+        ),
+    ),
+    disposition: Some(
+        Merge,
+    ),
+}
