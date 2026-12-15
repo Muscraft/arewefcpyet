@@ -78,6 +78,9 @@
 :root[data-style="rust"] a:hover { color: var(--accent); }
 :root[data-style="rust"] :is(.brand, .nav a, a.stat) { text-decoration: none; }
 :root[data-style="rust"] a.stat { color: inherit; }
+/* Where nearly every cell links, underlines turn to noise: diverge, and use color. */
+:root[data-style="rust"] :is(.t, .timeline, .signoffs) a { color: var(--accent); text-decoration: none; }
+:root[data-style="rust"] :is(.t, .timeline, .signoffs) a:hover { text-decoration: underline; }
 
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--text); line-height: 1.45; }
