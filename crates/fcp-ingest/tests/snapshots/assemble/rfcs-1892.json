@@ -1,0 +1,169 @@
+{
+  "fcps": [
+    {
+      "fcp": {
+        "concerns": [
+          {
+            "name": "as_mut_ptr-for-initializing",
+            "raised": {
+              "at": "2018-04-27T18:55:27Z",
+              "by": "joshtriplett",
+              "comment": 385062759
+            },
+            "resolution": {
+              "at": "2018-08-07T19:13:03Z",
+              "by": "joshtriplett",
+              "comment": 411169336
+            },
+            "state": "resolved"
+          },
+          {
+            "name": "drop",
+            "raised": {
+              "at": "2018-04-19T15:58:09Z",
+              "by": "SimonSapin",
+              "comment": 382789111
+            },
+            "resolution": {
+              "at": "2018-08-09T09:34:47Z",
+              "by": "SimonSapin",
+              "comment": 411698430
+            },
+            "state": "resolved"
+          },
+          {
+            "name": "get",
+            "raised": {
+              "at": "2018-04-19T15:58:40Z",
+              "by": "SimonSapin",
+              "comment": 382789295
+            },
+            "resolution": {
+              "at": "2018-08-09T09:28:19Z",
+              "by": "SimonSapin",
+              "comment": 411696606
+            },
+            "state": "resolved"
+          },
+          {
+            "name": "set",
+            "raised": {
+              "at": "2018-04-19T15:58:27Z",
+              "by": "SimonSapin",
+              "comment": 382789223
+            },
+            "resolution": {
+              "at": "2018-08-09T09:29:11Z",
+              "by": "SimonSapin",
+              "comment": 411696857
+            },
+            "state": "resolved"
+          },
+          {
+            "name": "union-semantics",
+            "raised": {
+              "at": "2018-04-26T20:08:48Z",
+              "by": "joshtriplett",
+              "comment": 384773097
+            },
+            "resolution": {
+              "at": "2018-04-27T18:53:25Z",
+              "by": "joshtriplett",
+              "comment": 385062222
+            },
+            "state": "resolved"
+          },
+          {
+            "name": "zeroed",
+            "raised": {
+              "at": "2018-04-27T18:54:01Z",
+              "by": "joshtriplett",
+              "comment": 385062394
+            },
+            "resolution": {
+              "at": "2018-08-07T19:13:14Z",
+              "by": "joshtriplett",
+              "comment": 411169383
+            },
+            "state": "resolved"
+          }
+        ],
+        "disposition": "merge",
+        "initiating_comment": 374385534,
+        "initiator": "nikomatsakis",
+        "issue": {
+          "number": 1892,
+          "repo": "rust-lang/rfcs"
+        },
+        "proposed_at": "2018-03-19T21:29:28Z",
+        "reviews": [
+          {
+            "approved": true,
+            "reviewer": "Kimundi"
+          },
+          {
+            "approved": true,
+            "reviewer": "SimonSapin"
+          },
+          {
+            "approved": true,
+            "reviewer": "alexcrichton"
+          },
+          {
+            "approved": true,
+            "reviewer": "aturon"
+          },
+          {
+            "approved": true,
+            "reviewer": "cramertj"
+          },
+          {
+            "approved": true,
+            "reviewer": "dtolnay"
+          },
+          {
+            "approved": true,
+            "reviewer": "eddyb"
+          },
+          {
+            "approved": true,
+            "reviewer": "nikomatsakis"
+          },
+          {
+            "approved": true,
+            "reviewer": "nrc"
+          },
+          {
+            "approved": true,
+            "reviewer": "pnkfelix"
+          },
+          {
+            "approved": true,
+            "reviewer": "sfackler"
+          },
+          {
+            "approved": false,
+            "reviewer": "withoutboats"
+          }
+        ],
+        "status_comment": 374385537,
+        "teams": [
+          "T-lang"
+        ],
+        "teams_source": "issue_labels",
+        "transitions": [
+          {
+            "at": "2018-08-09T09:34:49Z",
+            "kind": "started"
+          },
+          {
+            "at": "2018-08-19T09:40:34Z",
+            "kind": "finished"
+          }
+        ]
+      },
+      "status": "Finished { at: 2018-08-19T09:40:34Z }"
+    }
+  ],
+  "warnings": []
+}

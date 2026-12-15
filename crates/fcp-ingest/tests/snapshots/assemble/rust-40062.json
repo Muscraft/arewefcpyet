@@ -1,0 +1,130 @@
+{
+  "fcps": [
+    {
+      "fcp": {
+        "concerns": [
+          {
+            "name": "rationale-and-vecdeque",
+            "raised": {
+              "at": "2018-03-19T14:07:27Z",
+              "by": "alexcrichton",
+              "comment": 374223786
+            },
+            "resolution": {
+              "at": "2019-02-20T18:16:29Z",
+              "by": "alexcrichton",
+              "comment": 465694305
+            },
+            "state": "resolved"
+          }
+        ],
+        "disposition": "merge",
+        "initiating_comment": 373913140,
+        "initiator": "SimonSapin",
+        "issue": {
+          "number": 40062,
+          "repo": "rust-lang/rust"
+        },
+        "proposed_at": "2018-03-17T11:29:36Z",
+        "reviews": [
+          {
+            "approved": true,
+            "reviewer": "Kimundi"
+          },
+          {
+            "approved": true,
+            "reviewer": "SimonSapin"
+          },
+          {
+            "approved": false,
+            "reviewer": "alexcrichton"
+          },
+          {
+            "approved": true,
+            "reviewer": "aturon"
+          },
+          {
+            "approved": true,
+            "reviewer": "dtolnay"
+          },
+          {
+            "approved": true,
+            "reviewer": "sfackler"
+          },
+          {
+            "approved": true,
+            "reviewer": "withoutboats"
+          }
+        ],
+        "status_comment": 373913141,
+        "teams": [],
+        "teams_source": "unknown",
+        "transitions": [
+          {
+            "at": "2019-02-20T18:16:31Z",
+            "kind": "started"
+          },
+          {
+            "at": "2019-03-02T18:23:13Z",
+            "kind": "finished"
+          }
+        ]
+      },
+      "status": "Finished { at: 2019-03-02T18:23:13Z }"
+    },
+    {
+      "fcp": {
+        "concerns": [],
+        "disposition": "close",
+        "initiating_comment": 590514169,
+        "initiator": "dtolnay",
+        "issue": {
+          "number": 40062,
+          "repo": "rust-lang/rust"
+        },
+        "proposed_at": "2020-02-24T19:44:18Z",
+        "reviews": [
+          {
+            "approved": true,
+            "reviewer": "Amanieu"
+          },
+          {
+            "approved": true,
+            "reviewer": "KodrAus"
+          },
+          {
+            "approved": true,
+            "reviewer": "SimonSapin"
+          },
+          {
+            "approved": true,
+            "reviewer": "dtolnay"
+          },
+          {
+            "approved": false,
+            "reviewer": "sfackler"
+          },
+          {
+            "approved": true,
+            "reviewer": "withoutboats"
+          }
+        ],
+        "status_comment": 590514180,
+        "teams": [],
+        "teams_source": "unknown",
+        "transitions": [
+          {
+            "at": "2020-04-15T12:14:23Z",
+            "kind": "started"
+          },
+          {
+            "at": "2020-04-25T12:14:54Z",
+            "kind": "finished"
+          }
+        ]
+      },
+      "status": "Finished { at: 2020-04-25T12:14:54Z }"
+    }
+  ],
+  "warnings": []
+}

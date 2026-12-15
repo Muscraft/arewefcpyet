@@ -1,0 +1,64 @@
+{
+  "fcps": [
+    {
+      "fcp": {
+        "concerns": [],
+        "disposition": "merge",
+        "initiating_comment": 7458761596,
+        "initiator": "weihanglo",
+        "issue": {
+          "number": 17858,
+          "repo": "rust-lang/cargo"
+        },
+        "proposed_at": "2026-12-06T14:10:04Z",
+        "reviews": [
+          {
+            "approved": true,
+            "reviewer": "0xPoe"
+          },
+          {
+            "approved": true,
+            "reviewer": "Eh2406"
+          },
+          {
+            "approved": false,
+            "reviewer": "Muscraft"
+          },
+          {
+            "approved": true,
+            "reviewer": "arlosi"
+          },
+          {
+            "approved": true,
+            "reviewer": "epage"
+          },
+          {
+            "approved": true,
+            "reviewer": "joshtriplett"
+          },
+          {
+            "approved": false,
+            "reviewer": "ranger-ross"
+          },
+          {
+            "approved": true,
+            "reviewer": "weihanglo"
+          }
+        ],
+        "status_comment": 7458762547,
+        "teams": [
+          "T-cargo"
+        ],
+        "teams_source": "issue_labels",
+        "transitions": [
+          {
+            "at": "2026-12-08T18:31:21Z",
+            "kind": "started"
+          }
+        ]
+      },
+      "status": "InFcp { started_at: 2026-12-08T18:31:21Z, ends_at: 2026-12-18T18:31:21Z }"
+    }
+  ],
+  "warnings": []
+}

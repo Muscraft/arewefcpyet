@@ -1,0 +1,54 @@
+{
+  "fcps": [
+    {
+      "fcp": {
+        "concerns": [],
+        "disposition": "merge",
+        "initiating_comment": 648293799,
+        "initiator": "Amanieu",
+        "issue": {
+          "number": 72688,
+          "repo": "rust-lang/rust"
+        },
+        "proposed_at": "2020-06-23T17:06:04Z",
+        "reviews": [
+          {
+            "approved": true,
+            "reviewer": "Amanieu"
+          },
+          {
+            "approved": false,
+            "reviewer": "SimonSapin"
+          },
+          {
+            "approved": true,
+            "reviewer": "dtolnay"
+          },
+          {
+            "approved": true,
+            "reviewer": "sfackler"
+          },
+          {
+            "approved": true,
+            "reviewer": "withoutboats"
+          }
+        ],
+        "status_comment": 648293804,
+        "teams": [],
+        "teams_source": "unknown",
+        "transitions": [
+          {
+            "at": "2020-06-23T21:24:44Z",
+            "kind": "started"
+          },
+          {
+            "at": "2020-07-03T21:25:46Z",
+            "kind": "finished"
+          }
+        ]
+      },
+      "status": "Finished { at: 2020-07-03T21:25:46Z }"
+    }
+  ],
+  "warnings": []
+}

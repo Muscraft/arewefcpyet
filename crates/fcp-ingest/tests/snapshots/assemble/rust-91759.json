@@ -1,0 +1,121 @@
+{
+  "fcps": [
+    {
+      "fcp": {
+        "concerns": [
+          {
+            "name": "anchor formatting",
+            "raised": {
+              "at": "2022-01-10T23:48:57Z",
+              "by": "camelid",
+              "comment": 1009463861
+            },
+            "resolution": {
+              "at": "2022-01-13T20:36:51Z",
+              "by": "camelid",
+              "comment": 1012496534
+            },
+            "state": "resolved"
+          },
+          {
+            "name": "breakage",
+            "raised": {
+              "at": "2021-12-17T19:57:07Z",
+              "by": "camelid",
+              "comment": 996996829
+            },
+            "resolution": {
+              "at": "2022-01-13T21:57:53Z",
+              "by": "camelid",
+              "comment": 1012548149
+            },
+            "state": "resolved"
+          },
+          {
+            "name": "impls",
+            "raised": {
+              "at": "2021-12-17T20:02:12Z",
+              "by": "camelid",
+              "comment": 996999490
+            },
+            "resolution": {
+              "at": "2021-12-17T23:16:52Z",
+              "by": "camelid",
+              "comment": 997085268
+            },
+            "state": "resolved"
+          },
+          {
+            "name": "simplify",
+            "raised": {
+              "at": "2022-01-22T01:19:07Z",
+              "by": "jsha",
+              "comment": 1019004268
+            },
+            "state": "active"
+          }
+        ],
+        "disposition": "merge",
+        "initiating_comment": 996996449,
+        "initiator": "camelid",
+        "issue": {
+          "number": 91759,
+          "repo": "rust-lang/rust"
+        },
+        "proposed_at": "2021-12-17T19:56:24Z",
+        "reviews": [
+          {
+            "approved": true,
+            "reviewer": "CraftSpider"
+          },
+          {
+            "approved": true,
+            "reviewer": "GuillaumeGomez"
+          },
+          {
+            "approved": true,
+            "reviewer": "Manishearth"
+          },
+          {
+            "approved": true,
+            "reviewer": "Nemo157"
+          },
+          {
+            "approved": true,
+            "reviewer": "camelid"
+          },
+          {
+            "approved": true,
+            "reviewer": "jsha"
+          },
+          {
+            "approved": false,
+            "reviewer": "jyn514"
+          },
+          {
+            "approved": false,
+            "reviewer": "ollie27"
+          }
+        ],
+        "status_comment": 996996461,
+        "teams": [
+          "T-rustdoc"
+        ],
+        "teams_source": "issue_labels",
+        "transitions": [
+          {
+            "at": "2022-01-13T21:57:57Z",
+            "kind": "started"
+          },
+          {
+            "at": "2022-01-22T01:19:07Z",
+            "concern": "simplify",
+            "kind": "reverted"
+          }
+        ]
+      },
+      "status": "Proposed"
+    }
+  ],
+  "warnings": []
+}

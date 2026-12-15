@@ -1,0 +1,76 @@
+[
+  {
+    "label": "T-cargo",
+    "name": "Cargo",
+    "ping": "rust-lang/cargo",
+    "members": [
+      "0xPoe",
+      "arlosi",
+      "Eh2406",
+      "epage",
+      "joshtriplett",
+      "Muscraft",
+      "ranger-ross",
+      "weihanglo"
+    ]
+  },
+  {
+    "label": "T-compiler",
+    "name": "Compiler",
+    "ping": "rust-lang/compiler-fcp",
+    "members": [
+      "davidtwco",
+      "estebank",
+      "jdonszelmann",
+      "jieyouxu",
+      "Mark-Simulacrum",
+      "nnethercote",
+      "oli-obk",
+      "petrochenkov",
+      "spastorino",
+      "TaKO8Ki",
+      "wesleywiser"
+    ]
+  },
+  {
+    "label": "T-lang",
+    "name": "Language",
+    "ping": "rust-lang/lang",
+    "members": [
+      "joshtriplett",
+      "nikomatsakis",
+      "scottmcm",
+      "tmandry",
+      "traviscross"
+    ]
+  },
+  {
+    "label": "T-libs",
+    "name": "Library",
+    "ping": "rust-lang/libs",
+    "members": [
+      "ChrisDenton",
+      "dtolnay",
+      "joshtriplett",
+      "Mark-Simulacrum",
+      "nia-e",
+      "the8472",
+      "thomcc"
+    ]
+  },
+  {
+    "label": "T-rustdoc",
+    "name": "Rustdoc",
+    "ping": "rust-lang/rustdoc",
+    "members": [
+      "camelid",
+      "fmease",
+      "GuillaumeGomez",
+      "lolbinarycat",
+      "Manishearth",
+      "notriddle",
+      "Urgau",
+      "yotamofek"
+    ]
+  }
+]

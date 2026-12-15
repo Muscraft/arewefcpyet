@@ -1,0 +1,65 @@
+{
+  "fcps": [
+    {
+      "fcp": {
+        "concerns": [
+          {
+            "name": "verify",
+            "raised": {
+              "at": "2024-01-17T22:04:55Z",
+              "by": "epage",
+              "comment": 1897034699
+            },
+            "state": "active"
+          }
+        ],
+        "disposition": "merge",
+        "initiating_comment": 1896889702,
+        "initiator": "joshtriplett",
+        "issue": {
+          "number": 13313,
+          "repo": "rust-lang/cargo"
+        },
+        "proposed_at": "2024-01-17T21:40:42Z",
+        "reviews": [
+          {
+            "approved": true,
+            "reviewer": "Eh2406"
+          },
+          {
+            "approved": false,
+            "reviewer": "Muscraft"
+          },
+          {
+            "approved": true,
+            "reviewer": "arlosi"
+          },
+          {
+            "approved": false,
+            "reviewer": "ehuss"
+          },
+          {
+            "approved": false,
+            "reviewer": "epage"
+          },
+          {
+            "approved": true,
+            "reviewer": "joshtriplett"
+          },
+          {
+            "approved": false,
+            "reviewer": "weihanglo"
+          }
+        ],
+        "status_comment": 1896889862,
+        "teams": [
+          "T-cargo"
+        ],
+        "teams_source": "issue_labels",
+        "transitions": []
+      },
+      "status": "Proposed"
+    }
+  ],
+  "warnings": []
+}
