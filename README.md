@@ -1,9 +1,11 @@
 # Are we FCP yet?
 
-A static dashboard of every rfcbot final comment period (FCP) across rust-lang,
+A static dashboard of every rfcbot [final comment period] (FCP) across rust-lang,
 rebuilt from rfcbot's GitHub comments every hour.
 
 Not an official Rust project site.
+
+[final comment period]: https://rust-lang.zulipchat.com/#narrow/channel/122651-general/topic/FCP.20vs.20FCP.20vs.20FCP/with/639390075
 
 ## Features
 
