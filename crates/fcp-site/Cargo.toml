@@ -8,12 +8,13 @@ publish.workspace = true
 anyhow.workspace = true
 askama.workspace = true
 clap.workspace = true
+fcp-ingest.workspace = true
 fcp-model.workspace = true
+fcp-store.workspace = true
 jiff.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]
-fcp-ingest.workspace = true
 snapbox.workspace = true
 
 [lints]

@@ -2,16 +2,17 @@ use std::path::PathBuf;
 
 use anyhow::Context as _;
 use clap::Parser;
-use fcp_model::{Dataset, SCHEMA_VERSION};
+use fcp_model::{Person, Team};
+use fcp_store::Store;
 use jiff::Timestamp;
 
-/// Renders the static site from a dataset.
+/// Builds the dataset from a data directory and renders the static site.
 #[derive(Parser)]
 #[command(version)]
 struct Cli {
-    /// The dataset `fcp-collect build` wrote.
-    #[arg(long, default_value = "data/dataset.json")]
-    dataset: PathBuf,
+    /// The data directory, normally a checkout of the `data` branch.
+    #[arg(long, default_value = "data")]
+    data: PathBuf,
     /// Where to write the site. Existing files are overwritten, not removed.
     #[arg(long, default_value = "site")]
     out: PathBuf,
@@ -19,17 +20,16 @@ struct Cli {
 
 fn main() -> anyhow::Result<()> {
     let cli = Cli::parse();
-    let bytes = std::fs::read(&cli.dataset)
-        .with_context(|| format!("reading {}", cli.dataset.display()))?;
-    let data: Dataset = serde_json::from_slice(&bytes)
-        .with_context(|| format!("decoding {}", cli.dataset.display()))?;
-    anyhow::ensure!(
-        data.schema_version == SCHEMA_VERSION,
-        "dataset schema {} is not the supported {SCHEMA_VERSION}",
-        data.schema_version
-    );
+    let store = Store::new(&cli.data);
+    let teams: Vec<Team> = store
+        .read("teams.json")
+        .context("run `fcp-collect teams` first")?;
+    let people: Vec<Person> = store.read("people.json")?;
+    let snapshots = store.snapshots()?;
+    let (data, warnings) = fcp_ingest::build(&snapshots, teams, people);
+    let warnings: Vec<String> = warnings.iter().map(ToString::to_string).collect();
 
-    let pages = fcp_site::render(&data, Timestamp::now())?;
+    let pages = fcp_site::render(&data, &warnings, Timestamp::now())?;
     for page in &pages {
         let path = cli.out.join(&page.path);
         if let Some(parent) = path.parent() {
@@ -39,6 +39,14 @@ fn main() -> anyhow::Result<()> {
         std::fs::write(&path, &page.content)
             .with_context(|| format!("writing {}", path.display()))?;
     }
-    eprintln!("wrote {} pages to {}", pages.len(), cli.out.display());
+    eprintln!(
+        "{} snapshots: {} issues, {} FCPs, {} warnings; wrote {} files to {}",
+        snapshots.len(),
+        data.issues.len(),
+        data.fcps.len(),
+        warnings.len(),
+        pages.len(),
+        cli.out.display()
+    );
     Ok(())
 }

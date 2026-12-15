@@ -303,6 +303,7 @@ dependencies = [
  "clap",
  "fcp-ingest",
  "fcp-model",
+ "fcp-store",
  "jiff",
  "serde_json",
  "snapbox",

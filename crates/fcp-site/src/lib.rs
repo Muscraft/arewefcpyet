@@ -22,12 +22,25 @@ pub const STYLE: &str = include_str!("../static/style.css");
 /// Pages work without it; it adds search and filtering.
 pub const SCRIPT: &str = include_str!("../static/site.js");
 
-/// Renders every page.
+/// Renders every page, and publishes `data` and `warnings` beside them
+/// as `dataset.json` and `warnings.txt`.
 ///
 /// `now` decides ages and countdowns,
 /// so it should be the build time rather than the data's `as_of`.
-pub fn render(data: &Dataset, now: Timestamp) -> anyhow::Result<Vec<Page>> {
+pub fn render(data: &Dataset, warnings: &[String], now: Timestamp) -> anyhow::Result<Vec<Page>> {
     let mut pages = pages::render(data, now)?;
+    let mut dataset = serde_json::to_string_pretty(data)?;
+    dataset.push('\n');
+    pages.push(Page {
+        path: "dataset.json".to_owned(),
+        content: dataset,
+    });
+    let mut warnings = warnings.to_vec();
+    warnings.sort();
+    pages.push(Page {
+        path: "warnings.txt".to_owned(),
+        content: warnings.iter().map(|w| format!("{w}\n")).collect(),
+    });
     pages.push(Page {
         path: "style.css".to_owned(),
         content: STYLE.to_owned(),

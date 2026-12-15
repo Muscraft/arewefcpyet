@@ -5,8 +5,8 @@ use fcp_ingest::snapshot::IssueSnapshot;
 use fcp_model::{Dataset, Team};
 use snapbox::{Data, assert_data_eq, str};
 
-/// The ingest fixtures, assembled as the collector would.
-fn dataset() -> Dataset {
+/// The ingest fixtures, assembled as the site build does.
+fn dataset() -> (Dataset, Vec<String>) {
     let tests = Path::new(env!("CARGO_MANIFEST_DIR")).join("../fcp-ingest/tests");
     let read = |p: &Path| std::fs::read(p).unwrap();
     let teams: Vec<Team> = serde_json::from_slice(&read(&tests.join("teams.json"))).unwrap();
@@ -19,11 +19,13 @@ fn dataset() -> Dataset {
         .iter()
         .map(|p| serde_json::from_slice(&read(p)).unwrap())
         .collect();
-    fcp_ingest::build(&snapshots, teams, Vec::new()).0
+    let (data, warnings) = fcp_ingest::build(&snapshots, teams, Vec::new());
+    (data, warnings.iter().map(ToString::to_string).collect())
 }
 
 fn render() -> Vec<fcp_site::Page> {
-    fcp_site::render(&dataset(), "2026-12-15T00:00:00Z".parse().unwrap()).unwrap()
+    let (data, warnings) = dataset();
+    fcp_site::render(&data, &warnings, "2026-12-15T00:00:00Z".parse().unwrap()).unwrap()
 }
 
 fn page(name: &str) -> String {
@@ -120,6 +122,8 @@ fcp/rust-lang/rust/91759.html
 fcp/rust-lang/cargo/13313.html
 fcp/rust-lang/rust/165256.html
 fcp/rust-lang/cargo/17858.html
+dataset.json
+warnings.txt
 style.css
 site.js
 "#]]
