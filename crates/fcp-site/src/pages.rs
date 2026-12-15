@@ -238,6 +238,8 @@ pub(crate) struct ProcessRow {
     pub unanimous_of: String,
     pub reverted: String,
     pub reverted_of: String,
+    /// Closed or postponed.
+    pub rejected: Share,
 }
 
 #[derive(Template)]
@@ -934,6 +936,10 @@ impl<'a> Ctx<'a> {
             .collect();
         let unanimous = fcps.iter().filter(|(_, o)| o.unanimous).count();
         let reverted = fcps.iter().filter(|(_, o)| o.reverted).count();
+        let rejected = fcps
+            .iter()
+            .filter(|(f, _)| f.disposition != Disposition::Merge)
+            .count();
         ProcessRow {
             name,
             href,
@@ -946,6 +952,7 @@ impl<'a> Ctx<'a> {
             unanimous_of: format!("{unanimous} of {n}"),
             reverted: percent(reverted, n),
             reverted_of: format!("{reverted} of {n}"),
+            rejected: Share::new(rejected, n),
         }
     }
 
