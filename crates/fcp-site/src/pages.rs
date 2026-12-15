@@ -63,6 +63,8 @@ pub(crate) struct FcpRow {
     pub waiting: Vec<Chip>,
     /// When the comment period ends, or ended.
     pub ends: String,
+    /// `ends` in Unix seconds, for sorting.
+    pub ends_key: i64,
 }
 
 pub(crate) struct ConcernRow {
@@ -106,6 +108,8 @@ pub(crate) struct DecisionRow {
     pub title: String,
     pub disposition: &'static str,
     pub at: String,
+    /// `at` in Unix seconds, for sorting.
+    pub at_key: i64,
 }
 
 pub(crate) struct Segment {
@@ -494,6 +498,12 @@ impl<'a> Ctx<'a> {
                 Status::Finished { at } | Status::Cancelled { at } => date(at),
                 Status::Proposed => String::new(),
             },
+            ends_key: match status {
+                Status::InFcp { ends_at: at, .. }
+                | Status::Finished { at }
+                | Status::Cancelled { at } => at.as_second(),
+                Status::Proposed => 0,
+            },
         }
     }
 
@@ -815,6 +825,7 @@ impl<'a> Ctx<'a> {
                     .map_or_else(String::new, |i| title_html(&i.title)),
                 disposition: f.disposition.as_str(),
                 at: date(*at),
+                at_key: at.as_second(),
             })
             .collect()
     }

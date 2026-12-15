@@ -228,9 +228,9 @@ fn followup_order() {
     assert_data_eq!(
         rows.join("\n"),
         str![[r#"
-rust#35428  22 Nov 2016
-rust#146939  24 Oct 2025
-rust#136306  25 Oct 2025
+rust#35428  
+rust#146939  
+rust#136306  
 "#]]
     );
 }

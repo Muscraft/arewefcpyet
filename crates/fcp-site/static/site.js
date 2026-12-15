@@ -31,6 +31,43 @@
     toggle.hidden = false;
   }
 
+  // Clicking a column header sorts by it; clicking again reverses.
+  // Cells sort by `data-sort` when present, else by their text,
+  // as numbers when it reads as one, such as "1,823d".
+  const sortKey = (cell) => {
+    const text = (cell?.dataset.sort ?? cell?.textContent ?? "").trim();
+    return text === "—" ? "" : text;
+  };
+  const asNumber = (s) => (/^-?[\d,]+(\.\d+)?d?$/.test(s) ? Number(s.replace(/[,d]/g, "")) : null);
+  for (const table of document.querySelectorAll("table.t")) {
+    const body = table.tBodies[0];
+    const head = table.tHead?.rows[0];
+    if (!body || !head || body.rows.length < 2) continue;
+    [...head.cells].forEach((th, i) => {
+      if (th.hasAttribute("data-nosort")) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "sort";
+      button.append(...th.childNodes);
+      th.append(button);
+      button.addEventListener("click", () => {
+        const up = th.getAttribute("aria-sort") !== "ascending";
+        for (const cell of head.cells) cell.removeAttribute("aria-sort");
+        th.setAttribute("aria-sort", up ? "ascending" : "descending");
+        const rows = [...body.rows].sort((a, b) => {
+          const x = sortKey(a.cells[i]);
+          const y = sortKey(b.cells[i]);
+          // Blanks go last either way.
+          if (x === "" || y === "") return (x === "") - (y === "");
+          const [nx, ny] = [asNumber(x), asNumber(y)];
+          const order = nx !== null && ny !== null ? nx - ny : x.localeCompare(y, undefined, { numeric: true });
+          return up ? order : -order;
+        });
+        body.append(...rows);
+      });
+    });
+  }
+
   const form = document.querySelector("form.find");
   if (form) {
     fetch(root + "search.json")
