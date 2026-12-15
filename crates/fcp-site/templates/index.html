@@ -17,9 +17,9 @@
 
 <section aria-labelledby="why" class="card">
 <div class="head"><h2 id="why">What the {{ proposed }} proposals are waiting on</h2><a href="concerns.html">See all concerns →</a></div>
-<div class="split">{% for s in breakdown %}<div style="width: {{ s.percent }}%; background: {{ s.color }}"></div>{% endfor %}</div>
+<div class="split">{% for s in breakdown %}<div class="{{ s.class }}" style="width: {{ s.percent }}%"></div>{% endfor %}</div>
 <div class="legend">
-{% for s in breakdown %}<span><span class="swatch" style="background: {{ s.color }}"></span><strong>{{ s.count }}</strong> {{ s.label }}</span>{% endfor %}
+{% for s in breakdown %}<span><span class="swatch {{ s.class }}"></span><strong>{{ s.count }}</strong> {{ s.label }}</span>{% endfor %}
 {% if departed_fcps > 0 %}<span class="muted">{{ departed_fcps }} still count boxes of people who have left the team</span>{% endif %}
 </div>
 </section>

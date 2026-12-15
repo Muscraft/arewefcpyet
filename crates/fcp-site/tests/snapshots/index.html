@@ -6,6 +6,7 @@
 <title>Final comment periods · Are we FCP yet?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<script>try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 <link rel="stylesheet" href="style.css">
 <script src="site.js" defer></script>
 </head>
@@ -13,7 +14,7 @@
 <header class="top">
 <div class="bar">
 <a class="brand" href="index.html">
-<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2F43C4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2.5"></path><path d="M9 2h6"></path></svg>
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2.5"></path><path d="M9 2h6"></path></svg>
 <span>Are we FCP yet?</span>
 </a>
 <nav class="nav" aria-label="Main">
@@ -27,6 +28,10 @@
 <input type="search" name="person" list="people" placeholder="GitHub login…" aria-label="Find a person by GitHub login or name" autocomplete="off">
 <datalist id="people"></datalist>
 </form>
+<button class="theme" type="button" aria-label="Dark mode" aria-pressed="false" hidden>
+<svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
+<svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+</button>
 </div>
 </header>
 <main>
@@ -47,9 +52,9 @@
 
 <section aria-labelledby="why" class="card">
 <div class="head"><h2 id="why">What the 2 proposals are waiting on</h2><a href="concerns.html">See all concerns →</a></div>
-<div class="split"><div style="width: 50%; background: #B8441E"></div><div style="width: 50%; background: #E8A88E"></div></div>
+<div class="split"><div class="seg-concern" style="width: 50%"></div><div class="seg-both" style="width: 50%"></div></div>
 <div class="legend">
-<span><span class="swatch" style="background: #B8441E"></span><strong>1</strong> only a concern</span><span><span class="swatch" style="background: #E8A88E"></span><strong>1</strong> a concern and sign-offs</span>
+<span><span class="swatch seg-concern"></span><strong>1</strong> only a concern</span><span><span class="swatch seg-both"></span><strong>1</strong> a concern and sign-offs</span>
 <span class="muted">2 still count boxes of people who have left the team</span>
 </div>
 </section>

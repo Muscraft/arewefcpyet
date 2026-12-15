@@ -106,7 +106,8 @@ pub(crate) struct DecisionRow {
 }
 
 pub(crate) struct Segment {
-    pub color: &'static str,
+    /// A `seg-*` class, so the color follows the theme.
+    pub class: &'static str,
     pub percent: f64,
     pub count: usize,
     pub label: &'static str,
@@ -577,15 +578,15 @@ impl<'a> Ctx<'a> {
         }
         let total = proposed.len().max(1) as f64;
         let breakdown = [
-            ("#B8441E", only_concern, "only a concern"),
-            ("#E8A88E", both, "a concern and sign-offs"),
-            ("#8C93A3", only_signoffs, "only sign-offs"),
-            ("#D4D3CD", neither, "nothing rfcbot tracks"),
+            ("seg-concern", only_concern, "only a concern"),
+            ("seg-both", both, "a concern and sign-offs"),
+            ("seg-signoffs", only_signoffs, "only sign-offs"),
+            ("seg-none", neither, "nothing rfcbot tracks"),
         ]
         .into_iter()
         .filter(|(_, n, _)| *n > 0)
-        .map(|(color, count, label)| Segment {
-            color,
+        .map(|(class, count, label)| Segment {
+            class,
             percent: (count as f64 * 1000.0 / total).round() / 10.0,
             count,
             label,

@@ -51,7 +51,7 @@
 <div class="head"><h2>Sign-offs</h2><span class="mono">{{ f.approved }} / {{ f.signoffs.len() }}</span></div>
 <ul class="signoffs">
 {% for s in f.signoffs %}
-<li>{% if s.approved %}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1C5E33" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="signed off"><path d="M5 12l5 5 9-10"></path></svg>{% else %}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C93A3" stroke-width="2" role="img" aria-label="pending"><circle cx="12" cy="12" r="7"></circle></svg>{% endif %}<a href="../../../{{ s.href }}">{{ s.login }}</a>{% if s.proposer %} <span class="muted">proposer</span>{% endif %}{% if s.left %} <span class="chip c-left">left the team</span>{% endif %}</li>
+<li>{% if s.approved %}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="icon-ok" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="signed off"><path d="M5 12l5 5 9-10"></path></svg>{% else %}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="icon-pending" stroke="currentColor" stroke-width="2" role="img" aria-label="pending"><circle cx="12" cy="12" r="7"></circle></svg>{% endif %}<a href="../../../{{ s.href }}">{{ s.login }}</a>{% if s.proposer %} <span class="muted">proposer</span>{% endif %}{% if s.left %} <span class="chip c-left">left the team</span>{% endif %}</li>
 {% endfor %}
 </ul>
 {% if f.frozen_note %}<p class="empty">rfcbot froze this list at proposal, so boxes of people who have left still count.</p>{% endif %}

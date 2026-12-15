@@ -6,6 +6,31 @@
     location.href = root + href;
   };
 
+  // An explicit choice is kept in localStorage and set as `data-theme`;
+  // without one, the stylesheet follows the system.
+  const toggle = document.querySelector("button.theme");
+  if (toggle) {
+    const html = document.documentElement;
+    const system = matchMedia("(prefers-color-scheme: dark)");
+    const dark = () => (html.dataset.theme || (system.matches ? "dark" : "light")) === "dark";
+    const show = () => toggle.setAttribute("aria-pressed", dark());
+    toggle.addEventListener("click", () => {
+      const next = dark() ? "light" : "dark";
+      // Choosing what the system already wants goes back to following it.
+      const follow = next === (system.matches ? "dark" : "light");
+      try {
+        if (follow) localStorage.removeItem("theme");
+        else localStorage.setItem("theme", next);
+      } catch {}
+      if (follow) delete html.dataset.theme;
+      else html.dataset.theme = next;
+      show();
+    });
+    system.addEventListener("change", show);
+    show();
+    toggle.hidden = false;
+  }
+
   const form = document.querySelector("form.find");
   if (form) {
     fetch(root + "search.json")
