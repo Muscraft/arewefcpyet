@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block content %}
+<div>
+<h1>Open concerns <span class="muted" style="font-size: 24px">{{ rows.len() }}</span></h1>
+<p class="lede">Each one blocks its proposal from entering FCP until the person who raised it resolves it.</p>
+</div>
+
+<section aria-label="Highlights" class="stats">
+<div class="stat"><div class="v">{{ only_blockers }}</div><div class="s">are the only thing holding a proposal back: every needed box is ticked</div></div>
+{% if let Some(o) = oldest %}<div class="stat"><div class="v">{{ o.age }}</div><div class="s">the oldest, <span class="chip c-concern">{{ o.name }}</span> on <a href="{{ o.fcp.href }}">{{ o.fcp.issue }}</a></div></div>{% endif %}
+<div class="stat"><div class="v">{{ by_departed }}</div><div class="s">raised by someone no longer on the team, yet only they can lift it</div></div>
+</section>
+
+{% call m::concerns("", rows) %}{% endcall %}
+{% endblock %}

@@ -1,0 +1,55 @@
+{% macro chips(list) %}<div class="chips">{% for c in list.iter() %}<span class="chip {{ c.class }}">{{ c.text }}</span>{% endfor %}</div>{% endmacro %}
+
+{% macro signoffs(r) %}<div class="mono">{{ r.approved }} / {{ r.reviewers }}</div><div class="progress"><div style="width: {{ r.percent }}%"></div></div>{% endmacro %}
+
+{% macro proposals(root, rows, show_team) %}
+<div class="scroll">
+<table class="t" style="min-width: 760px">
+<thead><tr><th scope="col" style="width: 40%">Proposal</th>{% if show_team %}<th scope="col">Team</th>{% endif %}<th scope="col">Waiting</th><th scope="col">Sign-offs</th><th scope="col" style="width: 30%">Waiting on</th></tr></thead>
+<tbody>
+{% for r in rows.iter() %}
+<tr><td><a class="mono" href="{{ root }}{{ r.href }}">{{ r.issue }}</a>{% if r.disposition != "merge" %} <span class="chip c-sign">to {{ r.disposition }}</span>{% endif %}<div class="sub">{{ r.title|safe }}</div></td>{% if show_team %}<td>{{ r.teams }}</td>{% endif %}<td class="mono">{{ r.age }}</td><td>{% call signoffs(r) %}{% endcall %}</td><td>{% call chips(r.waiting) %}{% endcall %}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% endmacro %}
+
+{% macro running(root, rows, show_team, when) %}
+<div class="scroll">
+<table class="t" style="min-width: 680px">
+<thead><tr><th scope="col" style="width: 16%">Issue</th><th scope="col">Title</th>{% if show_team %}<th scope="col" style="width: 14%">Team</th>{% endif %}<th scope="col" style="width: 10%">To</th><th scope="col" style="width: 14%">{{ when }}</th></tr></thead>
+<tbody>
+{% for r in rows.iter() %}
+<tr><td class="mono"><a href="{{ root }}{{ r.href }}">{{ r.issue }}</a></td><td>{{ r.title|safe }}</td>{% if show_team %}<td>{{ r.teams }}</td>{% endif %}<td><span class="chip c-sign">{{ r.disposition }}</span></td><td class="mono">{{ r.ends }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% endmacro %}
+
+{% macro concerns(root, rows) %}
+<div class="scroll">
+<table class="t" style="min-width: 900px">
+<thead><tr><th scope="col" style="width: 20%">Concern</th><th scope="col">Raised by</th><th scope="col">Open for</th><th scope="col" style="width: 34%">On</th><th scope="col">Team</th><th scope="col">Blocks</th></tr></thead>
+<tbody>
+{% for r in rows.iter() %}
+<tr><td><span class="chip c-concern">{{ r.name }}</span></td><td>{% if r.by_href.is_empty() %}{{ r.by }}{% else %}<a href="{{ root }}{{ r.by_href }}">{{ r.by }}</a>{% endif %}{% if r.by_left %} <span class="chip c-left">left the team</span>{% endif %}</td><td class="mono">{{ r.age }}</td><td><a class="mono" href="{{ root }}{{ r.fcp.href }}">{{ r.fcp.issue }}</a> {{ r.fcp.title|safe }}</td><td>{{ r.fcp.teams }}</td><td>{% if r.only_blocker %}<strong>only blocker</strong>{% else %}{{ r.blocks }}{% endif %}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% endmacro %}
+
+{% macro people(root, rows, show_teams) %}
+<div class="scroll">
+<table class="t" style="min-width: 640px">
+<thead><tr><th scope="col" style="width: 34%">Person</th>{% if show_teams %}<th scope="col">Teams</th>{% endif %}<th scope="col" style="width: 22%">Sign-off awaited</th><th scope="col">Concerns raised</th><th scope="col">Proposed, live</th></tr></thead>
+<tbody>
+{% for p in rows.iter() %}
+<tr><th scope="row"><a href="{{ root }}{{ p.href }}">{{ p.name }}</a>{% if p.name != p.login %} <span class="mono muted">{{ p.login }}</span>{% endif %}</th>{% if show_teams %}<td>{{ p.teams }}</td>{% endif %}<td><span class="mono">{{ p.to_review }}</span><div class="progress"><div style="width: {{ p.percent }}%"></div></div></td><td class="mono">{{ p.concerns }}</td><td class="mono">{{ p.proposed }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% endmacro %}

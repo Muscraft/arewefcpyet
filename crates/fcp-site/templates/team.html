@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block content %}
+<div>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Overview</a> / <a href="index.html">Teams</a> / {{ name }}</nav>
+<h1>{{ name }} <span class="mono muted" style="font-size: 16px">{{ label }}</span></h1>
+<p class="lede">{{ members }} members · rfcbot also accepts <span class="mono">@{{ ping }}</span></p>
+</div>
+
+<section aria-label="Totals" class="stats">
+<div class="stat"><div class="k">Proposed <span class="chip c-prop">collecting sign-offs</span></div><div class="v">{{ proposed.len() }}</div><div class="s">{{ median_wait }}</div></div>
+<div class="stat"><div class="k">In FCP <span class="chip c-fcp">10-day clock</span></div><div class="v">{{ in_fcp.len() }}</div><div class="s">{{ next_end }}</div></div>
+<div class="stat"><div class="k">Open concerns <span class="chip c-concern">blocking</span></div><div class="v">{{ concerns }}</div><div class="s">{% if reverted == 0 %}none went back from FCP{% else %}{{ reverted }} went back from FCP over one{% endif %}</div></div>
+</section>
+
+<section aria-labelledby="roster">
+<h2 id="roster">Who holds what</h2>
+<p class="empty">Counts cover this team's live proposals. An unticked box is often deliberate; this is a queue, not a ranking.</p>
+{% call m::people("../", roster, false) %}{% endcall %}
+</section>
+
+{% if !in_fcp.is_empty() %}
+<section aria-labelledby="infcp">
+<h2 id="infcp">In FCP</h2>
+{% call m::running("../", in_fcp, false, "Ends") %}{% endcall %}
+</section>
+{% endif %}
+
+<section aria-labelledby="proposed">
+<h2 id="proposed">Proposed, oldest first</h2>
+{% if proposed.is_empty() %}<p class="empty">Nothing is collecting sign-offs.</p>{% else %}{% call m::proposals("../", proposed, false) %}{% endcall %}{% endif %}
+</section>
+
+{% if !followup.is_empty() %}
+<section aria-labelledby="followup">
+<h2 id="followup">Finished, issue still open</h2>
+{% call m::running("../", followup, false, "Finished") %}{% endcall %}
+</section>
+{% endif %}
+
+<section aria-labelledby="decided">
+<h2 id="decided">Decisions <span class="muted" style="font-size: 16px">{{ decisions.len() }}</span></h2>
+{% if decisions.is_empty() %}<p class="empty">No finished FCPs yet.</p>{% else %}
+<div class="scroll">
+<table class="t" style="min-width: 640px">
+<thead><tr><th scope="col" style="width: 16%">Issue</th><th scope="col">Title</th><th scope="col" style="width: 10%">To</th><th scope="col" style="width: 14%">Finished</th></tr></thead>
+<tbody>
+{% for d in decisions %}
+<tr><td class="mono"><a href="../{{ d.href }}">{{ d.issue }}</a></td><td>{{ d.title|safe }}</td><td><span class="chip c-sign">{{ d.disposition }}</span></td><td class="mono">{{ d.at }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% endif %}
+</section>
+{% endblock %}

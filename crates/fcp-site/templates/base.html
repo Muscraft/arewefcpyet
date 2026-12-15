@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ layout.title }} · Are we FCP yet?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<link rel="stylesheet" href="{{ layout.root }}style.css">
+</head>
+<body>
+<header class="top">
+<div class="bar">
+<a class="brand" href="{{ layout.root }}index.html">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2F43C4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2.5"></path><path d="M9 2h6"></path></svg>
+<span>Are we FCP yet?</span>
+</a>
+<nav class="nav" aria-label="Main">
+<a {% if layout.nav == "overview" %}class="on" {% endif %}href="{{ layout.root }}index.html">Overview</a>
+<a {% if layout.nav == "teams" %}class="on" {% endif %}href="{{ layout.root }}teams/index.html">Teams</a>
+<a {% if layout.nav == "concerns" %}class="on" {% endif %}href="{{ layout.root }}concerns.html">Concerns</a>
+<a {% if layout.nav == "people" %}class="on" {% endif %}href="{{ layout.root }}people/index.html">People</a>
+</nav>
+<span class="as-of mono muted">Data as of {{ layout.as_of }}</span>
+</div>
+</header>
+<main>
+{% block content %}{% endblock %}
+</main>
+<footer>
+Rebuilt from rfcbot's GitHub comments every hour.
+rfcbot itself remains the source of truth.
+</footer>
+</body>
+</html>

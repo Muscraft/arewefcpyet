@@ -1,0 +1,16 @@
+[package]
+name = "fcp-site"
+version = "0.0.0"
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+askama.workspace = true
+clap.workspace = true
+fcp-model.workspace = true
+jiff.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true

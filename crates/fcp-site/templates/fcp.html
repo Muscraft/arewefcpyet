@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block content %}
+<div>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../../index.html">Overview</a> / {{ issue }}</nav>
+<h1>{{ title|safe }}</h1>
+<p class="lede"><a class="mono" href="{{ url }}">{{ full_id }}</a> · {{ state }}{% if fcps.len() > 1 %} · {{ fcps.len() }} FCPs, newest first{% endif %}</p>
+</div>
+
+{% for f in fcps %}
+<div class="fcp" id="{{ f.anchor }}">
+<div class="main">
+<div>
+{% call m::chips(f.chips) %}{% endcall %}
+<p class="lede">Proposed by <a href="../../../{{ f.initiator.href }}">{{ f.initiator.text }}</a> on {{ f.proposed }}{% if !f.team_links.is_empty() %} · for {% for t in f.team_links %}{% if !loop.first %}, {% endif %}<a href="../../../{{ t.href }}">{{ t.text }}</a>{% endfor %}{% endif %}</p>
+</div>
+
+<section aria-label="Timeline">
+<h2>Timeline</h2>
+<ol class="timeline">
+{% for e in f.timeline %}
+<li{% if e.dim %} class="dim"{% endif %}><div class="mono">{% if let Some(u) = e.url %}<a href="{{ u }}">{{ e.when }}</a>{% else %}{{ e.when }}{% endif %}</div><div><div>{{ e.html|safe }}</div>{% if let Some(n) = e.note %}<div class="note">{{ n }}</div>{% endif %}</div></li>
+{% endfor %}
+</ol>
+</section>
+
+{% if !f.concerns.is_empty() %}
+<section aria-label="Concerns">
+<h2>Concerns</h2>
+<div class="scroll">
+<table class="t">
+<thead><tr><th scope="col">Concern</th><th scope="col">Raised</th><th scope="col">Resolved</th></tr></thead>
+<tbody>
+{% for c in f.concerns %}
+<tr><td><span class="chip {% if c.active %}c-concern{% else %}c-sign{% endif %}">{{ c.name }}</span></td><td>{{ c.raised }}</td><td>{% if c.active %}<strong>open</strong>{% else %}{{ c.resolved }}{% endif %}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</section>
+{% endif %}
+</div>
+
+<aside>
+<section class="card waiting" aria-label="Waiting on">
+<h2>Waiting on</h2>
+{% for w in f.waiting %}<p>{{ w|safe }}</p>{% endfor %}
+</section>
+
+<section class="card" aria-label="Sign-offs">
+<div class="head"><h2>Sign-offs</h2><span class="mono">{{ f.approved }} / {{ f.signoffs.len() }}</span></div>
+<ul class="signoffs">
+{% for s in f.signoffs %}
+<li>{% if s.approved %}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#1C5E33" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="signed off"><path d="M5 12l5 5 9-10"></path></svg>{% else %}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#8C93A3" stroke-width="2" role="img" aria-label="pending"><circle cx="12" cy="12" r="7"></circle></svg>{% endif %}<a href="../../../{{ s.href }}">{{ s.login }}</a>{% if s.proposer %} <span class="muted">proposer</span>{% endif %}{% if s.left %} <span class="chip c-left">left the team</span>{% endif %}</li>
+{% endfor %}
+</ul>
+{% if f.frozen_note %}<p class="empty">rfcbot froze this list at proposal, so boxes of people who have left still count.</p>{% endif %}
+</section>
+
+<a href="{{ f.status_url }}">Open the status comment on GitHub →</a>
+</aside>
+</div>
+{% endfor %}
+{% endblock %}

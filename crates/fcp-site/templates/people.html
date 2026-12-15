@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% import "macros.html" as m %}
+{% block content %}
+<div>
+<h1>People</h1>
+<p class="lede">Team members and anyone holding up a live proposal, busiest first. An unticked box is often deliberate; this is a queue, not a ranking.</p>
+</div>
+{% call m::people("../", people, true) %}{% endcall %}
+{% endblock %}

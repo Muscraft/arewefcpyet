@@ -8,6 +8,7 @@ publish = false
 
 [workspace.dependencies]
 anyhow = "1.0.105"
+askama = "0.16.1"
 clap = { version = "4.6.10", features = ["derive"] }
 fcp-ingest = { path = "crates/fcp-ingest" }
 fcp-model = { path = "crates/fcp-model" }

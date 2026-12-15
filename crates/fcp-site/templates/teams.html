@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<div>
+<h1>Teams</h1>
+<p class="lede">Every team rfcbot knows, with its live FCPs and past decisions.</p>
+</div>
+<div class="scroll">
+<table class="t" style="min-width: 640px">
+<thead><tr><th scope="col" style="width: 36%">Team</th><th scope="col">Members</th><th scope="col">Proposed</th><th scope="col">In FCP</th><th scope="col">Concerns</th><th scope="col">Decisions</th></tr></thead>
+<tbody>
+{% for t in teams %}
+<tr><th scope="row"><a href="../{{ t.href }}">{{ t.name }}</a> <span class="mono muted">{{ t.label }}</span></th><td class="mono">{{ t.members }}</td><td class="mono">{{ t.proposed }}</td><td class="mono">{{ t.in_fcp }}</td><td class="mono">{{ t.concerns }}</td><td class="mono">{{ t.decisions }}</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% endblock %}
