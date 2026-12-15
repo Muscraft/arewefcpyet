@@ -381,7 +381,7 @@ pub(crate) fn render(data: &Dataset, now: Timestamp) -> anyhow::Result<Vec<Page>
             pages.push(page(&history_path(label), ctx.decisions_page(team))?);
         }
     }
-    for login in ctx.people() {
+    for login in people(data) {
         pages.push(page(
             &person_path(login.as_str()),
             ctx.person_page(login.as_str()),
@@ -412,6 +412,32 @@ pub(crate) fn team_path(label: &str) -> String {
 
 fn history_path(label: &str) -> String {
     format!("teams/{label}/decisions.html")
+}
+
+/// Everyone with a page: anyone named on an FCP, and team members,
+/// spelled as on GitHub when rfcbot saw them.
+pub(crate) fn people(data: &Dataset) -> BTreeSet<&Login> {
+    let mut people = BTreeSet::new();
+    for f in &data.fcps {
+        people.insert(&f.initiator);
+        people.extend(f.reviews.iter().map(|r| &r.reviewer));
+        for c in &f.concerns {
+            people.extend(c.raised.as_ref().map(|a| &a.by));
+            if let ConcernState::Resolved {
+                resolution: Some(a),
+            } = &c.state
+            {
+                people.insert(&a.by);
+            }
+        }
+        for t in &f.transitions {
+            if let TransitionKind::Cancelled { by } = &t.kind {
+                people.insert(by);
+            }
+        }
+    }
+    people.extend(data.teams.iter().flat_map(|t| &t.members));
+    people
 }
 
 /// Lowercased, since logins are case-insensitive but paths are not.
@@ -1017,7 +1043,7 @@ impl<'a> Ctx<'a> {
                 "name": t.name,
                 "href": team_path(t.label.as_str()),
             })).collect::<Vec<_>>(),
-            "people": self.people().into_iter().map(|l| serde_json::json!({
+            "people": people(self.ix.data).into_iter().map(|l| serde_json::json!({
                 "login": l.as_str(),
                 "name": self.name(l.as_str()),
                 "href": person_path(l.as_str()),
@@ -1026,33 +1052,6 @@ impl<'a> Ctx<'a> {
         let mut json = serde_json::to_string_pretty(&index).expect("JSON values serialize");
         json.push('\n');
         json
-    }
-
-    /// Everyone with a page: anyone named on an FCP, and team members,
-    /// spelled as on GitHub when rfcbot saw them.
-    fn people(&self) -> BTreeSet<&'a Login> {
-        let data = self.ix.data;
-        let mut people = BTreeSet::new();
-        for f in &data.fcps {
-            people.insert(&f.initiator);
-            people.extend(f.reviews.iter().map(|r| &r.reviewer));
-            for c in &f.concerns {
-                people.extend(c.raised.as_ref().map(|a| &a.by));
-                if let ConcernState::Resolved {
-                    resolution: Some(a),
-                } = &c.state
-                {
-                    people.insert(&a.by);
-                }
-            }
-            for t in &f.transitions {
-                if let TransitionKind::Cancelled { by } = &t.kind {
-                    people.insert(by);
-                }
-            }
-        }
-        people.extend(data.teams.iter().flat_map(|t| &t.members));
-        people
     }
 
     fn person_row(&self, login: &str) -> PersonRow {
@@ -1075,8 +1074,7 @@ impl<'a> Ctx<'a> {
     }
 
     fn people_page(&self) -> PeoplePage {
-        let mut people: Vec<PersonRow> = self
-            .people()
+        let mut people: Vec<PersonRow> = people(self.ix.data)
             .into_iter()
             .map(|l| self.person_row(l.as_str()))
             .filter(|p| !p.teams.is_empty() || p.to_review + p.concerns + p.proposed > 0)
