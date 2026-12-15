@@ -205,7 +205,6 @@ pub(crate) struct YearRow {
     pub rejected: Share,
     /// Bar height, in percent of the chart, so the tallest bar leaves room for its label.
     pub height: u8,
-    pub partial: bool,
 }
 
 pub(crate) struct Share {
@@ -903,7 +902,7 @@ impl<'a> Ctx<'a> {
             overall: self.process_row("All teams".into(), String::new(), String::new(), &overall),
             recent: by_team(since),
             all_time: by_team(Timestamp::MIN),
-            years: year_rows(&finished(&mut self.fcps().iter(), Timestamp::MIN), self.now),
+            years: year_rows(&finished(&mut self.fcps().iter(), Timestamp::MIN)),
         }
     }
 
@@ -1405,7 +1404,7 @@ fn median(mut xs: Vec<i64>) -> Option<i64> {
     xs.get(xs.len() / 2).copied()
 }
 
-fn year_rows(fcps: &[(&Fcp, Outcome)], now: Timestamp) -> Vec<YearRow> {
+fn year_rows(fcps: &[(&Fcp, Outcome)]) -> Vec<YearRow> {
     let year_of = |t| TimeZone::UTC.to_datetime(t).year();
     let mut years: BTreeMap<i16, [usize; 3]> = BTreeMap::new();
     for (f, o) in fcps {
@@ -1448,7 +1447,6 @@ fn year_rows(fcps: &[(&Fcp, Outcome)], now: Timestamp) -> Vec<YearRow> {
                 } else {
                     0
                 },
-                partial: year == year_of(now),
             }
         })
         .collect()

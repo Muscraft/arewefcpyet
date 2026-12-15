@@ -21,10 +21,10 @@
 <figcaption>Closed or postponed, as a share of the FCPs that finished each year</figcaption>
 <div class="bars" role="img" aria-label="Closed or postponed, by year: {% for y in years %}{{ y.year }} {{ y.rejected.percent }}{% if !loop.last %}, {% endif %}{% endfor %}">
 {% for y in years %}
-<div class="col" title="{{ y.year }}: {{ y.rejected.of }} closed or postponed"><div class="p"><span class="v">{{ y.rejected.percent }}</span><span class="bar" style="height: {{ y.height }}%"></span></div><span class="x">{{ y.year }}{% if y.partial %}*{% endif %}</span></div>
+<div class="col" title="{{ y.year }}: {{ y.rejected.of }} closed or postponed"><div class="p"><span class="v">{{ y.rejected.percent }}</span><span class="bar" style="height: {{ y.height }}%"></span></div><span class="x">{{ y.year }}</span></div>
 {% endfor %}
 </div>
-<p class="muted">Rejections through FCP only: proposals turned down earlier, or closed without an FCP, are not counted.{% if let Some(y) = years.last() %}{% if y.partial %} * So far this year.{% endif %}{% endif %}</p>
+<p class="muted">Rejections through FCP only: proposals turned down earlier, or closed without an FCP, are not counted.</p>
 </figure>
 <details class="more">
 <summary>Show the numbers</summary>
