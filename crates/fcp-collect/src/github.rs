@@ -1,16 +1,16 @@
 //! A small blocking client for the parts of GitHub's REST API the collector needs.
 
+use std::io::{ErrorKind, Read as _};
 use std::thread::sleep;
 use std::time::Duration;
 
-use anyhow::{Context as _, bail};
+use anyhow::{Context as _, anyhow, bail};
 use fcp_model::Repo;
 use jiff::Timestamp;
+use reqwest::blocking::Client;
+use reqwest::header::HeaderMap;
 use serde::Deserialize;
 use serde::de::DeserializeOwned;
-use ureq::Agent;
-use ureq::config::RedirectAuthHeaders;
-use ureq::http::HeaderMap;
 
 use crate::convert::{GhComment, GhIssue};
 
@@ -28,7 +28,7 @@ pub const SEARCH_CAP: u64 = 1000;
 const SEARCH_SPACING: Duration = Duration::from_secs(2);
 
 pub struct GitHub {
-    agent: Agent,
+    client: Client,
     token: Option<String>,
 }
 
@@ -69,16 +69,12 @@ struct SearchItem {
 }
 
 impl GitHub {
-    pub fn new(token: Option<String>) -> Self {
-        let agent = Agent::config_builder()
-            .http_status_as_error(false)
-            // A transferred issue redirects within api.github.com;
-            // keep the token on that hop.
-            .redirect_auth_headers(RedirectAuthHeaders::SameHost)
-            .timeout_global(Some(Duration::from_secs(60)))
-            .build()
-            .into();
-        Self { agent, token }
+    pub fn new(token: Option<String>) -> anyhow::Result<Self> {
+        let client = Client::builder()
+            .user_agent(USER_AGENT)
+            .timeout(Duration::from_secs(60))
+            .build()?;
+        Ok(Self { client, token })
     }
 
     /// `None` when the issue is gone (deleted, or no longer visible).
@@ -156,35 +152,41 @@ impl GitHub {
         loop {
             attempt += 1;
             let mut request = self
-                .agent
+                .client
                 .get(url)
                 .header("Accept", "application/vnd.github+json")
-                .header("X-GitHub-Api-Version", "2022-11-28")
-                .header("User-Agent", USER_AGENT);
+                .header("X-GitHub-Api-Version", "2022-11-28");
             if let Some(token) = &self.token
                 && url.starts_with(API)
             {
-                request = request.header("Authorization", format!("Bearer {token}"));
+                // Kept on the same-host redirect of a transferred issue.
+                request = request.bearer_auth(token);
             }
-            let result = request.call().and_then(|mut response| {
-                let status = response.status().as_u16();
-                let headers = response.headers().clone();
-                let body = response
-                    .body_mut()
-                    .with_config()
-                    .limit(MAX_BODY)
-                    .read_to_string()?;
-                Ok((status, headers, body))
-            });
+            let result = request
+                .send()
+                .map_err(|e| (is_transient(&e), anyhow::Error::new(e)))
+                .and_then(|mut response| {
+                    let status = response.status().as_u16();
+                    let headers = response.headers().clone();
+                    let mut body = String::new();
+                    (&mut response)
+                        .take(MAX_BODY + 1)
+                        .read_to_string(&mut body)
+                        .map_err(|e| (e.kind() != ErrorKind::InvalidData, e.into()))?;
+                    if body.len() as u64 > MAX_BODY {
+                        return Err((false, anyhow!("body exceeds {MAX_BODY} bytes")));
+                    }
+                    Ok((status, headers, body))
+                });
             let (status, headers, body) = match result {
                 Ok(r) => r,
-                Err(e) if is_transient(&e) && attempt < MAX_ATTEMPTS => {
+                Err((true, e)) if attempt < MAX_ATTEMPTS => {
                     let wait = backoff(attempt);
                     eprintln!("{e} for {url}; retrying in {}s", wait.as_secs());
                     sleep(wait);
                     continue;
                 }
-                Err(e) => return Err(anyhow::Error::new(e).context(format!("GET {url}"))),
+                Err((_, e)) => return Err(e.context(format!("GET {url}"))),
             };
 
             let retry_after = match status {
@@ -207,12 +209,8 @@ impl GitHub {
 }
 
 /// Network failures that a later attempt may not hit.
-fn is_transient(e: &ureq::Error) -> bool {
-    use ureq::Error::*;
-    matches!(
-        e,
-        Io(_) | Timeout(_) | ConnectionFailed | HostNotFound | BodyStalled
-    )
+fn is_transient(e: &reqwest::Error) -> bool {
+    e.is_timeout() || e.is_connect() || e.is_body()
 }
 
 fn backoff(attempt: u32) -> Duration {
@@ -265,7 +263,7 @@ fn encode(s: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use ureq::http::{HeaderMap, HeaderValue};
+    use reqwest::header::{HeaderMap, HeaderValue};
 
     use super::*;
 

@@ -57,7 +57,7 @@ fn main() -> anyhow::Result<()> {
     if token.is_none() {
         eprintln!("warning: GITHUB_TOKEN is unset; GitHub allows 60 requests an hour without it");
     }
-    let github = GitHub::new(token);
+    let github = GitHub::new(token)?;
     match cli.command {
         Command::Teams => teams(&store, &github),
         Command::Fetch {
