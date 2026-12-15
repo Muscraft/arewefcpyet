@@ -1,12 +1,12 @@
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
-use anyhow::{Context as _, bail};
+use anyhow::bail;
 use clap::{Parser, Subcommand};
 use fcp_collect::convert::{self, People, RfcbotTeams};
 use fcp_collect::github::{GitHub, RateLimited, SEARCH_CAP};
 use fcp_ingest::assemble::assemble;
-use fcp_model::{Person, Repo, Team};
+use fcp_model::{Repo, Team};
 use fcp_store::Store;
 use jiff::{SignedDuration, Timestamp};
 
@@ -48,8 +48,6 @@ enum Command {
         #[arg(long = "issue", value_parser = parse_issue)]
         issues: Vec<(Repo, u64)>,
     },
-    /// Rebuild dataset.json and warnings.txt from stored files.
-    Build,
 }
 
 fn main() -> anyhow::Result<()> {
@@ -67,7 +65,6 @@ fn main() -> anyhow::Result<()> {
             backfill,
             issues,
         } => fetch(&store, &github, updated_within, backfill, issues),
-        Command::Build => build(&store),
     }
 }
 
@@ -249,31 +246,4 @@ fn snapshot(
     // Comments live under the issue's current home, which differs after a transfer.
     let comments = github.comments(&issue.repo(), issue.number)?;
     Ok(Some(convert::snapshot(&issue, &comments)))
-}
-
-fn build(store: &Store) -> anyhow::Result<()> {
-    let teams: Vec<Team> = store
-        .read("teams.json")
-        .context("run `fcp-collect teams` first")?;
-    let people: Vec<Person> = store.read("people.json")?;
-    let snapshots = store.snapshots()?;
-    let (dataset, warnings) = fcp_ingest::build(&snapshots, teams, people);
-
-    let mut lines: Vec<String> = warnings.iter().map(ToString::to_string).collect();
-    lines.sort();
-    let mut text = lines.join("\n");
-    if !text.is_empty() {
-        text.push('\n');
-    }
-    let changed =
-        store.write("dataset.json", &dataset)? | store.write_text("warnings.txt", &text)?;
-    eprintln!(
-        "{} snapshots: {} issues, {} FCPs, {} warnings{}",
-        snapshots.len(),
-        dataset.issues.len(),
-        dataset.fcps.len(),
-        warnings.len(),
-        if changed { "" } else { ", unchanged" }
-    );
-    Ok(())
 }

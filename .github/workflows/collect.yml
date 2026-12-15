@@ -51,11 +51,12 @@ jobs:
           collect() { cargo run --locked --quiet -p fcp-collect -- --data data "$@"; }
           collect teams
           collect fetch --updated-within "$window"
-          collect build
 
       - name: Commit changes
         working-directory: data
         run: |
+          # Derived files now live only on the site; drop any left from older runs.
+          rm -f dataset.json warnings.txt
           git add -A
           if git diff --cached --quiet; then
             echo "No FCP changed."

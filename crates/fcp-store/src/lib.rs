@@ -3,9 +3,10 @@
 //! ```text
 //! snapshots/<owner>/<repo>/<number>.json   one IssueSnapshot per issue
 //! teams.json, people.json                  from the team API
-//! dataset.json                             built from all of the above
-//! warnings.txt                             what ingest could not make sense of
 //! ```
+//!
+//! It holds only facts fetched from elsewhere;
+//! everything derived from them is rebuilt by the site.
 //!
 //! Files are written only when their content changes,
 //! and always in the same byte-for-byte form,
@@ -75,11 +76,6 @@ impl Store {
     /// Returns whether the stored file changed.
     pub fn write<T: Serialize>(&self, name: &str, value: &T) -> anyhow::Result<bool> {
         write_json(&self.root.join(name), value)
-    }
-
-    /// Returns whether the stored file changed.
-    pub fn write_text(&self, name: &str, text: &str) -> anyhow::Result<bool> {
-        write_if_changed(&self.root.join(name), text.as_bytes())
     }
 }
 
