@@ -1,3 +1,4 @@
+use std::collections::BTreeSet;
 use std::path::Path;
 
 use fcp_ingest::snapshot::IssueSnapshot;
@@ -134,4 +135,39 @@ fn pages() {
     ] {
         assert_data_eq!(page(name), expected(name));
     }
+}
+
+/// Relative links that point at no rendered page.
+#[test]
+fn relative_links_resolve() {
+    let pages = render();
+    let paths: BTreeSet<&str> = pages.iter().map(|p| p.path.as_str()).collect();
+    let mut broken = BTreeSet::new();
+    for page in &pages {
+        let mut dir: Vec<&str> = page.path.split('/').collect();
+        dir.pop();
+        for attr in ["href=\"", "src=\""] {
+            for (i, _) in page.content.match_indices(attr) {
+                let rest = &page.content[i + attr.len()..];
+                let link = &rest[..rest.find('"').unwrap()];
+                if link.contains("://") || link.starts_with('#') {
+                    continue;
+                }
+                let mut parts = dir.clone();
+                let mut escaped = false;
+                for seg in link.split('#').next().unwrap().split('/') {
+                    match seg {
+                        ".." => escaped |= parts.pop().is_none(),
+                        "." | "" => {}
+                        s => parts.push(s),
+                    }
+                }
+                if escaped || !paths.contains(parts.join("/").as_str()) {
+                    broken.insert(format!("{} -> {link}", page.path));
+                }
+            }
+        }
+    }
+    let broken: Vec<_> = broken.into_iter().collect();
+    assert_data_eq!(broken.join("\n"), str![]);
 }
