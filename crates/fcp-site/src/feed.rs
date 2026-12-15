@@ -1,4 +1,4 @@
-//! Atom feeds of what happens to FCPs: one for the site and one per team.
+//! Atom feeds of what happens to FCPs: one for the site, one per team, and one per person.
 
 use askama::Template;
 use fcp_model::analysis::Index;
@@ -7,7 +7,7 @@ use jiff::Timestamp;
 
 use crate::Page;
 use crate::fmt::short_issue;
-use crate::pages::{fcp_path, team_path};
+use crate::pages::{fcp_path, people, person_path, team_path};
 
 const ENTRIES: usize = 50;
 
@@ -33,7 +33,7 @@ struct Entry<'a> {
     summary: String,
 }
 
-/// The site feed at `feed.xml`, then one per team beside its page.
+/// The site feed at `feed.xml`, then one per team and per person beside their pages.
 /// `base` is the site's absolute URL, ending in `/`.
 pub(crate) fn render(data: &Dataset, base: &str) -> anyhow::Result<Vec<Page>> {
     let ix = Index::new(data);
@@ -62,6 +62,21 @@ pub(crate) fn render(data: &Dataset, base: &str) -> anyhow::Result<Vec<Page>> {
             .collect();
         let title = format!("{} FCPs", team.name);
         pages.push(feed(data, base, &path, title, &page, mine)?);
+    }
+    for login in people(data) {
+        let page = person_path(login.as_str());
+        let path = page.replace(".html", ".xml");
+        let theirs = entries
+            .iter()
+            .filter(|e| involves(e.fcp, login))
+            .take(ENTRIES)
+            .collect();
+        let name = ix
+            .person(login.as_str())
+            .and_then(|p| p.name.as_deref())
+            .unwrap_or(login.as_str());
+        let title = format!("FCPs for {name}");
+        pages.push(feed(data, base, &path, title, &page, theirs)?);
     }
     Ok(pages)
 }
@@ -163,6 +178,11 @@ fn entries<'a>(ix: &Index<'_>, base: &str, fcp: &'a Fcp) -> Vec<Entry<'a>> {
         push(t.at, format!("{key}-{}", t.at.as_second()), what, by);
     }
     out
+}
+
+/// Proposed it, or has a box to tick.
+fn involves(fcp: &Fcp, login: &Login) -> bool {
+    fcp.initiator == *login || fcp.reviews.iter().any(|r| r.reviewer == *login)
 }
 
 /// Percent-encodes a concern name for an ID's fragment,

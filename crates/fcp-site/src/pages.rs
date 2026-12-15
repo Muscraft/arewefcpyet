@@ -285,6 +285,8 @@ pub(crate) struct PersonPage {
     pub layout: Layout,
     pub name: String,
     pub login: String,
+    /// The person's feed, beside the page.
+    pub feed: String,
     pub initials: String,
     pub teams: Vec<Link>,
     pub to_review: Vec<FcpRow>,
@@ -441,7 +443,7 @@ pub(crate) fn people(data: &Dataset) -> BTreeSet<&Login> {
 }
 
 /// Lowercased, since logins are case-insensitive but paths are not.
-fn person_path(login: &str) -> String {
+pub(crate) fn person_path(login: &str) -> String {
     format!("people/{}.html", login.to_ascii_lowercase())
 }
 
@@ -1105,6 +1107,7 @@ impl<'a> Ctx<'a> {
         PersonPage {
             layout: self.layout("../", name.clone(), "people"),
             login: login.to_owned(),
+            feed: format!("{}.xml", login.to_ascii_lowercase()),
             initials,
             teams: self
                 .ix

@@ -5,7 +5,7 @@
 <div class="avatar" aria-hidden="true">{{ initials }}</div>
 <div>
 <h1>{{ name }}{% if name != login %} <span class="mono muted" style="font-size: 16px">{{ login }}</span>{% endif %}</h1>
-<p class="lede">{% if teams.is_empty() %}Not on an rfcbot team{% else %}On {% for t in teams %}{% if !loop.first %}, {% endif %}<a href="../{{ t.href }}">{{ t.text }}</a>{% endfor %}{% endif %} · <a href="https://github.com/{{ login }}">GitHub</a></p>
+<p class="lede">{% if teams.is_empty() %}Not on an rfcbot team{% else %}On {% for t in teams %}{% if !loop.first %}, {% endif %}<a href="../{{ t.href }}">{{ t.text }}</a>{% endfor %}{% endif %} · <a href="https://github.com/{{ login }}">GitHub</a> · <a href="{{ feed }}">Atom feed</a></p>
 </div>
 </div>
 
