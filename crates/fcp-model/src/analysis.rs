@@ -186,6 +186,13 @@ impl<'a> Index<'a> {
         self.issues.get(id).copied()
     }
 
+    /// Everything currently holding `fcp` back, given its issue's state.
+    /// An issue missing from the dataset counts as open.
+    pub fn waiting_on(&self, fcp: &'a Fcp) -> Vec<WaitingOn<'a>> {
+        let state = self.issue(&fcp.issue).map_or(IssueState::Open, |i| i.state);
+        fcp.waiting_on(state)
+    }
+
     pub fn team(&self, label: &str) -> Option<&'a Team> {
         self.teams.get(label).copied()
     }

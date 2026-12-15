@@ -374,10 +374,6 @@ impl<'a> Ctx<'a> {
         self.ix.issue(id)
     }
 
-    fn issue_state(&self, fcp: &Fcp) -> IssueState {
-        self.issue(&fcp.issue).map_or(IssueState::Open, |i| i.state)
-    }
-
     fn name(&self, login: &str) -> String {
         self.ix
             .person(login)
@@ -435,7 +431,7 @@ impl<'a> Ctx<'a> {
 
     fn waiting_chips(&self, fcp: &'a Fcp) -> Vec<Chip> {
         let mut chips = Vec::new();
-        for wait in fcp.waiting_on(self.issue_state(fcp)) {
+        for wait in self.ix.waiting_on(fcp) {
             match wait {
                 WaitingOn::Concerns(concerns) => {
                     for c in concerns.iter().take(2) {
@@ -802,10 +798,7 @@ impl<'a> Ctx<'a> {
             .iter()
             .rev()
             .map(|(_, f)| *f)
-            .filter(|f| {
-                f.waiting_on(self.issue_state(f))
-                    .contains(&WaitingOn::Followup)
-            })
+            .filter(|f| self.ix.waiting_on(f).contains(&WaitingOn::Followup))
             .collect()
     }
 
@@ -1144,7 +1137,7 @@ impl<'a> Ctx<'a> {
         }
 
         let mut waiting = Vec::new();
-        for wait in fcp.waiting_on(self.issue_state(fcp)) {
+        for wait in self.ix.waiting_on(fcp) {
             match wait {
                 WaitingOn::Concerns(concerns) => {
                     for c in concerns {
