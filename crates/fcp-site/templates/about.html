@@ -25,9 +25,23 @@ It reconstructs each FCP from rfcbot's own comments, so rfcbot remains the sourc
 <p>Comments ingest could not make sense of are listed in <a href="warnings.txt">ingest warnings</a>.</p>
 </section>
 <section class="prose">
+<h2>Following changes</h2>
+<p>Pages show where things stand now.
+To hear when something changes, subscribe to an Atom feed in any feed reader.</p>
+<ul>
+<li>The <a href="feed.xml">site feed</a> covers every team.</li>
+<li>A team's feed, linked from its page, covers FCPs for that team.</li>
+<li>A person's feed, linked from their page, covers FCPs they proposed or have a box on.
+Subscribe to your own to hear when your sign-off is wanted.</li>
+</ul>
+<p>Each entry is one event: an FCP proposed, a concern raised or resolved,
+the comment period starting, being sent back or finishing,
+or a proposal cancelled or its issue closed early.
+Feeds keep the latest 50 events and update after each hourly run.</p>
+</section>
+<section class="prose">
 <h2>Using the data</h2>
-<p>Follow the <a href="feed.xml">site feed</a>, or a team's feed from its page.
-The whole dataset is in <a href="dataset.json">dataset.json</a>.
+<p>The whole dataset is in <a href="dataset.json">dataset.json</a>.
 The source is on <a href="https://github.com/weihanglo/arewefcpyet">GitHub</a>.</p>
 </section>
 {% endblock %}
