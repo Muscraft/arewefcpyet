@@ -6,11 +6,7 @@
 </div>
 <section class="prose">
 <h2>Where the data comes from</h2>
-<p>Every hour, a job snapshots the issues and pull requests rfcbot has commented on
-across rust-lang, rust-lang-nursery and rust-lang-deprecated,
-plus team rosters from the <a href="https://team-api.infra.rust-lang.org/v1/rfcbot.json">team API</a>.
-The site is rebuilt from those snapshots after each run.
-It reconstructs each FCP from rfcbot's own comments, so rfcbot remains the source of truth.</p>
+<p>Every hour, a job snapshots the issues and pull requests rfcbot has commented on across rust-lang, rust-lang-nursery and rust-lang-deprecated, plus team rosters from the <a href="https://team-api.infra.rust-lang.org/v1/rfcbot.json">team API</a>. The site is rebuilt from those snapshots after each run. It reconstructs each FCP from rfcbot's own comments, so rfcbot remains the source of truth.</p>
 </section>
 <section class="prose">
 <h2>Known gaps</h2>
@@ -26,22 +22,16 @@ It reconstructs each FCP from rfcbot's own comments, so rfcbot remains the sourc
 </section>
 <section class="prose">
 <h2>Following changes</h2>
-<p>Pages show where things stand now.
-To hear when something changes, subscribe to an Atom feed in any feed reader.</p>
+<p>Pages show where things stand now. To hear when something changes, subscribe to an Atom feed in any feed reader.</p>
 <ul>
 <li>The <a href="feed.xml">site feed</a> covers every team.</li>
 <li>A team's feed, linked from its page, covers FCPs for that team.</li>
-<li>A person's feed, linked from their page, covers FCPs they proposed or have a box on.
-Subscribe to your own to hear when your sign-off is wanted.</li>
+<li>A person's feed, linked from their page, covers FCPs they proposed or have a box on. Subscribe to your own to hear when your sign-off is wanted.</li>
 </ul>
-<p>Each entry is one event: an FCP proposed, a concern raised or resolved,
-the comment period starting, being sent back or finishing,
-or a proposal cancelled or its issue closed early.
-Feeds keep the latest 50 events and update after each hourly run.</p>
+<p>Each entry is one event: an FCP proposed, a concern raised or resolved, the comment period starting, being sent back or finishing, or a proposal cancelled or its issue closed early. Feeds keep the latest 50 events and update after each hourly run.</p>
 </section>
 <section class="prose">
 <h2>Using the data</h2>
-<p>The whole dataset is in <a href="dataset.json">dataset.json</a>.
-The source is on <a href="https://github.com/weihanglo/arewefcpyet">GitHub</a>.</p>
+<p>The whole dataset is in <a href="dataset.json">dataset.json</a>. The source is on <a href="https://github.com/weihanglo/arewefcpyet">GitHub</a>.</p>
 </section>
 {% endblock %}
