@@ -117,10 +117,18 @@ h2 { font-size: 22px; }
 .nav a { color: var(--ink-2); padding: 8px 12px; border-radius: 8px; font-weight: 500; }
 .nav a:hover { background: var(--hover); text-decoration: none; }
 .nav a.on { background: var(--active); color: var(--ink); }
-.find { margin-left: auto; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: 13px; color: var(--muted); }
-.find label { display: flex; align-items: center; gap: 6px; }
-.find select, .find input { font: inherit; font-size: 14px; color: var(--ink); padding: 8px 10px; border: 1px solid var(--field); border-radius: 8px; background: var(--card); min-height: 40px; }
-.find input { width: 180px; }
+.find { position: relative; margin-left: auto; display: flex; align-items: center; font-size: 13px; color: var(--muted); }
+.find input { font: inherit; font-size: 14px; color: var(--ink); padding: 8px 10px; border: 1px solid var(--field); border-radius: 8px; background: var(--card); min-height: 40px; }
+.find input { width: 280px; }
+.find [role="listbox"] { position: absolute; top: calc(100% + 4px); right: 0; z-index: 10; width: min(440px, 90vw); max-height: 70vh; overflow-y: auto; margin: 0; padding: 6px 0; list-style: none; background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 24px rgb(0 0 0 / 0.15); color: var(--ink); font-size: 14px; }
+.find [role="listbox"] li { padding: 6px 12px; }
+.find .group { padding-top: 10px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
+.find [role="option"] { display: flex; flex-direction: column; gap: 2px; cursor: pointer; }
+.find [role="option"][aria-selected="true"] { background: var(--active); }
+.find .main .chip { vertical-align: 1px; }
+.find .sub { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+.find .sub:empty { display: none; }
+.find .none { color: var(--muted); }
 .nav button { font: inherit; color: var(--ink-2); background: none; border: 0; padding: 8px 12px; border-radius: 8px; font-weight: 500; cursor: pointer; }
 .nav button:hover { background: var(--hover); }
 .nav button.on { background: var(--active); color: var(--ink); }
@@ -240,10 +248,9 @@ a.stat:hover { border-color: var(--accent); }
   .top .bar { padding: 10px 16px; gap: 8px 16px; }
   .theme { order: 1; margin-left: auto; }
   .nav { order: 2; width: 100%; }
-  .find { order: 3; margin-left: 0; width: 100%; flex-wrap: nowrap; }
-  .find label { font-size: 0; gap: 0; flex: 0 0 45%; }
-  .find select { width: 100%; }
+  .find { order: 3; margin-left: 0; width: 100%; }
   .find input { flex: 1; width: auto; min-width: 0; }
+  .find [role="listbox"] { left: 0; width: auto; }
   .stat .v { font-size: 34px; }
   footer { padding: 0 16px 32px; }
 }

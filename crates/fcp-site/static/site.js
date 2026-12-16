@@ -91,48 +91,172 @@
   }
 
   const form = document.querySelector("form.find");
-  if (form) {
-    fetch(root + "search.json")
-      .then((response) => response.json())
-      .then((index) => setUpFind(form, index))
-      .catch(() => {});
-  }
+  if (form) setUpFind(form);
 
-  function setUpFind(form, index) {
-    const select = form.elements.team;
-    const here = location.pathname.split("/").slice(-2).join("/");
-    for (const team of index.teams) {
-      select.add(new Option(team.name, team.href, false, team.href === here));
-    }
-    select.addEventListener("change", () => go(select.value));
+  function setUpFind(form) {
+    const input = form.elements.q;
+    const list = form.querySelector('[role="listbox"]');
+    const LIMITS = { fcps: 6, people: 3, teams: 3 };
+    let index;
+    let results = [];
+    let active = -1;
 
-    const input = form.elements.person;
-    const list = document.getElementById("people");
-    const hrefs = new Map();
-    for (const person of index.people) {
-      hrefs.set(person.login.toLowerCase(), person.href);
-      hrefs.set(person.name.toLowerCase(), person.href);
-      const option = document.createElement("option");
-      option.value = person.login;
-      if (person.name !== person.login) option.label = person.name;
-      list.append(option);
-    }
-    const lookup = () => hrefs.get(input.value.trim().replace(/^@/, "").toLowerCase());
-    input.addEventListener("input", () => input.setCustomValidity(""));
-    // Picking from the suggestions fires `change` with an exact login.
-    input.addEventListener("change", () => {
-      const href = lookup();
-      if (href) go(href);
+    // Fetched on first use, so pages that never search never download it.
+    const load = () => {
+      index ??= fetch(root + "search.json").then((response) => response.json());
+      return index;
+    };
+
+    // `4032`, `#4032`, `rfcs#4032`, `rust-lang/rfcs#4032` or a GitHub URL.
+    const parseRef = (q) => {
+      const url = q.match(/github\.com\/([^/\s]+\/[^/\s]+)\/(?:issues|pull)\/(\d+)/);
+      if (url) return { repo: url[1].toLowerCase(), number: url[2] };
+      const ref = q.match(/^(?:([\w.-]+(?:\/[\w.-]+)?)#)?#?(\d+)$/);
+      if (!ref) return null;
+      return { repo: ref[1]?.toLowerCase(), number: ref[2] };
+    };
+    const refMatches = (fcp, ref) => {
+      const [repo, number] = fcp.ref.toLowerCase().split("#");
+      if (number !== ref.number) return false;
+      if (!ref.repo) return true;
+      return ref.repo.includes("/") ? repo === ref.repo : repo.endsWith("/" + ref.repo);
+    };
+
+    const search = (data, raw) => {
+      const q = raw.trim();
+      if (!q) return [];
+      const ref = parseRef(q);
+      if (ref) {
+        const fcps = data.fcps.filter((f) => refMatches(f, ref)).slice(0, LIMITS.fcps);
+        if (fcps.length === 0) {
+          const what = ref.repo ? `${ref.repo}#${ref.number}` : `#${ref.number}`;
+          return [{ kind: "none", text: `No FCP on ${what}` }];
+        }
+        return fcps.map((f) => ({ kind: "fcps", item: f }));
+      }
+      const words = q.replace(/^@/, "").toLowerCase().split(/\s+/);
+      const has = (...fields) => {
+        const text = fields.join(" ").toLowerCase();
+        return words.every((w) => text.includes(w));
+      };
+      const term = words.join(" ");
+      const pick = (kind, items, fields, exact = () => false) =>
+        items
+          .filter((x) => has(...fields(x)))
+          .sort((a, b) => exact(b) - exact(a))
+          .slice(0, LIMITS[kind])
+          .map((item) => ({ kind, item }));
+      // Teams and people are few and exact, so they go above the many FCP titles.
+      return [
+        ...pick(
+          "teams",
+          data.teams,
+          (t) => [t.name, t.href],
+          (t) => t.name.toLowerCase() === term || t.href.toLowerCase().endsWith(`/t-${term}.html`),
+        ),
+        ...pick(
+          "people",
+          data.people,
+          (p) => [p.login, p.name],
+          (p) => p.login.toLowerCase() === term || p.name.toLowerCase() === term,
+        ),
+        ...pick("fcps", data.fcps, (f) => [f.title, f.short]),
+      ];
+    };
+
+    const HEADINGS = { fcps: "FCPs", people: "People", teams: "Teams" };
+    const render = () => {
+      list.replaceChildren();
+      let kind;
+      results.forEach((r, i) => {
+        if (r.kind === "none") {
+          const li = document.createElement("li");
+          li.className = "none";
+          li.textContent = r.text;
+          list.append(li);
+          return;
+        }
+        if (r.kind !== kind) {
+          kind = r.kind;
+          const heading = document.createElement("li");
+          heading.className = "group";
+          heading.setAttribute("role", "presentation");
+          heading.textContent = HEADINGS[kind];
+          list.append(heading);
+        }
+        const li = document.createElement("li");
+        li.id = "find-result-" + i;
+        li.setAttribute("role", "option");
+        li.setAttribute("aria-selected", String(i === active));
+        const main = document.createElement("span");
+        main.className = "main";
+        const sub = document.createElement("span");
+        sub.className = "sub";
+        if (r.kind === "fcps") {
+          main.textContent = r.item.title;
+          const chip = document.createElement("span");
+          chip.className = "chip " + r.item.chip;
+          chip.textContent = r.item.status;
+          main.append(" ", chip);
+          sub.textContent = `${r.item.short} · ${r.item.teams}`;
+        } else if (r.kind === "people") {
+          main.textContent = r.item.name;
+          sub.textContent = r.item.name === r.item.login ? "" : r.item.login;
+        } else {
+          main.textContent = r.item.name;
+        }
+        li.append(main, sub);
+        li.addEventListener("pointerdown", (event) => event.preventDefault());
+        li.addEventListener("click", () => go(r.item.href));
+        list.append(li);
+      });
+      const open = results.length > 0;
+      list.hidden = !open;
+      input.setAttribute("aria-expanded", String(open));
+      const current = document.getElementById("find-result-" + active);
+      if (current) {
+        input.setAttribute("aria-activedescendant", current.id);
+        current.scrollIntoView({ block: "nearest" });
+      } else {
+        input.removeAttribute("aria-activedescendant");
+      }
+    };
+
+    const update = async () => {
+      const data = await load();
+      results = search(data, input.value);
+      active = results.findIndex((r) => r.kind !== "none");
+      render();
+    };
+    const close = () => {
+      results = [];
+      active = -1;
+      render();
+    };
+
+    input.addEventListener("focus", () => load().catch(() => {}));
+    input.addEventListener("input", () => update().catch(() => {}));
+    input.addEventListener("blur", close);
+    input.addEventListener("keydown", (event) => {
+      const choices = results.map((r, i) => (r.kind === "none" ? -1 : i)).filter((i) => i >= 0);
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        if (choices.length === 0) return;
+        event.preventDefault();
+        const at = choices.indexOf(active);
+        const step = event.key === "ArrowDown" ? 1 : -1;
+        active = choices[(at + step + choices.length) % choices.length];
+        render();
+      } else if (event.key === "Escape") {
+        if (results.length > 0) {
+          event.preventDefault();
+          close();
+        }
+      }
     });
     form.addEventListener("submit", (event) => {
       event.preventDefault();
-      const href = lookup();
-      if (href) {
-        go(href);
-      } else {
-        input.setCustomValidity("No one by that login or name has FCP activity.");
-        input.reportValidity();
-      }
+      const chosen = results[active];
+      if (chosen && chosen.kind !== "none") go(chosen.item.href);
     });
     form.hidden = false;
   }

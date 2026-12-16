@@ -24,9 +24,8 @@
 <a class="on" href="../people/index.html">People</a>
 </nav>
 <form class="find" role="search" hidden>
-<label>Team <select name="team"><option value="teams/index.html">All teams</option></select></label>
-<input type="search" name="person" list="people" placeholder="GitHub login…" aria-label="Find a person by GitHub login or name" autocomplete="off">
-<datalist id="people"></datalist>
+<input type="search" name="q" placeholder="Search FCPs, people, teams…" aria-label="Search FCPs, people and teams" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="find-results">
+<ul id="find-results" role="listbox" aria-label="Search results" hidden></ul>
 </form>
 <button class="theme" type="button" aria-label="Dark mode" aria-pressed="false" hidden>
 <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
