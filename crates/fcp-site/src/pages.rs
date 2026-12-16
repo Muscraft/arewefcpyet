@@ -1095,8 +1095,20 @@ impl<'a> Ctx<'a> {
         filters
     }
 
-    /// What the header's team picker and person search offer, as JSON.
+    /// What the header search offers, as JSON.
+    ///
+    /// FCPs are one per issue, by its latest proposal: live ones first, then most recently active.
     fn search_index(&self) -> String {
+        let mut latest: BTreeMap<&IssueRef, &Fcp> = BTreeMap::new();
+        for f in self.fcps() {
+            let entry = latest.entry(&f.issue).or_insert(f);
+            if f.proposed_at > entry.proposed_at {
+                *entry = f;
+            }
+        }
+        let mut fcps: Vec<&Fcp> = latest.into_values().collect();
+        let active = |f: &Fcp| f.transitions.last().map_or(f.proposed_at, |t| t.at);
+        fcps.sort_by_key(|f| (!f.status().is_live(), std::cmp::Reverse(active(f))));
         let mut teams: Vec<&Team> = self.ix.data.teams.iter().collect();
         teams.sort_by_key(|t| t.name.to_lowercase());
         let index = serde_json::json!({
@@ -1109,8 +1121,20 @@ impl<'a> Ctx<'a> {
                 "name": self.name(l.as_str()),
                 "href": person_path(l.as_str()),
             })).collect::<Vec<_>>(),
+            "fcps": fcps.iter().map(|f| {
+                let chip = Self::status_chip(f.status());
+                serde_json::json!({
+                    "ref": f.issue.to_string(),
+                    "short": short_issue(&f.issue),
+                    "title": self.ix.issue(&f.issue).map_or("", |i| i.title.as_str()),
+                    "href": fcp_path(&f.issue),
+                    "teams": f.teams.iter().map(|t| self.team_name(t.as_str())).collect::<Vec<_>>().join(", "),
+                    "status": chip.text,
+                    "chip": chip.class,
+                })
+            }).collect::<Vec<_>>(),
         });
-        let mut json = serde_json::to_string_pretty(&index).expect("JSON values serialize");
+        let mut json = serde_json::to_string(&index).expect("JSON values serialize");
         json.push('\n');
         json
     }

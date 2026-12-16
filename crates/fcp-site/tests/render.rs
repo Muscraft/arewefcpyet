@@ -243,11 +243,34 @@ fn search_index() {
     for (key, rows) in index.as_object().unwrap() {
         out.push_str(&format!("{key}: {}\n", rows.as_array().unwrap().len()));
     }
+    for f in index["fcps"].as_array().unwrap() {
+        let field = |k: &str| f[k].as_str().unwrap().to_owned();
+        out.push_str(&format!(
+            "{} | {} | {} | {}\n",
+            field("short"),
+            field("status"),
+            field("teams"),
+            field("title"),
+        ));
+    }
     assert_data_eq!(
         out,
         str![[r#"
+fcps: 12
 people: 56
 teams: 6
+rust#165256 | in FCP | Language | Fix where clause parsing of type aliases & const items
+cargo#17858 | in FCP | Cargo | min-publish-age: 1 yanked crate stales all unrelated crates
+cargo#13313 | proposed | Cargo | Delegate `Cargo.toml` style guide to style team?
+rust#91759 | proposed | Rustdoc | rustdoc: "Namespace" user-written Markdown headings
+rust#156999 | cancelled | libs-api | Implement FusedIterator trait on StepBy if the underlying iterator is fused
+rust#157734 | cancelled | libs-api | Stabilize `local_key_cell_update`
+rust#136306 | finished | Library | Tracking Issue for NEON fp16 intrinsics
+rust#146939 | finished | Library | Tracking Issue (take 2) for `more_float_constants`
+rust#72688 | finished | libs-api | added .collect() into String from Box<str>
+rust#40062 | finished | libs-api | Tracking issue for Vec::remove_item
+rfcs#1892 | finished | Language, libs-api | Deprecate uninitialized in favor of a new MaybeUninit type
+rust#35428 | finished | Library | Add `is_empty` function to `ExactSizeIterator`
 
 "#]]
     );
