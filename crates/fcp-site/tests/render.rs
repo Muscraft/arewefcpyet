@@ -236,6 +236,23 @@ fn pages() {
     }
 }
 
+#[test]
+fn search_index() {
+    let index: serde_json::Value = serde_json::from_str(&page("search.json")).unwrap();
+    let mut out = String::new();
+    for (key, rows) in index.as_object().unwrap() {
+        out.push_str(&format!("{key}: {}\n", rows.as_array().unwrap().len()));
+    }
+    assert_data_eq!(
+        out,
+        str![[r#"
+people: 56
+teams: 6
+
+"#]]
+    );
+}
+
 /// Relative links that point at no rendered page.
 #[test]
 fn relative_links_resolve() {
