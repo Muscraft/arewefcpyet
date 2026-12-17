@@ -14,15 +14,15 @@
 <body>
 <header class="top">
 <div class="bar">
-<a class="brand" href="{{ layout.root }}index.html">
+<a class="brand" href="{{ layout.root }}">
 <i class="ferris" aria-hidden="true"></i>
 <span>Are we FCP yet?</span>
 </a>
 <nav class="nav" aria-label="Main">
-<a {% if layout.nav == "overview" %}class="on" {% endif %}href="{{ layout.root }}index.html">Overview</a>
-<a {% if layout.nav == "teams" %}class="on" {% endif %}href="{{ layout.root }}teams/index.html">Teams</a>
-<a {% if layout.nav == "concerns" %}class="on" {% endif %}href="{{ layout.root }}concerns.html">Concerns</a>
-<a {% if layout.nav == "people" %}class="on" {% endif %}href="{{ layout.root }}people/index.html">People</a>
+<a {% if layout.nav == "overview" %}class="on" {% endif %}href="{{ layout.root }}">Overview</a>
+<a {% if layout.nav == "teams" %}class="on" {% endif %}href="{{ layout.root }}teams/">Teams</a>
+<a {% if layout.nav == "concerns" %}class="on" {% endif %}href="{{ layout.root }}concerns/">Concerns</a>
+<a {% if layout.nav == "people" %}class="on" {% endif %}href="{{ layout.root }}people/">People</a>
 </nav>
 <form class="find" role="search" hidden>
 <input type="search" name="q" placeholder="Search FCPs, people, teams…" aria-label="Search FCPs, people and teams" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="find-results">
@@ -41,7 +41,7 @@
 <footer>
 Latest activity <span class="mono">{{ layout.as_of }}</span> ·
 <a href="{{ layout.root }}feed.xml">Atom feed</a> ·
-<a href="{{ layout.root }}about.html">About</a>
+<a href="{{ layout.root }}about/">About</a>
 <p>Not an official Rust project site.
 <label class="style-pick" hidden>Theme <select><option value="">Rust</option><option value="crates">crates.io</option></select></label></p>
 </footer>

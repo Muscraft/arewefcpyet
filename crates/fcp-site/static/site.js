@@ -152,7 +152,7 @@
           "teams",
           data.teams,
           (t) => [t.name, t.href],
-          (t) => t.name.toLowerCase() === term || t.href.toLowerCase().endsWith(`/t-${term}.html`),
+          (t) => t.name.toLowerCase() === term || t.href.toLowerCase().endsWith(`/t-${term}/`),
         ),
         ...pick(
           "people",

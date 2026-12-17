@@ -49,12 +49,12 @@ pub(crate) fn render(data: &Dataset, base: &str) -> anyhow::Result<Vec<Page>> {
         base,
         "feed.xml",
         "Are we FCP yet?".to_owned(),
-        "index.html",
+        "",
         entries.iter().take(ENTRIES).collect(),
     )?];
     for team in &data.teams {
         let page = team_path(team.label.as_str());
-        let path = page.replace(".html", ".xml");
+        let path = format!("{}.xml", page.trim_end_matches('/'));
         let mine = entries
             .iter()
             .filter(|e| e.fcp.teams.contains(&team.label))
@@ -65,7 +65,7 @@ pub(crate) fn render(data: &Dataset, base: &str) -> anyhow::Result<Vec<Page>> {
     }
     for login in people(data) {
         let page = person_path(login.as_str());
-        let path = page.replace(".html", ".xml");
+        let path = format!("{}.xml", page.trim_end_matches('/'));
         let theirs = entries
             .iter()
             .filter(|e| involves(e.fcp, login))
@@ -105,6 +105,8 @@ fn feed(
 
 fn entries<'a>(ix: &Index<'_>, base: &str, fcp: &'a Fcp) -> Vec<Entry<'a>> {
     let link = format!("{base}{}", fcp_path(&fcp.issue));
+    // Keep the original Atom IDs so subscribers do not receive duplicate entries.
+    let id = format!("{}.html", link.trim_end_matches('/'));
     let title = ix.issue(&fcp.issue).map_or("", |i| i.title.as_str());
     let teams: Vec<&str> = fcp
         .teams
@@ -122,7 +124,7 @@ fn entries<'a>(ix: &Index<'_>, base: &str, fcp: &'a Fcp) -> Vec<Entry<'a>> {
         out.push(Entry {
             fcp,
             at,
-            id: format!("{link}#{}-{key}", fcp.status_comment),
+            id: format!("{id}#{}-{key}", fcp.status_comment),
             title: format!("{what}: {title}"),
             link: link.clone(),
             author: by.map(ToString::to_string),

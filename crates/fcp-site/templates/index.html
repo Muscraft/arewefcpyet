@@ -4,19 +4,19 @@
 <div class="head">
 <div>
 <h1>Final comment periods</h1>
-<p class="lede">Every rfcbot FCP across rust-lang, rebuilt from GitHub each hour. See <a href="process.html">how FCPs go</a>, team by team.</p>
+<p class="lede">Every rfcbot FCP across rust-lang, rebuilt from GitHub each hour.</p>
 </div>
 </div>
 
 <section aria-label="Totals" class="stats">
 <a class="stat" href="#longest"><div class="k">Proposed <span class="chip c-prop">collecting sign-offs</span></div><div class="v">{{ proposed }}</div><div class="s">{{ median_wait }}</div></a>
 <a class="stat" href="#soon"><div class="k">In FCP <span class="chip c-fcp">10-day clock</span></div><div class="v">{{ in_fcp }}</div><div class="s">{{ ending_week }} end within a week</div></a>
-<a class="stat" href="followup.html"><div class="k">Finished, issue open <span class="chip c-done">needs merge or close</span></div><div class="v">{{ followup }}</div><div class="s">the decision is made; the work is not</div></a>
-<a class="stat" href="concerns.html"><div class="k">Open concerns <span class="chip c-concern">blocking</span></div><div class="v">{{ concerns }}</div><div class="s">on {{ concern_fcps }} of {{ proposed }} proposals</div></a>
+<a class="stat" href="followup/"><div class="k">Finished, issue open <span class="chip c-done">needs merge or close</span></div><div class="v">{{ followup }}</div><div class="s">the decision is made; the work is not</div></a>
+<a class="stat" href="concerns/"><div class="k">Open concerns <span class="chip c-concern">blocking</span></div><div class="v">{{ concerns }}</div><div class="s">on {{ concern_fcps }} of {{ proposed }} proposals</div></a>
 </section>
 
 <section aria-labelledby="why" class="card">
-<div class="head"><h2 id="why">What the {{ proposed }} proposals are waiting on</h2><a href="concerns.html">See all concerns →</a></div>
+<div class="head"><h2 id="why">What the {{ proposed }} proposals are waiting on</h2><a href="concerns/">See all concerns →</a></div>
 <div class="split">{% for s in breakdown %}<div class="{{ s.class }}" style="width: {{ s.percent }}%"></div>{% endfor %}</div>
 <div class="legend">
 {% for s in breakdown %}<span><span class="swatch {{ s.class }}"></span><strong>{{ s.count }}</strong> {{ s.label }}</span>{% endfor %}
@@ -46,6 +46,6 @@
 </tbody>
 </table>
 </div>
-{% if idle_teams > 0 %}<p class="empty">{{ idle_teams }} more teams have no live FCPs. <a href="teams/index.html">All teams →</a></p>{% endif %}
+{% if idle_teams > 0 %}<p class="empty">{{ idle_teams }} more teams have no live FCPs. <a href="teams/">All teams →</a></p>{% endif %}
 </section>
 {% endblock %}

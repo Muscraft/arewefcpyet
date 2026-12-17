@@ -2,7 +2,7 @@
 {% import "macros.html" as m %}
 {% block content %}
 <div>
-<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Overview</a> / How FCPs go</nav>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="{{ layout.root }}">Overview</a> / How FCPs go</nav>
 <h1>How FCPs go</h1>
 <p class="lede">FCPs whose 10-day comment period ran out: how long they waited before and after, how often every box was ticked, and how often a concern sent them back.</p>
 </div>
@@ -45,7 +45,7 @@
 <div class="multiples">
 {% for t in trends %}
 <figure class="chart mini">
-<figcaption><a href="{{ t.href }}">{{ t.name }}</a> <span class="muted">{{ t.summary }}</span></figcaption>
+<figcaption><a href="{{ layout.root }}{{ t.href }}">{{ t.name }}</a> <span class="muted">{{ t.summary }}</span></figcaption>
 <div class="bars" role="img" aria-label="{{ t.name }}, closed or postponed by year: {% for y in t.years %}{% if y.charted %}{{ y.year }} {{ y.rejected.percent }}, {% endif %}{% endfor %}">
 {% for y in t.years %}
 <div class="col" title="{{ y.year }}: {{ y.rejected.of }} closed or postponed"><div class="p">{% if y.charted %}<span class="bar" style="height: {{ y.height }}%"></span>{% endif %}</div><span class="x">{% if loop.first || loop.last %}{{ y.year }}{% else %}&nbsp;{% endif %}</span></div>
@@ -59,12 +59,12 @@
 
 <section aria-labelledby="recent">
 <h2 id="recent">By team, last 12 months</h2>
-{% call m::process(recent) %}{% endcall %}
+{% call m::process(layout.root, recent) %}{% endcall %}
 </section>
 
 <section aria-labelledby="all">
 <h2 id="all">By team, all time</h2>
-{% call m::process(all_time) %}{% endcall %}
+{% call m::process(layout.root, all_time) %}{% endcall %}
 </section>
 
 <section class="prose">

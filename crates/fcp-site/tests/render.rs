@@ -57,88 +57,88 @@ fn page_list() {
         paths.join("\n"),
         str![[r#"
 index.html
-concerns.html
-followup.html
+concerns/index.html
+followup/index.html
+process/index.html
 process.html
-about.html
+about/index.html
 teams/index.html
 people/index.html
 search.json
-teams/T-cargo.html
-teams/T-compiler.html
-teams/T-lang.html
-teams/T-libs.html
-teams/T-libs-api.html
-teams/T-rustdoc.html
-people/0xpoe.html
-people/alexcrichton.html
-people/amanieu.html
-people/arlosi.html
-people/aturon.html
-people/burntsushi.html
-people/camelid.html
-people/chrisdenton.html
-people/craftspider.html
-people/cramertj.html
-people/davidtwco.html
-people/dtolnay.html
-people/eddyb.html
-people/eh2406.html
-people/ehuss.html
-people/epage.html
-people/estebank.html
-people/fmease.html
-people/guillaumegomez.html
-people/jdonszelmann.html
-people/jieyouxu.html
-people/joshtriplett.html
-people/jsha.html
-people/jyn514.html
-people/kimundi.html
-people/kodraus.html
-people/lolbinarycat.html
-people/m-ou-se.html
-people/manishearth.html
-people/mark-simulacrum.html
-people/muscraft.html
-people/nemo157.html
-people/nia-e.html
-people/nikomatsakis.html
-people/nnethercote.html
-people/notriddle.html
-people/nrc.html
-people/oli-obk.html
-people/ollie27.html
-people/petrochenkov.html
-people/pnkfelix.html
-people/ranger-ross.html
-people/scottmcm.html
-people/sfackler.html
-people/simonsapin.html
-people/spastorino.html
-people/tako8ki.html
-people/the8472.html
-people/thomcc.html
-people/tmandry.html
-people/traviscross.html
-people/urgau.html
-people/weihanglo.html
-people/wesleywiser.html
-people/withoutboats.html
-people/yotamofek.html
-fcp/rust-lang/rust/35428.html
-fcp/rust-lang/rust/40062.html
-fcp/rust-lang/rfcs/1892.html
-fcp/rust-lang/rust/40062.html
-fcp/rust-lang/rust/72688.html
-fcp/rust-lang/rust/91759.html
-fcp/rust-lang/cargo/13313.html
-fcp/rust-lang/rust/136306.html
-fcp/rust-lang/rust/146939.html
-fcp/rust-lang/rust/156999.html
-fcp/rust-lang/rust/157734.html
-fcp/rust-lang/rust/165256.html
-fcp/rust-lang/cargo/17858.html
+teams/T-cargo/index.html
+teams/T-compiler/index.html
+teams/T-lang/index.html
+teams/T-libs/index.html
+teams/T-libs-api/index.html
+teams/T-rustdoc/index.html
+people/0xpoe/index.html
+people/alexcrichton/index.html
+people/amanieu/index.html
+people/arlosi/index.html
+people/aturon/index.html
+people/burntsushi/index.html
+people/camelid/index.html
+people/chrisdenton/index.html
+people/craftspider/index.html
+people/cramertj/index.html
+people/davidtwco/index.html
+people/dtolnay/index.html
+people/eddyb/index.html
+people/eh2406/index.html
+people/ehuss/index.html
+people/epage/index.html
+people/estebank/index.html
+people/fmease/index.html
+people/guillaumegomez/index.html
+people/jdonszelmann/index.html
+people/jieyouxu/index.html
+people/joshtriplett/index.html
+people/jsha/index.html
+people/jyn514/index.html
+people/kimundi/index.html
+people/kodraus/index.html
+people/lolbinarycat/index.html
+people/m-ou-se/index.html
+people/manishearth/index.html
+people/mark-simulacrum/index.html
+people/muscraft/index.html
+people/nemo157/index.html
+people/nia-e/index.html
+people/nikomatsakis/index.html
+people/nnethercote/index.html
+people/notriddle/index.html
+people/nrc/index.html
+people/oli-obk/index.html
+people/ollie27/index.html
+people/petrochenkov/index.html
+people/pnkfelix/index.html
+people/ranger-ross/index.html
+people/scottmcm/index.html
+people/sfackler/index.html
+people/simonsapin/index.html
+people/spastorino/index.html
+people/tako8ki/index.html
+people/the8472/index.html
+people/thomcc/index.html
+people/tmandry/index.html
+people/traviscross/index.html
+people/urgau/index.html
+people/weihanglo/index.html
+people/wesleywiser/index.html
+people/withoutboats/index.html
+people/yotamofek/index.html
+fcp/rust-lang/cargo/13313/index.html
+fcp/rust-lang/cargo/17858/index.html
+fcp/rust-lang/rfcs/1892/index.html
+fcp/rust-lang/rust/35428/index.html
+fcp/rust-lang/rust/40062/index.html
+fcp/rust-lang/rust/72688/index.html
+fcp/rust-lang/rust/91759/index.html
+fcp/rust-lang/rust/136306/index.html
+fcp/rust-lang/rust/146939/index.html
+fcp/rust-lang/rust/156999/index.html
+fcp/rust-lang/rust/157734/index.html
+fcp/rust-lang/rust/165256/index.html
 feed.xml
 teams/T-cargo.xml
 teams/T-compiler.xml
@@ -224,15 +224,16 @@ fonts/OFL.txt
 fn pages() {
     for name in [
         "index.html",
-        "concerns.html",
-        "process.html",
-        "teams/T-cargo.html",
-        "people/epage.html",
-        "fcp/rust-lang/rust/91759.html",
+        "concerns/index.html",
+        "process/index.html",
+        "teams/T-cargo/index.html",
+        "people/epage/index.html",
+        "fcp/rust-lang/rust/91759/index.html",
         "teams/T-cargo.xml",
         "people/epage.xml",
     ] {
-        assert_data_eq!(page(name), expected(name));
+        let snapshot = name.replace("/index.html", ".html");
+        assert_data_eq!(page(name), expected(&snapshot));
     }
 }
 
@@ -242,7 +243,7 @@ fn search_index() {
     let mut out = String::new();
     for (key, rows) in index.as_object().unwrap() {
         for item in rows.as_array().unwrap() {
-            assert!(item["href"].as_str().unwrap().ends_with(".html"));
+            assert!(item["href"].as_str().unwrap().ends_with('/'));
         }
         out.push_str(&format!("{key}: {}\n", rows.as_array().unwrap().len()));
     }
@@ -300,12 +301,22 @@ fn relative_links_resolve() {
                 }
                 let mut parts = dir.clone();
                 let mut escaped = false;
-                for seg in link.split('#').next().unwrap().split('/') {
+                let path = link.split(['#', '?']).next().unwrap();
+                assert!(!path.ends_with(".html"), "old URL on {}: {link}", page.path);
+                assert!(
+                    !path.ends_with("process/"),
+                    "process linked on {}",
+                    page.path
+                );
+                for seg in path.split('/') {
                     match seg {
                         ".." => escaped |= parts.pop().is_none(),
                         "." | "" => {}
                         s => parts.push(s),
                     }
+                }
+                if path.ends_with('/') {
+                    parts.push("index.html");
                 }
                 if escaped || !paths.contains(parts.join("/").as_str()) {
                     broken.insert(format!("{} -> {link}", page.path));
@@ -320,7 +331,7 @@ fn relative_links_resolve() {
 /// A team page's issues awaiting follow-up, with when each FCP finished.
 #[test]
 fn followup_order() {
-    let page = page("teams/T-libs.html");
+    let page = page("teams/T-libs/index.html");
     let section = page
         .split(r#"<h2 id="followup">"#)
         .nth(1)

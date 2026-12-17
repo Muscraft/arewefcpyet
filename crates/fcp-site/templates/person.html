@@ -5,7 +5,7 @@
 <div class="avatar" aria-hidden="true">{{ initials }}</div>
 <div>
 <h1>{{ name }}{% if name != login %} <span class="mono muted" style="font-size: 16px">{{ login }}</span>{% endif %}</h1>
-<p class="lede">{% if teams.is_empty() %}Not on an rfcbot team{% else %}On {% for t in teams %}{% if !loop.first %}, {% endif %}<a href="../{{ t.href }}">{{ t.text }}</a>{% endfor %}{% endif %} · <a href="https://github.com/{{ login }}">GitHub</a> · <a href="{{ feed }}">Atom feed</a></p>
+<p class="lede">{% if teams.is_empty() %}Not on an rfcbot team{% else %}On {% for t in teams %}{% if !loop.first %}, {% endif %}<a href="{{ layout.root }}{{ t.href }}">{{ t.text }}</a>{% endfor %}{% endif %} · <a href="https://github.com/{{ login }}">GitHub</a> · <a href="{{ feed }}">Atom feed</a></p>
 </div>
 </div>
 
@@ -17,12 +17,12 @@
 
 <section aria-labelledby="review">
 <h2 id="review">Waiting for their sign-off</h2>
-{% if to_review.is_empty() %}<p class="empty">Nothing.</p>{% else %}{% call m::proposals("../", to_review, true) %}{% endcall %}{% endif %}
+{% if to_review.is_empty() %}<p class="empty">Nothing.</p>{% else %}{% call m::proposals(layout.root, to_review, true) %}{% endcall %}{% endif %}
 </section>
 
 <section aria-labelledby="mine">
 <h2 id="mine">Their open concerns</h2>
-{% if concerns.is_empty() %}<p class="empty">None.</p>{% else %}{% call m::concerns("../", concerns) %}{% endcall %}{% endif %}
+{% if concerns.is_empty() %}<p class="empty">None.</p>{% else %}{% call m::concerns(layout.root, concerns) %}{% endcall %}{% endif %}
 </section>
 
 <section aria-labelledby="props">
@@ -33,7 +33,7 @@
 <thead><tr><th scope="col" style="width: 16%">Issue</th><th scope="col">Title</th><th scope="col">State</th><th scope="col" style="width: 30%">Next</th></tr></thead>
 <tbody>
 {% for r in proposed %}
-<tr><td class="mono"><a href="../{{ r.href }}">{{ r.issue }}</a></td><td>{{ r.title|safe }}</td><td><span class="chip {{ r.status.class }}">{{ r.status.text }}</span></td><td>{% call m::chips(r.waiting) %}{% endcall %}</td></tr>
+<tr><td class="mono"><a href="{{ layout.root }}{{ r.href }}">{{ r.issue }}</a></td><td>{{ r.title|safe }}</td><td><span class="chip {{ r.status.class }}">{{ r.status.text }}</span></td><td>{% call m::chips(r.waiting) %}{% endcall %}</td></tr>
 {% endfor %}
 </tbody>
 </table>

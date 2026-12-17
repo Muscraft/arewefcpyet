@@ -373,18 +373,23 @@ pub(crate) fn render(data: &Dataset, now: Timestamp) -> anyhow::Result<Vec<Page>
         as_of: date_time(data.as_of),
     };
     let mut pages = vec![
-        page("index.html", ctx.overview())?,
-        page("concerns.html", ctx.concerns_page())?,
-        page("followup.html", ctx.followup_page())?,
-        page("process.html", ctx.process_page())?,
+        page("", ctx.overview())?,
+        page("concerns/", ctx.concerns_page())?,
+        page("followup/", ctx.followup_page())?,
+        page("process/", ctx.process_page("../"))?,
+        // Keep the previously shared URL working without adding it to navigation.
+        Page {
+            path: "process.html".into(),
+            content: ctx.process_page("./").render()?.into_bytes(),
+        },
         page(
-            "about.html",
+            "about/",
             AboutPage {
-                layout: ctx.layout("", "About", ""),
+                layout: ctx.layout("../", "About", ""),
             },
         )?,
-        page("teams/index.html", ctx.teams_page())?,
-        page("people/index.html", ctx.people_page())?,
+        page("teams/", ctx.teams_page())?,
+        page("people/", ctx.people_page())?,
         Page {
             path: "search.json".to_owned(),
             content: ctx.search_index().into_bytes(),
@@ -403,8 +408,7 @@ pub(crate) fn render(data: &Dataset, now: Timestamp) -> anyhow::Result<Vec<Page>
             ctx.person_page(login.as_str()),
         )?);
     }
-    let mut issues: Vec<&IssueRef> = data.fcps.iter().map(|f| &f.issue).collect();
-    issues.dedup();
+    let issues: BTreeSet<&IssueRef> = data.fcps.iter().map(|f| &f.issue).collect();
     for id in issues {
         pages.push(page(&fcp_path(id), ctx.fcp_page(id))?);
     }
@@ -413,21 +417,21 @@ pub(crate) fn render(data: &Dataset, now: Timestamp) -> anyhow::Result<Vec<Page>
 
 fn page(path: &str, template: impl Template) -> anyhow::Result<Page> {
     Ok(Page {
-        path: path.to_owned(),
+        path: format!("{path}index.html"),
         content: template.render()?.into_bytes(),
     })
 }
 
 pub(crate) fn fcp_path(id: &IssueRef) -> String {
-    format!("fcp/{}/{}.html", id.repo, id.number)
+    format!("fcp/{}/{}/", id.repo, id.number)
 }
 
 pub(crate) fn team_path(label: &str) -> String {
-    format!("teams/{label}.html")
+    format!("teams/{label}/")
 }
 
 fn history_path(label: &str) -> String {
-    format!("teams/{label}/decisions.html")
+    format!("teams/{label}/decisions/")
 }
 
 /// Everyone with a page: anyone named on an FCP, and team members,
@@ -458,7 +462,7 @@ pub(crate) fn people(data: &Dataset) -> BTreeSet<&Login> {
 
 /// Lowercased, since logins are case-insensitive but paths are not.
 pub(crate) fn person_path(login: &str) -> String {
-    format!("people/{}.html", login.to_ascii_lowercase())
+    format!("people/{}/", login.to_ascii_lowercase())
 }
 
 fn median_days(mut waits: Vec<i64>) -> String {
@@ -744,7 +748,7 @@ impl<'a> Ctx<'a> {
         teams.sort_by_key(|t| std::cmp::Reverse((t.proposed + t.in_fcp, t.concerns)));
 
         Overview {
-            layout: self.layout("", "Final comment periods", "overview"),
+            layout: self.layout("./", "Final comment periods", "overview"),
             proposed: proposed.len(),
             median_wait: median_days(
                 proposed
@@ -843,7 +847,7 @@ impl<'a> Ctx<'a> {
         scale_bars(&mut roster);
 
         TeamPage {
-            layout: self.layout("../", team.name.clone(), "teams"),
+            layout: self.layout("../../", team.name.clone(), "teams"),
             name: team.name.clone(),
             label: label.to_owned(),
             ping: team.ping.clone(),
@@ -867,20 +871,20 @@ impl<'a> Ctx<'a> {
             followup: self.rows(followup),
             decisions: self.decision_rows(&decided[..decided.len().min(RECENT_DECISIONS)]),
             decision_count: decided.len(),
-            history_href: format!("{label}/decisions.html"),
+            history_href: "decisions/".into(),
         }
     }
 
     fn decisions_page(&self, team: &'a Team) -> DecisionsPage {
         DecisionsPage {
-            layout: self.layout("../../", format!("{} decisions", team.name), "teams"),
+            layout: self.layout("../../../", format!("{} decisions", team.name), "teams"),
             name: team.name.clone(),
-            team_href: format!("../{}.html", team.label),
+            team_href: "../".into(),
             decisions: self.decision_rows(&self.decided(self.ix.fcps_of_team(team.label.as_str()))),
         }
     }
 
-    fn process_page(&self) -> ProcessPage {
+    fn process_page(&self, root: &'static str) -> ProcessPage {
         let since = self.now - SignedDuration::from_hours(365 * 24);
         let finished = |fcps: &mut dyn Iterator<Item = &'a Fcp>, from: Timestamp| {
             fcps.filter_map(|f| f.outcome().map(|o| (f, o)))
@@ -945,7 +949,7 @@ impl<'a> Ctx<'a> {
             })
             .collect();
         ProcessPage {
-            layout: self.layout("", "How FCPs go", "overview"),
+            layout: self.layout(root, "How FCPs go", "overview"),
             since: date(since),
             overall: self.process_row("All teams".into(), String::new(), String::new(), &overall),
             recent: by_team(since),
@@ -1006,7 +1010,7 @@ impl<'a> Ctx<'a> {
     fn followup_page(&self) -> FollowupPage {
         let decided = self.decided(self.fcps().iter());
         FollowupPage {
-            layout: self.layout("", "Finished, issue still open", "overview"),
+            layout: self.layout("../", "Finished, issue still open", "overview"),
             rows: self.rows(self.followup(&decided)),
         }
     }
@@ -1057,7 +1061,7 @@ impl<'a> Ctx<'a> {
             .map(|(f, c)| self.concern_row(f, c))
             .collect();
         ConcernsPage {
-            layout: self.layout("", "Open concerns", "concerns"),
+            layout: self.layout("../", "Open concerns", "concerns"),
             only_blockers: rows.iter().filter(|r| r.only_blocker).count(),
             oldest: concerns
                 .iter()
@@ -1182,9 +1186,9 @@ impl<'a> Ctx<'a> {
         let mut to_review = queue.to_review;
         to_review.sort_by_key(|f| f.proposed_at);
         PersonPage {
-            layout: self.layout("../", name.clone(), "people"),
+            layout: self.layout("../../", name.clone(), "people"),
             login: login.to_owned(),
-            feed: format!("{}.xml", login.to_ascii_lowercase()),
+            feed: format!("../{}.xml", login.to_ascii_lowercase()),
             initials,
             teams: self
                 .ix
@@ -1218,7 +1222,7 @@ impl<'a> Ctx<'a> {
         fcps.sort_by_key(|f| std::cmp::Reverse(f.status_comment));
         let title = issue.map_or("", |i| i.title.as_str());
         FcpPage {
-            layout: self.layout("../../../", format!("{} {title}", short_issue(id)), ""),
+            layout: self.layout("../../../../", format!("{} {title}", short_issue(id)), ""),
             issue: short_issue(id),
             full_id: id.to_string(),
             url: id.url(),
@@ -1234,7 +1238,7 @@ impl<'a> Ctx<'a> {
 
     fn person_link(login: &Login) -> String {
         format!(
-            r#"<a href="../../../{}">{}</a>"#,
+            r#"<a href="../../../../{}">{}</a>"#,
             person_path(login.as_str()),
             esc(login.as_str())
         )
