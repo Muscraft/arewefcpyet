@@ -3,19 +3,12 @@
 use fcp_model::IssueRef;
 use jiff::{SignedDuration, Timestamp};
 
-/// `17 Dec 2021`
 pub(crate) fn date(t: Timestamp) -> String {
-    t.strftime("%-d %b %Y").to_string()
+    t.strftime("%Y-%m-%d").to_string()
 }
 
-/// `Dec 17`
-pub(crate) fn short_date(t: Timestamp) -> String {
-    t.strftime("%b %-d").to_string()
-}
-
-/// `15 Dec 2026, 13:53 UTC`
 pub(crate) fn date_time(t: Timestamp) -> String {
-    t.strftime("%-d %b %Y, %H:%M UTC").to_string()
+    t.strftime("%Y-%m-%d %H:%M UTC").to_string()
 }
 
 /// Whole days from `from` to `to`, rounded down.

@@ -1,33 +1,39 @@
 <!doctype html>
-<html lang="en" data-root="../" data-built="1797292800">
+<html lang="en" data-root="../../" data-built="1797292800">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cargo · Are we FCP yet?</title>
-<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<title>Cargo | Are we FCP yet?</title>
+<link rel="icon" type="image/svg+xml" href="../../favicon.svg">
 <script>try { const d = document.documentElement.dataset; for (const k of ["theme", "style"]) { const v = localStorage.getItem(k); if (v) d[k] = v; } } catch {}</script>
-<link rel="stylesheet" href="../style.css">
-<link rel="alternate" type="application/atom+xml" title="All FCP activity" href="../feed.xml">
-<link rel="alternate" type="application/atom+xml" title="Cargo FCP activity" href="T-cargo.xml">
-<script src="../site.js" defer></script>
+<link rel="stylesheet" href="../../style.css">
+<link rel="alternate" type="application/atom+xml" title="All FCP activity" href="../../feed.xml">
+<link rel="alternate" type="application/atom+xml" title="Cargo FCP activity" href="../T-cargo.xml">
+<script src="../../site.js" defer></script>
 </head>
 <body>
 <header class="top">
 <div class="bar">
-<a class="brand" href="../index.html">
+<a class="brand" href="../../">
 <i class="ferris" aria-hidden="true"></i>
 <span>Are we FCP yet?</span>
 </a>
 <nav class="nav" aria-label="Main">
-<a href="../index.html">Overview</a>
-<a class="on" href="../teams/index.html">Teams</a>
-<a href="../concerns.html">Concerns</a>
-<a href="../people/index.html">People</a>
+<a href="../../">Overview</a>
+<a aria-current="page" href="../../teams/">Teams</a>
+<a href="../../people/">People</a>
+<a href="../../concerns/">Concerns <small>2</small></a>
 </nav>
-<form class="find" role="search" hidden>
-<input type="search" name="q" placeholder="Search FCPs, people, teams…" aria-label="Search FCPs, people and teams" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="find-results">
+<details class="global" hidden>
+<summary aria-label="Search all FCPs, teams and people" title="Search all FCPs, teams and people (/)">
+<svg width="18" height="18" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+</summary>
+<form class="find" role="search">
+<input type="search" name="q" placeholder="Search FCPs, people, teams..." aria-label="Search FCPs, people and teams" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="find-results">
 <ul id="find-results" role="listbox" aria-label="Search results" hidden></ul>
 </form>
+</details>
+<label class="style-pick" hidden><select aria-label="Site style"><option value="">Rust</option><option value="crates">crates.io</option></select></label>
 <button class="theme" type="button" aria-label="Dark mode" aria-pressed="false" hidden>
 <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
 <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
@@ -37,98 +43,261 @@
 <main>
 <p class="stale" role="status" hidden></p>
 
+<div data-view="team" data-origin="Cargo">
+<div class="heading">
+<h1>Cargo review queue</h1>
+<div class="filters" hidden>
+
+<select name="team" aria-label="Team">
+<option value="">All teams</option>
+<option value="T-cargo" selected>Cargo</option><option value="T-compiler">Compiler</option><option value="T-lang">Language</option><option value="T-libs">Library</option><option value="T-libs-api">libs-api</option><option value="T-rustdoc">Rustdoc</option>
+</select>
+
+
+<select name="person" aria-label="Participant">
+<option value="">All participants</option>
+<option value="0xPoe">@0xPoe</option><option value="arlosi">@arlosi</option><option value="Eh2406">@Eh2406</option><option value="ehuss">@ehuss</option><option value="epage">@epage</option><option value="joshtriplett">@joshtriplett</option><option value="Muscraft">@Muscraft</option><option value="ranger-ross">@ranger-ross</option><option value="weihanglo">@weihanglo</option>
+</select>
+
+</div>
+</div>
+
+<div class="tabs" role="group" aria-label="Filter queue" hidden>
+<button data-panel="all">All <span></span></button>
+<button data-panel="sign">Need sign-offs <span></span></button>
+<button data-panel="concern">Have concerns <span></span></button>
+<button data-panel="running">In FCP <span></span></button>
+</div>
+
+<section class="group">
+<h2>Concerns and sign-offs <small>1</small></h2>
+
+<div class="frame">
+<table class="proposals">
+<thead><tr>
+<th scope="col">Proposal</th>
+<th scope="col">Sign-offs</th><th scope="col">Waiting on</th>
+</tr></thead>
+<tbody>
+
+<tr data-teams="T-cargo" data-people="joshtriplett Eh2406 Muscraft arlosi ehuss epage joshtriplett weihanglo epage" data-date="1705527642" data-ends="" data-concerns="1" data-need="2">
+<td><div class="subject">
+<svg role="img" aria-label="Proposed" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
+
+<div><a class="title" href="../../fcp/rust-lang/cargo/13313/">Delegate <code>Cargo.toml</code> style guide to style team?</a>
+<div class="meta"><a href="../../fcp/rust-lang/cargo/13313/"><code>cargo#13313</code></a>
+
+
+<span>1,062 days waiting</span></div></div>
+</div></td>
+<td>
+
+<details class="reviewers">
+<summary aria-label="3 / 7 signed off, reviewers for cargo#13313">
+<span>3 / 7<span class="mobile"> signed</span></span>
+<span class="marks" aria-hidden="true">
+<span title="@Eh2406">
+<i class="box signed" role="img" aria-label="Signed off"></i>
+</span><span title="@Muscraft">
+<i class="box" role="img" aria-label="Unchecked"></i>
+</span><span title="@arlosi">
+<i class="box signed" role="img" aria-label="Signed off"></i>
+</span><span title="@ehuss (left the team)">
+<i class="box left" role="img" aria-label="Unchecked"></i>
+</span><span title="@epage">
+<i class="box" role="img" aria-label="Unchecked"></i>
+</span><span title="@joshtriplett">
+<i class="box signed" role="img" aria-label="Signed off"></i>
+</span><span title="@weihanglo">
+<i class="box" role="img" aria-label="Unchecked"></i>
+</span>
+</span></summary>
+
+<ul class="signoffs">
+
+<li>
+<i class="box signed" role="img" aria-label="Signed off"></i>
+<a data-person href="../../people/eh2406/?team=T-cargo">@Eh2406</a>
+</li>
+
+<li>
+<i class="box" role="img" aria-label="Unchecked"></i>
+<a data-person href="../../people/muscraft/?team=T-cargo">@Muscraft</a>
+</li>
+
+<li>
+<i class="box signed" role="img" aria-label="Signed off"></i>
+<a data-person href="../../people/arlosi/?team=T-cargo">@arlosi</a>
+</li>
+
+<li>
+<i class="box left" role="img" aria-label="Unchecked"></i>
+<a data-person href="../../people/ehuss/?team=T-cargo">@ehuss</a>
+<small>Left the team</small></li>
+
+<li>
+<i class="box" role="img" aria-label="Unchecked"></i>
+<a data-person href="../../people/epage/?team=T-cargo">@epage</a>
+</li>
+
+<li>
+<i class="box signed" role="img" aria-label="Signed off"></i>
+<a data-person href="../../people/joshtriplett/?team=T-cargo">@joshtriplett</a>
+<small>Proposer</small></li>
+
+<li>
+<i class="box" role="img" aria-label="Unchecked"></i>
+<a data-person href="../../people/weihanglo/?team=T-cargo">@weihanglo</a>
+</li>
+
+</ul>
+
+</details>
+
+</td>
+<td>
+
 <div>
-<nav class="crumbs" aria-label="Breadcrumb"><a href="../index.html">Overview</a> / <a href="index.html">Teams</a> / Cargo</nav>
-<h1>Cargo <span class="mono muted" style="font-size: 16px">T-cargo</span></h1>
-<p class="lede">8 members · rfcbot also accepts <span class="mono">@rust-lang/cargo</span> · <a href="T-cargo.xml">Atom feed</a></p>
+<strong class="concern"><a href="https://github.com/rust-lang/cargo/issues/13313#issuecomment-1897034699">verify</a></strong>
+<a class="by" data-person href="../../people/epage/?team=T-cargo">@epage</a>
 </div>
+<div>2 more sign-offs</div>
 
-<section aria-label="Totals" class="stats">
-<a class="stat" href="#proposed"><div class="k">Proposed <span class="chip c-prop">collecting sign-offs</span></div><div class="v">1</div><div class="s">median wait 1,062 days</div></a>
-<a class="stat" href="#infcp"><div class="k">In FCP <span class="chip c-fcp">10-day clock</span></div><div class="v">1</div><div class="s">next ends Dec 18 · 4d</div></a>
-<a class="stat" href="../concerns.html#team=T-cargo"><div class="k">Open concerns <span class="chip c-concern">blocking</span></div><div class="v">1</div><div class="s">none went back from FCP</div></a>
-</section>
 
-<section aria-labelledby="roster">
-<h2 id="roster">Who holds what</h2>
-<p class="empty">Counts cover this team's live proposals. An unticked box is often deliberate; this is a queue, not a ranking.</p>
 
-<div class="scroll">
-<table class="t" style="min-width: 640px">
-<thead><tr><th scope="col" style="width: 34%">Person</th><th scope="col" style="width: 22%">Sign-off awaited</th><th scope="col">Concerns raised</th><th scope="col">Proposed, live</th></tr></thead>
-<tbody>
-
-<tr><th scope="row"><a href="../people/0xpoe.html">0xPoe</a></th><td><span class="mono">0</span><div class="progress"><div style="width: 0%"></div></div></td><td class="mono">0</td><td class="mono">0</td></tr>
-
-<tr><th scope="row"><a href="../people/arlosi.html">arlosi</a></th><td><span class="mono">0</span><div class="progress"><div style="width: 0%"></div></div></td><td class="mono">0</td><td class="mono">0</td></tr>
-
-<tr><th scope="row"><a href="../people/eh2406.html">Eh2406</a></th><td><span class="mono">0</span><div class="progress"><div style="width: 0%"></div></div></td><td class="mono">0</td><td class="mono">0</td></tr>
-
-<tr><th scope="row"><a href="../people/epage.html">epage</a></th><td><span class="mono">1</span><div class="progress"><div style="width: 100%"></div></div></td><td class="mono">1</td><td class="mono">0</td></tr>
-
-<tr><th scope="row"><a href="../people/joshtriplett.html">joshtriplett</a></th><td><span class="mono">0</span><div class="progress"><div style="width: 0%"></div></div></td><td class="mono">0</td><td class="mono">1</td></tr>
-
-<tr><th scope="row"><a href="../people/muscraft.html">Muscraft</a></th><td><span class="mono">1</span><div class="progress"><div style="width: 100%"></div></div></td><td class="mono">0</td><td class="mono">0</td></tr>
-
-<tr><th scope="row"><a href="../people/ranger-ross.html">ranger-ross</a></th><td><span class="mono">0</span><div class="progress"><div style="width: 0%"></div></div></td><td class="mono">0</td><td class="mono">0</td></tr>
-
-<tr><th scope="row"><a href="../people/weihanglo.html">weihanglo</a></th><td><span class="mono">1</span><div class="progress"><div style="width: 100%"></div></div></td><td class="mono">0</td><td class="mono">1</td></tr>
+</td></tr>
 
 </tbody>
 </table>
 </div>
 
+<button class="more-rows" aria-expanded="false" hidden>Show all</button>
 </section>
 
-<section aria-labelledby="infcp">
-<h2 id="infcp">In FCP</h2>
+<section class="group">
+<h2>In FCP <small>1</small></h2>
 
-<div class="scroll">
-<table class="t" style="min-width: 680px">
-<thead><tr><th scope="col" style="width: 16%">Issue</th><th scope="col">Title</th><th scope="col" style="width: 10%">To</th><th scope="col" style="width: 14%">Ends</th></tr></thead>
+<div class="frame">
+<table class="proposals">
+<thead><tr>
+<th scope="col">Proposal</th>
+<th scope="col">Sign-offs</th><th scope="col">Waiting on</th>
+</tr></thead>
 <tbody>
 
-<tr><td class="mono"><a href="../fcp/rust-lang/cargo/17858.html">cargo#17858</a></td><td>min-publish-age: 1 yanked crate stales all unrelated crates</td><td><span class="chip c-sign">merge</span></td><td class="mono" data-sort="1797618681">Dec 18 · 4d</td></tr>
+<tr data-teams="T-cargo" data-people="weihanglo 0xPoe Eh2406 Muscraft arlosi epage joshtriplett ranger-ross weihanglo" data-date="1796566204" data-ends="1797618681" data-concerns="0" data-need="0">
+<td><div class="subject">
+<svg role="img" aria-label="In FCP" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg>
+<div><a class="title" href="../../fcp/rust-lang/cargo/17858/">min-publish-age: 1 yanked crate stales all unrelated crates</a>
+<div class="meta"><a href="../../fcp/rust-lang/cargo/17858/"><code>cargo#17858</code></a>
+
+
+<span>In FCP</span></div></div>
+</div></td>
+<td>
+
+<details class="reviewers">
+<summary aria-label="6 / 8 signed off, reviewers for cargo#17858">
+<span>6 / 8<span class="mobile"> signed</span></span>
+<span class="marks" aria-hidden="true">
+<span title="@0xPoe">
+<i class="box signed" role="img" aria-label="Signed off"></i>
+</span><span title="@Eh2406">
+<i class="box signed" role="img" aria-label="Signed off"></i>
+</span><span title="@Muscraft">
+<i class="box" role="img" aria-label="Unchecked"></i>
+</span><span title="@arlosi">
+<i class="box signed" role="img" aria-label="Signed off"></i>
+</span><span title="@epage">
+<i class="box signed" role="img" aria-label="Signed off"></i>
+</span><span title="@joshtriplett">
+<i class="box signed" role="img" aria-label="Signed off"></i>
+</span><span title="@ranger-ross">
+<i class="box" role="img" aria-label="Unchecked"></i>
+</span><span title="@weihanglo">
+<i class="box signed" role="img" aria-label="Signed off"></i>
+</span>
+</span></summary>
+
+<ul class="signoffs">
+
+<li>
+<i class="box signed" role="img" aria-label="Signed off"></i>
+<a data-person href="../../people/0xpoe/?team=T-cargo">@0xPoe</a>
+</li>
+
+<li>
+<i class="box signed" role="img" aria-label="Signed off"></i>
+<a data-person href="../../people/eh2406/?team=T-cargo">@Eh2406</a>
+</li>
+
+<li>
+<i class="box" role="img" aria-label="Unchecked"></i>
+<a data-person href="../../people/muscraft/?team=T-cargo">@Muscraft</a>
+</li>
+
+<li>
+<i class="box signed" role="img" aria-label="Signed off"></i>
+<a data-person href="../../people/arlosi/?team=T-cargo">@arlosi</a>
+</li>
+
+<li>
+<i class="box signed" role="img" aria-label="Signed off"></i>
+<a data-person href="../../people/epage/?team=T-cargo">@epage</a>
+</li>
+
+<li>
+<i class="box signed" role="img" aria-label="Signed off"></i>
+<a data-person href="../../people/joshtriplett/?team=T-cargo">@joshtriplett</a>
+</li>
+
+<li>
+<i class="box" role="img" aria-label="Unchecked"></i>
+<a data-person href="../../people/ranger-ross/?team=T-cargo">@ranger-ross</a>
+</li>
+
+<li>
+<i class="box signed" role="img" aria-label="Signed off"></i>
+<a data-person href="../../people/weihanglo/?team=T-cargo">@weihanglo</a>
+<small>Proposer</small></li>
+
+</ul>
+
+</details>
+
+</td>
+<td>
+Ends <time>2026-12-18</time>
+<div class="by">Proposed by <a data-person href="../../people/weihanglo/?team=T-cargo">@weihanglo</a></div>
+
+</td></tr>
 
 </tbody>
 </table>
 </div>
 
+<button class="more-rows" aria-expanded="false" hidden>Show all</button>
 </section>
 
-<section aria-labelledby="proposed">
-<h2 id="proposed">Proposed, oldest first</h2>
+<p class="empty" hidden>No matching proposals.</p>
 
-<div class="scroll">
-<table class="t" style="min-width: 760px">
-<thead><tr><th scope="col" style="width: 40%">Proposal</th><th scope="col">Waiting</th><th scope="col">Sign-offs</th><th scope="col" style="width: 30%" data-nosort>Waiting on</th></tr></thead>
-<tbody>
-
-<tr><td><a class="mono" href="../fcp/rust-lang/cargo/13313.html">cargo#13313</a><div class="sub">Delegate <code>Cargo.toml</code> style guide to style team?</div></td><td class="mono">1,062d</td><td data-sort="42"><div class="mono">3 / 7</div><div class="progress"><div style="width: 42%"></div></div></td><td><div class="chips"><span class="chip c-concern">verify</span><span class="chip c-sign">2 more sign-offs; ehuss left the team</span></div></td></tr>
-
-</tbody>
-</table>
 </div>
-
-</section>
-
+<p class="lede"><a href="../../people/?team=T-cargo&amp;roster=1">8 members</a> | <code>@rust-lang/cargo</code> | <a href="../../concerns/?team=T-cargo">Team concerns</a> | <a href="../T-cargo.xml">Atom feed</a></p>
 <section aria-labelledby="followup">
 <h2 id="followup">Finished, issue still open</h2>
 <p class="empty">Every decision has been carried out.</p>
 </section>
-
 <section aria-labelledby="decided">
-<h2 id="decided">Decisions <span class="muted" style="font-size: 16px">0</span></h2>
+<h2 id="decided">Decisions <small>0</small></h2>
 <p class="empty">No finished FCPs yet.</p>
 </section>
 
 </main>
 <footer>
-Latest activity <span class="mono">10 Dec 2026, 14:45 UTC</span> ·
-<a href="../feed.xml">Atom feed</a> ·
-<a href="../about.html">About</a>
-<p>Not an official Rust project site.
-<label class="style-pick" hidden>Theme <select><option value="">Rust</option><option value="crates">crates.io</option></select></label></p>
+Latest activity <span class="mono">2026-12-10 14:45 UTC</span> |
+<a href="../../feed.xml">Atom feed</a> |
+<a href="../../about/">About</a>
+<p>Unofficial Rust project site.</p>
 </footer>
 </body>
 </html>

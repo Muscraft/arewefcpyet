@@ -1,43 +1,19 @@
 {% extends "base.html" %}
 {% import "macros.html" as m %}
+{% block head %}
+<link rel="alternate" type="application/atom+xml" title="{{ name }} FCP activity" href="{{ feed }}">
+{%- endblock %}
 {% block content %}
-<div class="who">
-<div class="avatar" aria-hidden="true">{{ initials }}</div>
-<div>
-<h1>{{ name }}{% if name != login %} <span class="mono muted" style="font-size: 16px">{{ login }}</span>{% endif %}</h1>
-<p class="lede">{% if teams.is_empty() %}Not on an rfcbot team{% else %}On {% for t in teams %}{% if !loop.first %}, {% endif %}<a href="../{{ t.href }}">{{ t.text }}</a>{% endfor %}{% endif %} · <a href="https://github.com/{{ login }}">GitHub</a> · <a href="{{ feed }}">Atom feed</a></p>
+<div data-view="person" data-origin="@{{ login }}">
+<div class="heading">
+<h1>{{ name }}</h1>
+<div class="filters" hidden>
+{% call m::teams(queue.teams, "") %}{% endcall %}
+{% call m::participants(queue.participants, login) %}{% endcall %}
 </div>
 </div>
-
-<section aria-label="Summary" class="stats">
-<a class="stat" href="#review"><div class="k">Sign-off awaited</div><div class="v">{{ to_review.len() }}</div></a>
-<a class="stat" href="#mine"><div class="k">Open concerns</div><div class="v">{{ concerns.len() }}</div></a>
-<a class="stat" href="#props"><div class="k">Live proposals</div><div class="v">{{ proposed.len() }}</div><div class="s">{{ decided }} past proposals decided</div></a>
-</section>
-
-<section aria-labelledby="review">
-<h2 id="review">Waiting for their sign-off</h2>
-{% if to_review.is_empty() %}<p class="empty">Nothing.</p>{% else %}{% call m::proposals("../", to_review, true) %}{% endcall %}{% endif %}
-</section>
-
-<section aria-labelledby="mine">
-<h2 id="mine">Their open concerns</h2>
-{% if concerns.is_empty() %}<p class="empty">None.</p>{% else %}{% call m::concerns("../", concerns) %}{% endcall %}{% endif %}
-</section>
-
-<section aria-labelledby="props">
-<h2 id="props">Their live proposals</h2>
-{% if proposed.is_empty() %}<p class="empty">None.</p>{% else %}
-<div class="scroll">
-<table class="t" style="min-width: 640px">
-<thead><tr><th scope="col" style="width: 16%">Issue</th><th scope="col">Title</th><th scope="col">State</th><th scope="col" style="width: 30%">Next</th></tr></thead>
-<tbody>
-{% for r in proposed %}
-<tr><td class="mono"><a href="../{{ r.href }}">{{ r.issue }}</a></td><td>{{ r.title|safe }}</td><td><span class="chip {{ r.status.class }}">{{ r.status.text }}</span></td><td>{% call m::chips(r.waiting) %}{% endcall %}</td></tr>
-{% endfor %}
-</tbody>
-</table>
+<p class="lede">@{{ login }} can sign off on {{ reviews }} proposal{% if reviews != 1 %}s{% endif %} and has {{ concerns }} open concern{% if concerns != 1 %}s{% endif %} across all teams.</p>
+{% call m::queue(layout.root, queue, "", login) %}{% endcall %}
 </div>
-{% endif %}
-</section>
+<p class="lede">{% if !teams.is_empty() %}{% call m::links(layout.root, teams) %}{% endcall %} | {% endif %}<a href="https://github.com/{{ login }}">GitHub</a> | <a href="{{ feed }}">Atom feed</a> | {{ decided }} past proposals decided</p>
 {% endblock %}

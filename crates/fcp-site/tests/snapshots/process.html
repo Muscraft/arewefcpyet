@@ -1,32 +1,38 @@
 <!doctype html>
-<html lang="en" data-root="" data-built="1797292800">
+<html lang="en" data-root="../" data-built="1797292800">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>How FCPs go · Are we FCP yet?</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<title>How FCPs go | Are we FCP yet?</title>
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <script>try { const d = document.documentElement.dataset; for (const k of ["theme", "style"]) { const v = localStorage.getItem(k); if (v) d[k] = v; } } catch {}</script>
-<link rel="stylesheet" href="style.css">
-<link rel="alternate" type="application/atom+xml" title="All FCP activity" href="feed.xml">
-<script src="site.js" defer></script>
+<link rel="stylesheet" href="../style.css">
+<link rel="alternate" type="application/atom+xml" title="All FCP activity" href="../feed.xml">
+<script src="../site.js" defer></script>
 </head>
 <body>
 <header class="top">
 <div class="bar">
-<a class="brand" href="index.html">
+<a class="brand" href="../">
 <i class="ferris" aria-hidden="true"></i>
 <span>Are we FCP yet?</span>
 </a>
 <nav class="nav" aria-label="Main">
-<a class="on" href="index.html">Overview</a>
-<a href="teams/index.html">Teams</a>
-<a href="concerns.html">Concerns</a>
-<a href="people/index.html">People</a>
+<a href="../">Overview</a>
+<a href="../teams/">Teams</a>
+<a href="../people/">People</a>
+<a href="../concerns/">Concerns <small>2</small></a>
 </nav>
-<form class="find" role="search" hidden>
-<input type="search" name="q" placeholder="Search FCPs, people, teams…" aria-label="Search FCPs, people and teams" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="find-results">
+<details class="global" hidden>
+<summary aria-label="Search all FCPs, teams and people" title="Search all FCPs, teams and people (/)">
+<svg width="18" height="18" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+</summary>
+<form class="find" role="search">
+<input type="search" name="q" placeholder="Search FCPs, people, teams..." aria-label="Search FCPs, people and teams" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="find-results">
 <ul id="find-results" role="listbox" aria-label="Search results" hidden></ul>
 </form>
+</details>
+<label class="style-pick" hidden><select aria-label="Site style"><option value="">Rust</option><option value="crates">crates.io</option></select></label>
 <button class="theme" type="button" aria-label="Dark mode" aria-pressed="false" hidden>
 <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
 <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
@@ -37,13 +43,13 @@
 <p class="stale" role="status" hidden></p>
 
 <div>
-<nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Overview</a> / How FCPs go</nav>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../">Overview</a> / How FCPs go</nav>
 <h1>How FCPs go</h1>
 <p class="lede">FCPs whose 10-day comment period ran out: how long they waited before and after, how often every box was ticked, and how often a concern sent them back.</p>
 </div>
 
 <section aria-label="All teams, last 12 months" class="stats">
-<div class="stat"><div class="k">Decided</div><div class="v">0</div><div class="s">since 15 Dec 2025</div></div>
+<div class="stat"><div class="k">Decided</div><div class="v">0</div><div class="s">since 2025-12-15</div></div>
 <div class="stat"><div class="k">Days to start</div><div class="v">0</div><div class="s">median, from proposal to the 10-day clock</div></div>
 <div class="stat"><div class="k">Every box ticked</div><div class="v">—</div><div class="s">0 of 0 started unanimous</div></div>
 <div class="stat"><div class="k">Sent back</div><div class="v">—</div><div class="s">0 of 0 got a concern during the 10 days</div></div>
@@ -135,11 +141,11 @@
 <thead><tr><th scope="col" style="width: 26%">Team</th><th scope="col">Decided</th><th scope="col">Median days open before</th><th scope="col">Median days to start</th><th scope="col">Median days to close after</th><th scope="col">Every box ticked</th><th scope="col">Sent back</th><th scope="col">Closed or postponed</th></tr></thead>
 <tbody>
 
-<tr><th scope="row"><a href="teams/T-libs-api.html">libs-api</a> <span class="mono muted">T-libs-api</span></th><td class="mono">4</td><td class="mono">403</td><td class="mono">142</td><td class="mono">264</td><td class="mono" title="0 of 4">0%</td><td class="mono" title="0 of 4">0%</td><td class="mono" title="1 of 4">25%</td></tr>
+<tr><th scope="row"><a href="../teams/T-libs-api/">libs-api</a> <span class="mono muted">T-libs-api</span></th><td class="mono">4</td><td class="mono">403</td><td class="mono">142</td><td class="mono">264</td><td class="mono" title="0 of 4">0%</td><td class="mono" title="0 of 4">0%</td><td class="mono" title="1 of 4">25%</td></tr>
 
-<tr><th scope="row"><a href="teams/T-libs.html">Library</a> <span class="mono muted">T-libs</span></th><td class="mono">3</td><td class="mono">87</td><td class="mono">13</td><td class="mono">—</td><td class="mono" title="0 of 3">0%</td><td class="mono" title="0 of 3">0%</td><td class="mono" title="0 of 3">0%</td></tr>
+<tr><th scope="row"><a href="../teams/T-libs/">Library</a> <span class="mono muted">T-libs</span></th><td class="mono">3</td><td class="mono">87</td><td class="mono">13</td><td class="mono">—</td><td class="mono" title="0 of 3">0%</td><td class="mono" title="0 of 3">0%</td><td class="mono" title="0 of 3">0%</td></tr>
 
-<tr><th scope="row"><a href="teams/T-lang.html">Language</a> <span class="mono muted">T-lang</span></th><td class="mono">1</td><td class="mono">403</td><td class="mono">142</td><td class="mono">0</td><td class="mono" title="0 of 1">0%</td><td class="mono" title="0 of 1">0%</td><td class="mono" title="0 of 1">0%</td></tr>
+<tr><th scope="row"><a href="../teams/T-lang/">Language</a> <span class="mono muted">T-lang</span></th><td class="mono">1</td><td class="mono">403</td><td class="mono">142</td><td class="mono">0</td><td class="mono" title="0 of 1">0%</td><td class="mono" title="0 of 1">0%</td><td class="mono" title="0 of 1">0%</td></tr>
 
 </tbody>
 </table>
@@ -161,11 +167,10 @@
 
 </main>
 <footer>
-Latest activity <span class="mono">10 Dec 2026, 14:45 UTC</span> ·
-<a href="feed.xml">Atom feed</a> ·
-<a href="about.html">About</a>
-<p>Not an official Rust project site.
-<label class="style-pick" hidden>Theme <select><option value="">Rust</option><option value="crates">crates.io</option></select></label></p>
+Latest activity <span class="mono">2026-12-10 14:45 UTC</span> |
+<a href="../feed.xml">Atom feed</a> |
+<a href="../about/">About</a>
+<p>Unofficial Rust project site.</p>
 </footer>
 </body>
 </html>
