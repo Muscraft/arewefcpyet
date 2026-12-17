@@ -15,9 +15,7 @@ use jiff::tz::TimeZone;
 use jiff::{SignedDuration, Timestamp};
 
 use crate::Page;
-use crate::fmt::{
-    date, date_time, days, esc, plural, short_date, short_issue, thousands, title_html,
-};
+use crate::fmt::{date, date_time, days, esc, plural, short_issue, thousands, title_html};
 
 const LONGEST_ROWS: usize = 10;
 const RECENT_DECISIONS: usize = 10;
@@ -528,20 +526,16 @@ impl<'a> Ctx<'a> {
         }
     }
 
-    /// `Dec 19 · 5d`, or `Dec 12 · due` once rfcbot is late to close it.
+    /// Show the deadline with the days left, or mark it due if rfcbot is late.
     fn ends(&self, ends_at: Timestamp) -> String {
         let left = ends_at.duration_since(self.now);
         if left.is_negative() {
-            let when = if days(ends_at, self.now) > 300 {
-                date(ends_at)
-            } else {
-                short_date(ends_at)
-            };
+            let when = date(ends_at);
             format!("{when} · due")
         } else {
             let day = SignedDuration::from_hours(24).as_secs();
             let days = (left.as_secs() + day - 1) / day;
-            format!("{} · {days}d", short_date(ends_at))
+            format!("{} · {days}d", date(ends_at))
         }
     }
 
