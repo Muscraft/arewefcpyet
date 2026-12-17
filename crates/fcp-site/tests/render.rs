@@ -241,6 +241,9 @@ fn search_index() {
     let index: serde_json::Value = serde_json::from_str(&page("search.json")).unwrap();
     let mut out = String::new();
     for (key, rows) in index.as_object().unwrap() {
+        for item in rows.as_array().unwrap() {
+            assert!(item["href"].as_str().unwrap().ends_with(".html"));
+        }
         out.push_str(&format!("{key}: {}\n", rows.as_array().unwrap().len()));
     }
     for f in index["fcps"].as_array().unwrap() {
@@ -334,16 +337,22 @@ fn followup_order() {
                 .rsplit('>')
                 .next()
                 .unwrap();
-            let when = row.rsplit("<td class=\"mono\">").next().unwrap();
+            let when = row
+                .rsplit("<td ")
+                .next()
+                .unwrap()
+                .split_once('>')
+                .unwrap()
+                .1;
             format!("{issue}  {}", when.split('<').next().unwrap())
         })
         .collect();
     assert_data_eq!(
         rows.join("\n"),
         str![[r#"
-rust#35428  
-rust#146939  
-rust#136306  
+rust#35428  22 Nov 2016
+rust#146939  24 Oct 2025
+rust#136306  25 Oct 2025
 "#]]
     );
 }
