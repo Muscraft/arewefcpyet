@@ -1,9 +1,52 @@
 {% extends "base.html" %}
 {% import "macros.html" as m %}
 {% block content %}
-<div>
-<h1>People</h1>
-<p class="lede">Team members and anyone holding up a live proposal, busiest first. An unticked box is often deliberate; this is a queue, not a ranking.</p>
+<div data-view="people">
+<div class="heading">
+<div><h1>People</h1><p class="lede">Expand a review queue to see the proposals.</p></div>
+{% call m::search("Find a name or login") %}{% endcall %}
 </div>
-{% call m::people("../", people, true) %}{% endcall %}
+<div class="controls" hidden>
+<strong role="status"></strong>
+<div class="filters">
+<label><input type="checkbox" name="inactive"> Include inactive teams</label>
+<label hidden><input type="checkbox" name="roster"> Members only</label>
+{% call m::teams(teams, "") %}{% endcall %}
+<select name="role" aria-label="Participation">
+<option value="">Everyone</option><option value="review">Can sign off</option><option value="owns">Raised a concern</option><option value="author">Proposed an FCP</option>
+</select>
+<select name="sort" aria-label="Sort people"><option value="name">Name (A to Z)</option><option value="desc">Name (Z to A)</option><option value="work">Review work first</option></select>
+</div>
+</div>
+<div class="frame">
+<table class="directory">
+<thead><tr><th scope="col" aria-sort="ascending">Name</th><th scope="col">Current teams</th><th scope="col">Review queue</th></tr></thead>
+<tbody>
+{% for p in people %}
+<tr data-name="{{ p.name }}" data-search="{{ p.login }}" data-teams="{{ p.labels }}" data-involved="{{ p.involved }}"{% if !p.active %} data-inactive{% endif %}>
+<td><a class="title" {% call m::profile(layout.root, p.href, "") %}{% endcall %}>{{ p.name }}</a>
+{% if p.name != p.login %}<div class="meta">@{{ p.login }}</div>{% endif %}</td>
+<td>{% if p.teams.is_empty() %}<span class="muted">No listed active team</span>{% else %}{% call m::links(layout.root, p.teams) %}{% endcall %}{% endif %}</td>
+<td>
+<span class="muted"{% if !p.tasks.is_empty() %} hidden{% endif %}>No pending actions</span>
+{% if !p.tasks.is_empty() %}
+<details><summary>
+{% if p.reviews > 0 %}{{ p.reviews }} review{% if p.reviews != 1 %}s{% endif %}{% endif %}
+{% if p.concerns > 0 %}{% if p.reviews > 0 %} / {% endif %}{{ p.concerns }} concern{% if p.concerns != 1 %}s{% endif %}{% endif %}
+{% if p.proposed > 0 %}{% if p.reviews + p.concerns > 0 %} / {% endif %}{{ p.proposed }} proposal{% if p.proposed != 1 %}s{% endif %}{% endif %}
+</summary>
+{% for task in p.tasks %}
+<div class="step" data-kind="{{ task.kind }}" data-teams="{{ task.teams }}">
+<div class="muted">{{ task.action }}</div><a href="{{ layout.root }}{{ task.href }}"><code>{{ task.issue }}</code></a> {{ task.title|safe }}
+</div>
+{% endfor %}
+</details>
+{% endif %}
+</td></tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+<p class="empty"{% if !people.is_empty() %} hidden{% endif %}>No matching people.</p>
+</div>
 {% endblock %}

@@ -1,17 +1,48 @@
 {% extends "base.html" %}
+{% import "macros.html" as m %}
+{% macro next(root, f) %}
+<div class="step"><a href="{{ root }}{{ f.href }}"><code>{{ f.issue }}</code></a>
+{% if f.needed == 1 %}needs one sign-off{% else %}has one concern{% endif %}
+<p class="muted">{{ f.title|safe }}</p></div>
+{% endmacro %}
 {% block content %}
-<div>
-<h1>Teams</h1>
-<p class="lede">Every team rfcbot knows, with its live FCPs and past decisions.</p>
+<div data-view="teams">
+<div class="heading">
+<div><h1>Teams</h1><p class="lede">See which proposals need just one sign-off or one concern resolved.</p></div>
+{% call m::search("Find a team or member") %}{% endcall %}
 </div>
-<div class="scroll">
-<table class="t" style="min-width: 640px">
-<thead><tr><th scope="col" style="width: 36%">Team</th><th scope="col">Members</th><th scope="col">Proposed</th><th scope="col">In FCP</th><th scope="col">Concerns</th><th scope="col">Decisions</th></tr></thead>
+<div class="controls" hidden>
+<strong role="status"></strong>
+<div class="filters">
+<label><input type="checkbox" name="inactive"> Include inactive teams</label>
+<select name="sort" aria-label="Sort teams">
+<option value="name">Team name (A to Z)</option><option value="desc">Team name (Z to A)</option>
+<option value="step">One step from FCP</option><option value="work">Most proposals</option>
+</select>
+</div>
+</div>
+<div class="frame">
+<table class="directory">
+<thead><tr><th scope="col" aria-sort="ascending">Team</th><th scope="col">Review queue</th><th scope="col">One step from FCP</th></tr></thead>
 <tbody>
 {% for t in teams %}
-<tr><th scope="row"><a href="../{{ t.href }}">{{ t.name }}</a> <span class="mono muted">{{ t.label }}</span></th><td class="mono">{{ t.members }}</td><td class="mono">{{ t.proposed }}</td><td class="mono">{{ t.in_fcp }}</td><td class="mono">{{ t.concerns }}</td><td class="mono">{{ t.decisions }}</td></tr>
+<tr data-name="{{ t.name }}" data-search="{{ t.label }} {{ t.search }}" data-work="{{ t.proposed }}" data-step="{{ t.close.len() }}"{% if t.proposed + t.in_fcp == 0 %} data-inactive{% endif %}>
+<td><a class="title" href="{{ layout.root }}{{ t.href }}">{{ t.name }}</a>
+<div class="meta">{% if t.unlisted %}Roster unavailable{% else %}<a href="../people/?team={{ t.label }}&amp;roster=1">{{ t.members }} member{% if t.members != 1 %}s{% endif %}</a>{% endif %}</div></td>
+<td>{{ t.proposed }} proposal{% if t.proposed != 1 %}s{% endif %}, {{ t.in_fcp }} in FCP
+<div class="muted">{% if t.concerns > 0 %}<a href="../concerns/?team={{ t.label }}">{{ t.concerns }} open concern{% if t.concerns != 1 %}s{% endif %}</a>{% else %}No open concerns{% endif %}</div></td>
+<td>
+{% if let Some(first) = t.close.first() %}
+{% call next(layout.root, first) %}{% endcall %}
+{% if t.close.len() > 1 %}<details><summary>{{ t.close.len() - 1 }} more proposal{% if t.close.len() != 2 %}s{% endif %}</summary>
+{% for f in t.close.iter().skip(1) %}{% call next(layout.root, f) %}{% endcall %}{% endfor %}
+</details>{% endif %}
+{% else %}<span class="muted">None</span>{% endif %}
+</td></tr>
 {% endfor %}
 </tbody>
 </table>
+</div>
+<p class="empty"{% if !teams.is_empty() %} hidden{% endif %}>No matching teams.</p>
 </div>
 {% endblock %}

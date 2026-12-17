@@ -7,6 +7,6 @@
 <p class="lede">The FCP decided, but the issue is still open: a merge, close or follow-up is pending. Oldest first.</p>
 </div>
 {% if rows.is_empty() %}<p class="empty">Every decision has been carried out.</p>{% else %}
-{% call m::running(layout.root, rows, true, "Finished") %}{% endcall %}
+{% call m::decisions(layout.root, rows) %}{% endcall %}
 {% endif %}
 {% endblock %}

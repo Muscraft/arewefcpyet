@@ -2,7 +2,7 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use fcp_ingest::snapshot::IssueSnapshot;
-use fcp_model::{Dataset, Team};
+use fcp_model::{Dataset, Person, Team, Transition, TransitionKind};
 use snapbox::{Data, assert_data_eq, str};
 
 /// The ingest fixtures, assembled as the site build does.
@@ -246,6 +246,35 @@ fn pages() {
 }
 
 #[test]
+fn team_filters_include_teams_without_live_proposals() {
+    for path in [
+        "index.html",
+        "concerns/index.html",
+        "people/index.html",
+        "people/epage/index.html",
+        "teams/T-cargo/index.html",
+    ] {
+        assert!(
+            page(path).contains(r#"<option value="T-compiler">Compiler</option>"#),
+            "missing Compiler filter on {path}"
+        );
+    }
+}
+
+#[test]
+fn team_queue_person_links_keep_the_team() {
+    let html = page("teams/T-cargo/index.html");
+    let profiles: Vec<_> = html
+        .split(r#"href="../../people/"#)
+        .skip(1)
+        .map(|s| s.split('"').next().unwrap())
+        .filter(|s| !s.is_empty() && !s.starts_with('?'))
+        .collect();
+    assert!(!profiles.is_empty());
+    assert!(profiles.iter().all(|href| href.ends_with("/?team=T-cargo")));
+}
+
+#[test]
 fn search_index() {
     let index: serde_json::Value = serde_json::from_str(&page("search.json")).unwrap();
     let mut out = String::new();
@@ -374,4 +403,106 @@ rust#146939  2025-10-24
 rust#136306  2025-10-25
 "#]]
     );
+}
+
+#[test]
+fn directories_sort_by_display_name() {
+    let (mut data, warnings) = dataset();
+    data.people.push(Person {
+        login: "epage".into(),
+        name: Some("Aaron Example".into()),
+    });
+    let pages = render_with(&data, &warnings);
+    for path in ["teams/index.html", "people/index.html"] {
+        let directory = pages.iter().find(|p| p.path == path).unwrap();
+        let html = std::str::from_utf8(&directory.content).unwrap();
+        let names: Vec<_> = html
+            .split("data-name=\"")
+            .skip(1)
+            .map(|s| s.split('"').next().unwrap().to_lowercase())
+            .collect();
+        assert!(!names.is_empty() && names.is_sorted());
+        if path == "people/index.html" {
+            assert!(names.contains(&"aaron example".to_owned()));
+        }
+    }
+}
+
+#[test]
+fn concerns_are_searchable_by_owner_name() {
+    let (mut data, warnings) = dataset();
+    data.people.push(Person {
+        login: "epage".into(),
+        name: Some("Ed Page".into()),
+    });
+    let html = page_from(render_with(&data, &warnings), "concerns/index.html");
+    assert!(html.contains(r#"data-search="Ed Page""#));
+}
+
+#[test]
+fn unresolved_concerns_stay_in_history_after_cancellation() {
+    let (mut data, warnings) = dataset();
+    let proposal = data
+        .fcps
+        .iter_mut()
+        .find(|f| f.issue.number == 13313)
+        .unwrap();
+    proposal.transitions.push(Transition {
+        at: data.as_of,
+        kind: TransitionKind::IssueClosed,
+    });
+    let html = page_from(
+        render_with(&data, &warnings),
+        "fcp/rust-lang/cargo/13313/index.html",
+    );
+    assert!(!html.contains("<h2>Open concerns"));
+    assert!(html.contains(">verify</span>"));
+    assert!(html.contains("No recorded resolution"));
+}
+
+#[test]
+fn queue_orders_same_day_deadlines_by_time() {
+    let (mut data, warnings) = dataset();
+    for (number, start) in [
+        (13313, "2026-12-08T20:00:00Z"),
+        (17858, "2026-12-08T17:00:00Z"),
+    ] {
+        let fcp = data
+            .fcps
+            .iter_mut()
+            .find(|f| f.issue.number == number)
+            .unwrap();
+        fcp.concerns.clear();
+        fcp.transitions = vec![Transition {
+            at: start.parse().unwrap(),
+            kind: TransitionKind::Started,
+        }];
+    }
+    let html = page_from(render_with(&data, &warnings), "teams/T-cargo/index.html");
+    assert!(html.find("cargo#17858").unwrap() < html.find("cargo#13313").unwrap());
+    assert_eq!(html.matches("Ends <time>2026-12-18</time>").count(), 2);
+    let keys: Vec<_> = html
+        .split("data-ends=\"")
+        .skip(1)
+        .map(|s| s.split('"').next().unwrap().parse::<i64>().unwrap())
+        .collect();
+    assert_eq!(keys[1] - keys[0], 3 * 60 * 60);
+}
+
+#[test]
+fn review_queue_excludes_departed_and_unneeded_signoffs() {
+    let html = page("people/index.html");
+    let row = |login: &str| {
+        html.split(&format!("data-search=\"{login}\""))
+            .nth(1)
+            .unwrap()
+            .split("</tr>")
+            .next()
+            .unwrap()
+    };
+    assert!(row("epage").contains("data-kind=\"review\""));
+    assert!(row("epage").contains("Raised verify"));
+    assert!(!row("ehuss").contains("data-kind=\"review\""));
+    assert!(!row("jsha").contains("data-kind=\"review\""));
+    assert!(row("jsha").contains("Raised simplify"));
 }

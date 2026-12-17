@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Open concerns · Are we FCP yet?</title>
+<title>Open concerns | Are we FCP yet?</title>
 <link rel="icon" type="image/svg+xml" href="../favicon.svg">
 <script>try { const d = document.documentElement.dataset; for (const k of ["theme", "style"]) { const v = localStorage.getItem(k); if (v) d[k] = v; } } catch {}</script>
 <link rel="stylesheet" href="../style.css">
@@ -20,13 +20,19 @@
 <nav class="nav" aria-label="Main">
 <a href="../">Overview</a>
 <a href="../teams/">Teams</a>
-<a class="on" href="../concerns/">Concerns</a>
 <a href="../people/">People</a>
+<a aria-current="page" href="../concerns/">Concerns <small>2</small></a>
 </nav>
-<form class="find" role="search" hidden>
-<input type="search" name="q" placeholder="Search FCPs, people, teams…" aria-label="Search FCPs, people and teams" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="find-results">
+<details class="global" hidden>
+<summary aria-label="Search all FCPs, teams and people" title="Search all FCPs, teams and people (/)">
+<svg width="18" height="18" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+</summary>
+<form class="find" role="search">
+<input type="search" name="q" placeholder="Search FCPs, people, teams..." aria-label="Search FCPs, people and teams" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="find-results">
 <ul id="find-results" role="listbox" aria-label="Search results" hidden></ul>
 </form>
+</details>
+<label class="style-pick" hidden><select aria-label="Site style"><option value="">Rust</option><option value="crates">crates.io</option></select></label>
 <button class="theme" type="button" aria-label="Dark mode" aria-pressed="false" hidden>
 <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
 <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
@@ -36,48 +42,72 @@
 <main>
 <p class="stale" role="status" hidden></p>
 
-<div>
-<h1>Open concerns <span class="muted" style="font-size: 24px">2</span></h1>
-<p class="lede">Each one blocks its proposal from entering FCP until the person who raised it resolves it.</p>
+<div data-view="concerns">
+<div class="heading">
+<div><h1>Open concerns</h1><p class="lede">Only the person who raised a concern can resolve it.</p></div>
+
+<label class="search" hidden>
+<svg viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+<input type="search" name="q" placeholder="Search concerns, owners or issues" aria-label="Search concerns, owners or issues">
+</label>
+
 </div>
+<div class="controls" hidden>
+<strong role="status"></strong>
+<div class="filters">
 
-<section aria-label="Highlights" class="stats">
-<div class="stat"><div class="v">1</div><div class="s">are the only thing holding a proposal back: every needed box is ticked</div></div>
-<div class="stat"><div class="v">1,787d</div><div class="s">the oldest, <span class="chip c-concern">simplify</span> on <a href="../fcp/rust-lang/rust/91759/">rust#91759</a></div></div>
-<div class="stat"><div class="v">1</div><div class="s">raised by someone no longer on the team, yet only they can lift it</div></div>
-</section>
+<select name="team" aria-label="Team">
+<option value="">All teams</option>
+<option value="T-cargo">Cargo</option><option value="T-compiler">Compiler</option><option value="T-lang">Language</option><option value="T-libs">Library</option><option value="T-libs-api">libs-api</option><option value="T-rustdoc">Rustdoc</option>
+</select>
 
-<div class="filters" hidden>
-<div class="nav" role="group" aria-label="Filter by team">
-<button type="button" data-team="">All 2</button>
-<button type="button" data-team="T-cargo">Cargo 1</button>
-<button type="button" data-team="T-rustdoc">Rustdoc 1</button>
+<label><input type="checkbox" name="only"> Only blocker</label>
+<select class="mobile" name="sort" aria-label="Sort concerns"></select>
 </div>
-<label><input type="checkbox" data-blockers> Only blockers</label>
 </div>
-
-
-<div class="scroll">
-<table class="t" style="min-width: 900px" data-filterable>
-<thead><tr><th scope="col" style="width: 20%">Concern</th><th scope="col">Raised by</th><th scope="col">Open for</th><th scope="col" style="width: 34%">On</th><th scope="col">Team</th><th scope="col">Blocks</th></tr></thead>
+<div class="frame">
+<table class="concerns">
+<thead><tr><th scope="col">Concern</th><th scope="col">Proposal</th><th scope="col">Team</th><th scope="col" aria-sort="ascending">Raised</th><th scope="col">Other blockers</th></tr></thead>
 <tbody>
 
-<tr data-teams="T-cargo"><td><span class="chip c-concern">verify</span></td><td><a href="../people/epage/">epage</a></td><td class="mono">1,062d</td><td><a class="mono" href="../fcp/rust-lang/cargo/13313/">cargo#13313</a> Delegate <code>Cargo.toml</code> style guide to style team?</td><td>Cargo</td><td>plus 2 sign-offs</td></tr>
+<tr data-teams="T-rustdoc" data-remaining="0" data-search="jsha">
+<td data-sort="simplify">
+<strong class="concern"><a href="https://github.com/rust-lang/rust/issues/91759#issuecomment-1019004268">simplify</a></strong>
+<a class="by" data-person href="../people/jsha/">@jsha</a>
+ <small>Left the team</small></td>
+<td><a class="title" href="../fcp/rust-lang/rust/91759/">rustdoc: &quot;Namespace&quot; user-written Markdown headings</a><div class="meta"><code>rust#91759</code></div></td>
+<td data-label="Team">
+<a href="../teams/T-rustdoc/">Rustdoc</a>
+</td>
+<td data-label="Raised">2022-01-22</td>
+<td data-label="Other blockers" data-sort="0"><strong class="concern">None</strong></td>
+</tr>
 
-<tr data-teams="T-rustdoc" data-blocker><td><span class="chip c-concern">simplify</span></td><td><a href="../people/jsha/">jsha</a> <span class="chip c-left">left the team</span></td><td class="mono">1,787d</td><td><a class="mono" href="../fcp/rust-lang/rust/91759/">rust#91759</a> rustdoc: &quot;Namespace&quot; user-written Markdown headings</td><td>Rustdoc</td><td><strong>only blocker</strong></td></tr>
+<tr data-teams="T-cargo" data-remaining="2" data-search="epage">
+<td data-sort="verify">
+<strong class="concern"><a href="https://github.com/rust-lang/cargo/issues/13313#issuecomment-1897034699">verify</a></strong>
+<a class="by" data-person href="../people/epage/">@epage</a>
+</td>
+<td><a class="title" href="../fcp/rust-lang/cargo/13313/">Delegate <code>Cargo.toml</code> style guide to style team?</a><div class="meta"><code>cargo#13313</code></div></td>
+<td data-label="Team">
+<a href="../teams/T-cargo/">Cargo</a>
+</td>
+<td data-label="Raised">2024-01-17</td>
+<td data-label="Other blockers" data-sort="2">2 sign-offs</td>
+</tr>
 
 </tbody>
 </table>
 </div>
-
+<p class="empty" hidden>No matching concerns.</p>
+</div>
 
 </main>
 <footer>
-Latest activity <span class="mono">2026-12-10 14:45 UTC</span> ·
-<a href="../feed.xml">Atom feed</a> ·
+Latest activity <span class="mono">2026-12-10 14:45 UTC</span> |
+<a href="../feed.xml">Atom feed</a> |
 <a href="../about/">About</a>
-<p>Not an official Rust project site.
-<label class="style-pick" hidden>Theme <select><option value="">Rust</option><option value="crates">crates.io</option></select></label></p>
+<p>Unofficial Rust project site.</p>
 </footer>
 </body>
 </html>

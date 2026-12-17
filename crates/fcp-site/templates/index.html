@@ -1,51 +1,25 @@
 {% extends "base.html" %}
 {% import "macros.html" as m %}
 {% block content %}
-<div class="head">
-<div>
+<div data-view="overview">
+<div class="heading">
 <h1>Final comment periods</h1>
-<p class="lede">Every rfcbot FCP across rust-lang, rebuilt from GitHub each hour.</p>
+{% call m::search("Search issues and concerns") %}{% endcall %}
+</div>
+<div class="controls" hidden>
+<div class="tabs" role="group" aria-label="FCP state">
+<button data-panel="all">All <span></span></button>
+<button data-panel="proposed">Proposed <span></span></button>
+<button data-panel="running">In FCP <span></span></button>
+</div>
+<div class="filters">
+{% call m::teams(teams, "") %}{% endcall %}
+{% call m::participants(participants, "") %}{% endcall %}
+<label><input type="checkbox" name="only"> Open concerns only</label>
 </div>
 </div>
-
-<section aria-label="Totals" class="stats">
-<a class="stat" href="#longest"><div class="k">Proposed <span class="chip c-prop">collecting sign-offs</span></div><div class="v">{{ proposed }}</div><div class="s">{{ median_wait }}</div></a>
-<a class="stat" href="#soon"><div class="k">In FCP <span class="chip c-fcp">10-day clock</span></div><div class="v">{{ in_fcp }}</div><div class="s">{{ ending_week }} end within a week</div></a>
-<a class="stat" href="followup/"><div class="k">Finished, issue open <span class="chip c-done">needs merge or close</span></div><div class="v">{{ followup }}</div><div class="s">the decision is made; the work is not</div></a>
-<a class="stat" href="concerns/"><div class="k">Open concerns <span class="chip c-concern">blocking</span></div><div class="v">{{ concerns }}</div><div class="s">on {{ concern_fcps }} of {{ proposed }} proposals</div></a>
-</section>
-
-<section aria-labelledby="why" class="card">
-<div class="head"><h2 id="why">What the {{ proposed }} proposals are waiting on</h2><a href="concerns/">See all concerns →</a></div>
-<div class="split">{% for s in breakdown %}<div class="{{ s.class }}" style="width: {{ s.percent }}%"></div>{% endfor %}</div>
-<div class="legend">
-{% for s in breakdown %}<span><span class="swatch {{ s.class }}"></span><strong>{{ s.count }}</strong> {{ s.label }}</span>{% endfor %}
-{% if departed_fcps > 0 %}<span class="muted">{{ departed_fcps }} still count boxes of people who have left the team</span>{% endif %}
+{% call m::proposals(layout.root, rows, true, "", "") %}{% endcall %}
+<p class="empty"{% if !rows.is_empty() %} hidden{% endif %}>No matching issues.</p>
 </div>
-</section>
-
-<section aria-labelledby="soon">
-<h2 id="soon">In FCP, ending soonest</h2>
-{% if ending.is_empty() %}<p class="empty">No comment period is running.</p>{% else %}{% call m::running("", ending, true, "Ends") %}{% endcall %}{% endif %}
-</section>
-
-<section aria-labelledby="longest">
-<h2 id="longest">Waiting longest</h2>
-{% call m::proposals("", longest, true) %}{% endcall %}
-</section>
-
-<section aria-labelledby="teams">
-<h2 id="teams">By team</h2>
-<div class="scroll">
-<table class="t" style="min-width: 640px">
-<thead><tr><th scope="col" style="width: 36%">Team</th><th scope="col">Members</th><th scope="col">Proposed</th><th scope="col">In FCP</th><th scope="col">Concerns</th></tr></thead>
-<tbody>
-{% for t in teams %}
-<tr><th scope="row"><a href="{{ t.href }}">{{ t.name }}</a> <span class="mono muted">{{ t.label }}</span></th><td class="mono">{{ t.members }}</td><td class="mono">{{ t.proposed }}</td><td class="mono">{{ t.in_fcp }}</td><td class="mono">{{ t.concerns }}</td></tr>
-{% endfor %}
-</tbody>
-</table>
-</div>
-{% if idle_teams > 0 %}<p class="empty">{{ idle_teams }} more teams have no live FCPs. <a href="teams/">All teams →</a></p>{% endif %}
-</section>
+<p><a href="followup/">Finished FCPs with open issues ({{ followup }})</a></p>
 {% endblock %}

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>rust#91759 rustdoc: &#34;Namespace&#34; user-written Markdown headings · Are we FCP yet?</title>
+<title>rust#91759 rustdoc: &#34;Namespace&#34; user-written Markdown headings | Are we FCP yet?</title>
 <link rel="icon" type="image/svg+xml" href="../../../../favicon.svg">
 <script>try { const d = document.documentElement.dataset; for (const k of ["theme", "style"]) { const v = localStorage.getItem(k); if (v) d[k] = v; } } catch {}</script>
 <link rel="stylesheet" href="../../../../style.css">
@@ -20,13 +20,19 @@
 <nav class="nav" aria-label="Main">
 <a href="../../../../">Overview</a>
 <a href="../../../../teams/">Teams</a>
-<a href="../../../../concerns/">Concerns</a>
 <a href="../../../../people/">People</a>
+<a href="../../../../concerns/">Concerns <small>2</small></a>
 </nav>
-<form class="find" role="search" hidden>
-<input type="search" name="q" placeholder="Search FCPs, people, teams…" aria-label="Search FCPs, people and teams" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="find-results">
+<details class="global" hidden>
+<summary aria-label="Search all FCPs, teams and people" title="Search all FCPs, teams and people (/)">
+<svg width="18" height="18" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" fill="none" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg>
+</summary>
+<form class="find" role="search">
+<input type="search" name="q" placeholder="Search FCPs, people, teams..." aria-label="Search FCPs, people and teams" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="find-results">
 <ul id="find-results" role="listbox" aria-label="Search results" hidden></ul>
 </form>
+</details>
+<label class="style-pick" hidden><select aria-label="Site style"><option value="">Rust</option><option value="crates">crates.io</option></select></label>
 <button class="theme" type="button" aria-label="Dark mode" aria-pressed="false" hidden>
 <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
 <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
@@ -37,19 +43,87 @@
 <p class="stale" role="status" hidden></p>
 
 <div>
-<nav class="crumbs" aria-label="Breadcrumb"><a href="../../../../">Overview</a> / rust#91759</nav>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="../../../../" data-back>Overview</a> / <code aria-current="page">rust#91759</code></nav>
 <h1>rustdoc: &quot;Namespace&quot; user-written Markdown headings</h1>
-<p class="lede"><a class="mono" href="https://github.com/rust-lang/rust/issues/91759">rust-lang/rust#91759</a> · open</p>
+
 </div>
 
-
-<div class="fcp" id="fcp-996996461">
-<div class="main">
+<article id="fcp-996996461">
+<div class="source"><p><a href="../../../../people/camelid/">@camelid</a>
+proposed to merge on 2021-12-17 for 
+<a href="../../../../teams/T-rustdoc/">Rustdoc</a>
+ (from issue labels)</p>
+<a href="https://github.com/rust-lang/rust/issues/91759" title="rust-lang/rust#91759 (open)">View on GitHub</a></div>
+<div class="fcp">
 <div>
-<div class="chips"><span class="chip c-prop">proposed</span><span class="chip c-fcp">back from FCP</span><span class="chip c-sign">to merge</span><span class="chip c-sign">teams from issue labels</span></div>
-<p class="lede">Proposed by <a href="../../../../people/camelid/">camelid</a> on 2021-12-17 · 1,823 days ago · for <a href="../../../../teams/T-rustdoc/">Rustdoc</a></p>
-</div>
+<section class="waiting">
+<h2>Waiting on (back from FCP)</h2>
+<p>1 concern to resolve</p>
+</section>
 
+<section class="open">
+<h2>Open concerns (1)</h2>
+
+<div><strong class="concern"><a href="https://github.com/rust-lang/rust/issues/91759#issuecomment-1019004268">simplify</a></strong>
+<p class="muted">Raised by <a href="../../../../people/jsha/">@jsha</a> on 2022-01-22</p></div>
+
+
+</section>
+
+<a href="https://github.com/rust-lang/rust/issues/91759#issuecomment-996996461">Open rfcbot status comment</a>
+</div>
+<aside>
+<div class="head"><h2>Sign-offs</h2><strong>6 / 8</strong></div>
+
+
+<ul class="signoffs">
+
+<li>
+<i class="box signed" role="img" aria-label="Signed off"></i>
+<a data-person href="../../../../people/craftspider/">@CraftSpider</a>
+</li>
+
+<li>
+<i class="box signed" role="img" aria-label="Signed off"></i>
+<a data-person href="../../../../people/guillaumegomez/">@GuillaumeGomez</a>
+</li>
+
+<li>
+<i class="box signed" role="img" aria-label="Signed off"></i>
+<a data-person href="../../../../people/manishearth/">@Manishearth</a>
+</li>
+
+<li>
+<i class="box signed" role="img" aria-label="Signed off"></i>
+<a data-person href="../../../../people/nemo157/">@Nemo157</a>
+</li>
+
+<li>
+<i class="box signed" role="img" aria-label="Signed off"></i>
+<a data-person href="../../../../people/camelid/">@camelid</a>
+<small>Proposer</small></li>
+
+<li>
+<i class="box signed" role="img" aria-label="Signed off"></i>
+<a data-person href="../../../../people/jsha/">@jsha</a>
+</li>
+
+<li>
+<i class="box left" role="img" aria-label="Unchecked"></i>
+<a data-person href="../../../../people/jyn514/">@jyn514</a>
+<small>Left the team</small></li>
+
+<li>
+<i class="box left" role="img" aria-label="Unchecked"></i>
+<a data-person href="../../../../people/ollie27/">@ollie27</a>
+<small>Left the team</small></li>
+
+</ul>
+
+<p class="muted">rfcbot uses the team roster from the day of the proposal.</p>
+</aside>
+</div>
+<details class="history"><summary>Timeline and concern history</summary>
 <section aria-label="Timeline">
 <h2>Timeline</h2>
 <ol class="timeline">
@@ -100,50 +174,16 @@
 </div>
 </section>
 
-</div>
-
-<aside>
-<section class="card waiting" aria-label="Waiting on">
-<h2>Waiting on</h2>
-<p><span class="chip c-concern">simplify</span> from <a href="../../../../people/jsha/">jsha</a>, open 1,787 days. Only they can resolve it.</p><p>Sign-offs are enough: once concerns are resolved, the 10-day FCP starts.</p>
-</section>
-
-<section class="card" aria-label="Sign-offs">
-<div class="head"><h2>Sign-offs</h2><span class="mono">6 / 8</span></div>
-<ul class="signoffs">
-
-<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="icon-ok" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="signed off"><path d="M5 12l5 5 9-10"></path></svg><a href="../../../../people/craftspider/">CraftSpider</a></li>
-
-<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="icon-ok" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="signed off"><path d="M5 12l5 5 9-10"></path></svg><a href="../../../../people/guillaumegomez/">GuillaumeGomez</a></li>
-
-<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="icon-ok" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="signed off"><path d="M5 12l5 5 9-10"></path></svg><a href="../../../../people/manishearth/">Manishearth</a></li>
-
-<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="icon-ok" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="signed off"><path d="M5 12l5 5 9-10"></path></svg><a href="../../../../people/nemo157/">Nemo157</a></li>
-
-<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="icon-ok" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="signed off"><path d="M5 12l5 5 9-10"></path></svg><a href="../../../../people/camelid/">camelid</a> <span class="muted">proposer</span></li>
-
-<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="icon-ok" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="signed off"><path d="M5 12l5 5 9-10"></path></svg><a href="../../../../people/jsha/">jsha</a></li>
-
-<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="icon-pending" stroke="currentColor" stroke-width="2" role="img" aria-label="pending"><circle cx="12" cy="12" r="7"></circle></svg><a href="../../../../people/jyn514/">jyn514</a> <span class="chip c-left">left the team</span></li>
-
-<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" class="icon-pending" stroke="currentColor" stroke-width="2" role="img" aria-label="pending"><circle cx="12" cy="12" r="7"></circle></svg><a href="../../../../people/ollie27/">ollie27</a> <span class="chip c-left">left the team</span></li>
-
-</ul>
-<p class="empty">rfcbot froze this list at proposal, so boxes of people who have left still count.</p>
-</section>
-
-<a href="https://github.com/rust-lang/rust/issues/91759#issuecomment-996996461">Open the status comment on GitHub →</a>
-</aside>
-</div>
+</details>
+</article>
 
 
 </main>
 <footer>
-Latest activity <span class="mono">2026-12-10 14:45 UTC</span> ·
-<a href="../../../../feed.xml">Atom feed</a> ·
+Latest activity <span class="mono">2026-12-10 14:45 UTC</span> |
+<a href="../../../../feed.xml">Atom feed</a> |
 <a href="../../../../about/">About</a>
-<p>Not an official Rust project site.
-<label class="style-pick" hidden>Theme <select><option value="">Rust</option><option value="crates">crates.io</option></select></label></p>
+<p>Unofficial Rust project site.</p>
 </footer>
 </body>
 </html>

@@ -224,6 +224,7 @@
 
     const update = async () => {
       const data = await load();
+      if (document.activeElement !== input) return;
       results = search(data, input.value);
       active = results.findIndex((r) => r.kind !== "none");
       render();
@@ -234,8 +235,10 @@
       render();
     };
 
-    input.addEventListener("focus", () => load().catch(() => {}));
-    input.addEventListener("input", () => update().catch(() => {}));
+    // Refocusing after Escape should restore matches for the retained query.
+    const refresh = () => update().catch(() => {});
+    input.addEventListener("focus", refresh);
+    input.addEventListener("input", refresh);
     input.addEventListener("blur", close);
     input.addEventListener("keydown", (event) => {
       const choices = results.map((r, i) => (r.kind === "none" ? -1 : i)).filter((i) => i >= 0);
@@ -246,11 +249,6 @@
         const step = event.key === "ArrowDown" ? 1 : -1;
         active = choices[(at + step + choices.length) % choices.length];
         render();
-      } else if (event.key === "Escape") {
-        if (results.length > 0) {
-          event.preventDefault();
-          close();
-        }
       }
     });
     form.addEventListener("submit", (event) => {
@@ -258,41 +256,303 @@
       const chosen = results[active];
       if (chosen && chosen.kind !== "none") go(chosen.item.href);
     });
-    form.hidden = false;
+    const disclosure = form.closest("details");
+    disclosure.hidden = false;
+    const focusSearch = () => {
+      input.focus();
+      input.select();
+    };
+    disclosure.addEventListener("toggle", () => {
+      if (disclosure.open) focusSearch();
+    });
+    disclosure.addEventListener("focusout", (event) => {
+      if (event.relatedTarget && !disclosure.contains(event.relatedTarget)) disclosure.open = false;
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "/" && !event.ctrlKey && !event.metaKey && !event.altKey && !event.target.matches("input, select, textarea")) {
+        event.preventDefault();
+        if (disclosure.open) focusSearch();
+        else disclosure.open = true;
+      } else if (event.key === "Escape" && disclosure.open) {
+        event.preventDefault();
+        disclosure.open = false;
+        disclosure.querySelector("summary").focus();
+      }
+    });
+    document.addEventListener("click", (event) => {
+      if (!disclosure.contains(event.target)) disclosure.open = false;
+    });
   }
 
-  const filters = document.querySelector(".filters");
-  const table = document.querySelector("table[data-filterable]");
-  if (filters && table) {
-    const blockers = filters.querySelector("input[data-blockers]");
-    let team = new URLSearchParams(location.hash.slice(1)).get("team") || "";
-    // A team with no open concerns has no button; show everything instead.
-    if (![...filters.querySelectorAll("button")].some((b) => b.dataset.team === team)) {
-      team = "";
-    }
+  const view = document.querySelector("[data-view]");
+  if (view) setUpList(view);
 
-    const apply = () => {
-      for (const row of table.tBodies[0].rows) {
-        const teams = row.dataset.teams.split(" ");
-        row.hidden =
-          (team !== "" && !teams.includes(team)) ||
-          (blockers.checked && !("blocker" in row.dataset));
+  // Remember the list URL, including filters, without adding it to shared issue links.
+  const back = document.querySelector("[data-back]");
+  if (back && document.referrer) {
+    const from = new URL(document.referrer);
+    const base = new URL(root, location.href);
+    if (from.origin === base.origin && from.pathname.startsWith(base.pathname)) {
+      const [section, name] = from.pathname.slice(base.pathname.length).split("/");
+      const sections = { "": "Overview", teams: "Teams", people: "People", concerns: "Concerns", followup: "Follow-up" };
+      if (Object.hasOwn(sections, section)) {
+        back.href = from.href;
+        back.textContent = sections[section];
+        if (section === "people" && name) back.textContent = "@" + name;
+        if (section === "teams" && name) back.textContent = name.replace(/^T-/, "");
+        if (history.state?.from === from.href) back.textContent = history.state.label;
+        else {
+          try {
+            const source = JSON.parse(sessionStorage.getItem("fcp-source"));
+            if (source?.from === from.href && source.to === location.href) {
+              sessionStorage.removeItem("fcp-source");
+              back.textContent = source.label;
+              history.replaceState(source, "");
+            }
+          } catch {}
+        }
+        back.addEventListener("click", (event) => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !history.state?.from) return;
+          event.preventDefault();
+          history.back();
+        });
       }
-      for (const button of filters.querySelectorAll("button")) {
-        button.classList.toggle("on", button.dataset.team === team);
-        button.setAttribute("aria-pressed", button.dataset.team === team);
+    }
+  }
+
+  function setUpList(view) {
+    const kind = view.dataset.view;
+    const directory = kind === "teams" || kind === "people";
+    const queue = kind === "team" || kind === "person";
+    const controls = [...view.querySelectorAll("[name]")];
+    const fields = Object.fromEntries(controls.map((el) => [el.name, el]));
+    const { team, person, sort, only, roster, inactive } = fields;
+    const tabs = [...view.querySelectorAll("[data-panel]")];
+    const rows = [...view.querySelectorAll("tbody tr")];
+    const status = view.querySelector("[role=status]");
+    const empty = view.querySelector(".empty");
+    const params = new URLSearchParams(location.search);
+    if (kind === "concerns" && location.hash.startsWith("#team=") && !params.has("team")) {
+      params.set("team", location.hash.slice(6));
+      history.replaceState(history.state, "", location.pathname + "?" + params);
+    }
+    const headers = [...view.querySelectorAll("thead th")];
+    const groups = [...view.querySelectorAll("section.group")];
+    const cmp = new Intl.Collator("en", { sensitivity: "base", numeric: true });
+    const matches = (values, value) => !value || values.toLowerCase().split(" ").includes(value.toLowerCase());
+    const count = (n, singular, plural = singular + "s") => n + " " + (n === 1 ? singular : plural);
+    const panelMatches = (row, panel) => {
+      const d = row.dataset;
+      switch (panel) {
+        case "running": return !!d.ends;
+        case "proposed": return !d.ends;
+        case "sign": return Number(d.need) > 0;
+        case "concern": return Number(d.concerns) > 0;
+        default: return true;
       }
     };
+    let panel = tabs.find((tab) => tab.dataset.panel === params.get("panel"))?.dataset.panel || "all";
 
-    for (const button of filters.querySelectorAll("button")) {
-      button.addEventListener("click", () => {
-        team = button.dataset.team;
-        history.replaceState(null, "", team ? "#team=" + team : location.pathname);
-        apply();
+    // Column buttons and the narrow-screen sort menu share one selected order.
+    if (directory || kind === "concerns") {
+      if (!directory) {
+        for (const i of [3, 0, 1, 2, 4]) {
+          for (const dir of ["asc", "desc"]) {
+            sort.add(new Option(headers[i].textContent + (dir === "asc" ? " (ascending)" : " (descending)"), i + "-" + dir));
+          }
+        }
+      }
+      headers.forEach((th, i) => {
+        if (directory && i > 0) return;
+        // Keep the column name when the narrow layout hides its sort button.
+        const label = document.createElement("span");
+        label.className = "mobile";
+        label.textContent = th.textContent;
+        const button = document.createElement("button");
+        button.className = "sort";
+        button.append(...th.childNodes);
+        th.append(label, button);
+        button.onclick = () => {
+          const desc = th.getAttribute("aria-sort") === "ascending";
+          sort.value = directory ? (desc ? "desc" : "name") : i + (desc ? "-desc" : "-asc");
+          update();
+        };
       });
     }
-    blockers.addEventListener("change", apply);
-    filters.hidden = false;
-    apply();
+
+    const defaults = new Map(controls.map((el) => [el, el.value]));
+    let linkedTeam = defaults.get(team);
+    const teamQuery = () => team.value ? "?team=" + encodeURIComponent(team.value) : "";
+    for (const el of controls) {
+      if (queue && (el === person || kind === "team")) continue;
+      const value = params.get(el.name);
+      if (el.type === "checkbox") el.checked = value === "1";
+      else if (value !== null && (!el.options || [...el.options].some((o) => o.value === value))) el.value = value;
+      el.addEventListener(el.type === "search" ? "input" : "change", () => {
+        if (el === team && roster) roster.checked = false;
+        if (el === only && only.checked && panel === "running") panel = "proposed";
+        update();
+      });
+    }
+    if (queue) {
+      // Reset navigation menus before leaving so Back shows the original selection.
+      const navigate = (select, href) => {
+        select.value = defaults.get(select);
+        go(href);
+      };
+      const teamPage = () => "teams/" + encodeURIComponent(team.value) + "/";
+      if (kind === "team") team.onchange = () => navigate(team, team.value ? teamPage() : "teams/");
+      person.onchange = () => {
+        const href = person.value ? "people/" + person.value.toLowerCase() + "/" + teamQuery()
+          : team.value ? teamPage() : "people/";
+        navigate(person, href);
+      };
+    }
+
+    // A person's current membership and their involvement in older proposals can differ.
+    function tasks(row) {
+      const scope = team.value;
+      if (!matches(row.dataset.teams, scope) && (roster.checked || !matches(row.dataset.involved, scope))) return false;
+      const counts = { review: 0, owns: 0, author: 0 };
+      const details = row.querySelector("details");
+      if (details) {
+        for (const task of details.querySelectorAll("[data-kind]")) {
+          task.hidden = !matches(task.dataset.teams, scope);
+          if (!task.hidden) counts[task.dataset.kind]++;
+        }
+        const labels = [
+          counts.review && count(counts.review, "review"),
+          counts.owns && count(counts.owns, "concern"),
+          counts.author && count(counts.author, "proposal"),
+        ].filter(Boolean);
+        details.hidden = !labels.length;
+        details.previousElementSibling.hidden = !!labels.length;
+        details.querySelector("summary").textContent = labels.join(" / ");
+      }
+      row.dataset.work = counts.review + counts.owns;
+      return !fields.role.value || counts[fields.role.value] > 0;
+    }
+
+    function orderRows() {
+      const key = sort.value;
+      let compare;
+      if (directory) {
+        const byName = (a, b) => cmp.compare(a.dataset.name, b.dataset.name);
+        compare = (a, b) => {
+          if (key === "work" || key === "step") return b.dataset[key] - a.dataset[key] || byName(a, b);
+          return key === "desc" ? -byName(a, b) : byName(a, b);
+        };
+        if (key === "name" || key === "desc") headers[0].setAttribute("aria-sort", key === "name" ? "ascending" : "descending");
+        else headers[0].removeAttribute("aria-sort");
+      } else if (kind === "concerns") {
+        const [i, dir] = key.split("-");
+        for (const th of headers) th.removeAttribute("aria-sort");
+        headers[i].setAttribute("aria-sort", dir === "asc" ? "ascending" : "descending");
+        compare = (a, b) => cmp.compare(sortKey(a.cells[i]), sortKey(b.cells[i])) * (dir === "asc" ? 1 : -1);
+      } else {
+        compare = (a, b) => {
+          if (key === "soon") return (a.dataset.ends || Number.MAX_SAFE_INTEGER) - (b.dataset.ends || Number.MAX_SAFE_INTEGER);
+          if (key === "many") return b.dataset.concerns - a.dataset.concerns;
+          return (a.dataset.date - b.dataset.date) * (key === "new" ? -1 : 1);
+        };
+      }
+      const ordered = [...rows].sort(compare);
+      const body = view.querySelector("tbody");
+      if (ordered.some((row, i) => row !== body.rows[i])) body.append(...ordered);
+    }
+
+    function showGroup(group) {
+      const more = group.querySelector(".more-rows");
+      const visible = [...group.querySelectorAll("tbody tr")].filter((r) => !r.hidden);
+      group.hidden = !visible.length;
+      group.querySelector("small").textContent = visible.length;
+      more.hidden = visible.length <= 4;
+      const extra = visible.slice(3);
+      const fold = () => {
+        const expanded = more.getAttribute("aria-expanded") === "true";
+        more.textContent = expanded ? "Show fewer" : "Show all " + visible.length;
+        extra.forEach((r) => r.hidden = !more.hidden && !expanded);
+      };
+      more.onclick = () => {
+        const expand = more.getAttribute("aria-expanded") !== "true";
+        more.setAttribute("aria-expanded", expand);
+        fold();
+        if (expand) extra[0].querySelector("a.title").focus();
+        else more.scrollIntoView({ block: "nearest" });
+      };
+      fold();
+    }
+
+    function update() {
+      if (team && team.value !== linkedTeam) {
+        linkedTeam = team.value;
+        const scope = teamQuery();
+        for (const link of view.querySelectorAll("a[data-person]")) link.search = scope;
+      }
+      const query = fields.q?.value.trim().toLowerCase().replace(/^@/, "").split(/\s+/) || [];
+      if (roster) {
+        roster.parentElement.hidden = !team.value;
+        inactive.parentElement.hidden = !!team.value;
+      }
+      const filtered = rows.filter((row) => {
+        const d = row.dataset;
+        if ("inactive" in d && !inactive.checked && !team?.value && !query[0]) return false;
+        if (kind === "people" && !tasks(row)) return false;
+        if (kind !== "people" && team?.value && !matches(d.teams, team.value)) return false;
+        if (kind === "overview" && !matches(d.people, person.value)) return false;
+        if (only?.checked && (kind === "concerns" ? d.remaining !== "0" : d.concerns === "0")) return false;
+        if (!query[0]) return true;
+        const text = [d.search, d.teams, d.people, directory ? row.cells[0].textContent : row.textContent,
+          kind === "people" ? row.cells[1].textContent : ""].join(" ").toLowerCase();
+        return query.every((word) => text.includes(word));
+      });
+      for (const tab of tabs) {
+        tab.setAttribute("aria-pressed", panel === tab.dataset.panel);
+        tab.querySelector("span").textContent = filtered.filter((r) => panelMatches(r, tab.dataset.panel)).length;
+      }
+      const shown = new Set(filtered.filter((r) => panelMatches(r, panel)));
+      for (const row of rows) row.hidden = !shown.has(row);
+      if (sort) orderRows();
+      if (status) {
+        const n = shown.size;
+        status.textContent = { teams: count(n, "team"), people: count(n, "person", "people"),
+          concerns: count(n, "concern"), overview: count(n, "issue") }[kind];
+      }
+      empty.hidden = shown.size > 0;
+      for (const group of groups) showGroup(group);
+      const next = new URLSearchParams();
+      for (const el of controls) {
+        if (el.type === "checkbox" ? el.checked : el.value !== defaults.get(el)) next.set(el.name, el.type === "checkbox" ? "1" : el.value);
+      }
+      if (panel !== "all") next.set("panel", panel);
+      const search = next.size ? "?" + next : "";
+      if (search !== location.search) history.replaceState(history.state, "", location.pathname + search + location.hash);
+    }
+
+    for (const tab of tabs) tab.onclick = () => {
+      panel = tab.dataset.panel;
+      if (kind === "overview") {
+        if (panel === "running") { only.checked = false; sort.value = "soon"; }
+        else if (sort.value === "soon") sort.value = "old";
+      }
+      update();
+    };
+    for (const el of view.querySelectorAll(".controls, .search, .tabs, .heading .filters, .order select")) el.hidden = false;
+    const disclosures = [...view.querySelectorAll("details, .more-rows")];
+    for (const i of history.state?.expanded || []) {
+      const el = disclosures[i];
+      if (el?.matches("details")) el.open = true;
+      else el?.setAttribute("aria-expanded", "true");
+    }
+    update();
+    document.addEventListener("click", (event) => {
+      const link = event.target.closest("a");
+      if (!link || !link.href.startsWith(new URL(root + "fcp/", location.href).href)) return;
+      const expanded = disclosures.flatMap((el, i) => el.open || el.getAttribute("aria-expanded") === "true" ? [i] : []);
+      history.replaceState({ expanded }, "");
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const label = view.dataset.origin || document.querySelector(".nav [aria-current]").firstChild.textContent.trim();
+      try { sessionStorage.setItem("fcp-source", JSON.stringify({ from: location.href, label, to: link.href })); } catch {}
+    });
   }
 })();

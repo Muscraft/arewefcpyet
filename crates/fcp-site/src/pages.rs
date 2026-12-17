@@ -17,7 +17,6 @@ use jiff::{SignedDuration, Timestamp};
 use crate::Page;
 use crate::fmt::{date, date_time, days, esc, plural, short_issue, thousands, title_html};
 
-const LONGEST_ROWS: usize = 10;
 const RECENT_DECISIONS: usize = 10;
 /// Fewer FCPs in a year than this make its share too noisy to chart.
 const CHARTED_FROM: usize = 10;
@@ -32,6 +31,7 @@ pub(crate) struct Layout {
     pub as_of: String,
     /// Build time, in Unix seconds.
     pub built: i64,
+    pub concerns: usize,
 }
 
 pub(crate) struct Chip {
@@ -48,60 +48,90 @@ impl Chip {
     }
 }
 
-pub(crate) struct FcpRow {
-    pub href: String,
-    pub issue: String,
-    pub title: String,
-    pub teams: String,
-    /// Space-separated, for client-side filtering.
-    pub team_labels: String,
-    pub disposition: &'static str,
-    pub status: Chip,
-    /// Days since proposed.
-    pub age: String,
-    pub approved: usize,
-    pub reviewers: usize,
-    pub percent: usize,
-    pub waiting: Vec<Chip>,
-    /// When the comment period ends, or ended.
-    pub ends: String,
-    /// `ends` in Unix seconds, for sorting.
-    pub ends_key: i64,
+struct FcpRow {
+    href: String,
+    issue: String,
+    title: String,
+    teams: Vec<Link>,
+    team_labels: String,
+    disposition: &'static str,
+    age: String,
+    approved: usize,
+    signoffs: Vec<Signoff>,
+    needed: usize,
+    concerns: Vec<OpenConcern>,
+    participants: String,
+    initiator: Link,
+    proposed_at: i64,
+    deadline: Option<Deadline>,
 }
 
-pub(crate) struct ConcernRow {
-    pub name: String,
-    pub by: String,
-    pub by_href: String,
-    pub by_left: bool,
-    pub age: String,
-    pub fcp: FcpRow,
-    pub blocks: String,
-    pub only_blocker: bool,
+struct Deadline {
+    at: Timestamp,
+    date: String,
 }
 
-pub(crate) struct TeamRow {
-    pub href: String,
-    pub name: String,
-    pub label: String,
-    /// A count, or a dash when the roster is unknown.
-    pub members: String,
-    pub proposed: usize,
-    pub in_fcp: usize,
-    pub concerns: usize,
-    pub decisions: usize,
+struct OpenConcern {
+    name: String,
+    by: Option<Link>,
+    url: String,
+    raised: String,
 }
 
-pub(crate) struct PersonRow {
-    pub href: String,
-    pub name: String,
-    pub login: String,
-    pub teams: String,
-    pub to_review: usize,
-    pub concerns: usize,
-    pub proposed: usize,
-    /// Width of the to-review bar, relative to the busiest row.
-    pub percent: usize,
+struct ConcernRow {
+    concern: OpenConcern,
+    owner_name: String,
+    by_left: bool,
+    fcp: FcpRow,
+    blocks: String,
+    remaining: usize,
+}
+
+struct TeamRow {
+    href: String,
+    name: String,
+    label: String,
+    members: usize,
+    unlisted: bool,
+    search: String,
+    proposed: usize,
+    in_fcp: usize,
+    concerns: usize,
+    close: Vec<FcpRow>,
+}
+
+struct Task {
+    issue: String,
+    title: String,
+    href: String,
+    teams: String,
+    action: String,
+    kind: &'static str,
+}
+
+struct PersonRow {
+    href: String,
+    name: String,
+    login: String,
+    teams: Vec<Link>,
+    labels: String,
+    involved: String,
+    active: bool,
+    tasks: Vec<Task>,
+    reviews: usize,
+    concerns: usize,
+    proposed: usize,
+}
+
+struct ReviewGroup {
+    name: &'static str,
+    rows: Vec<FcpRow>,
+}
+
+struct ReviewQueue {
+    groups: Vec<ReviewGroup>,
+    teams: Vec<Filter>,
+    participants: Vec<String>,
 }
 
 pub(crate) struct DecisionRow {
@@ -114,14 +144,6 @@ pub(crate) struct DecisionRow {
     pub at_key: i64,
 }
 
-pub(crate) struct Segment {
-    /// A `seg-*` class, so the color follows the theme.
-    pub class: &'static str,
-    pub percent: f64,
-    pub count: usize,
-    pub label: &'static str,
-}
-
 pub(crate) struct Link {
     pub href: String,
     pub text: String,
@@ -129,28 +151,19 @@ pub(crate) struct Link {
 
 #[derive(Template)]
 #[template(path = "index.html")]
-pub(crate) struct Overview {
-    pub layout: Layout,
-    pub proposed: usize,
-    pub median_wait: String,
-    pub in_fcp: usize,
-    pub ending_week: usize,
-    pub followup: usize,
-    pub concerns: usize,
-    pub concern_fcps: usize,
-    pub breakdown: Vec<Segment>,
-    pub departed_fcps: usize,
-    pub ending: Vec<FcpRow>,
-    pub longest: Vec<FcpRow>,
-    pub teams: Vec<TeamRow>,
-    pub idle_teams: usize,
+struct Overview {
+    layout: Layout,
+    rows: Vec<FcpRow>,
+    teams: Vec<Filter>,
+    participants: Vec<String>,
+    followup: usize,
 }
 
 #[derive(Template)]
 #[template(path = "teams.html")]
 pub(crate) struct TeamsPage {
     pub layout: Layout,
-    pub teams: Vec<TeamRow>,
+    teams: Vec<TeamRow>,
 }
 
 #[derive(Template)]
@@ -162,18 +175,10 @@ pub(crate) struct TeamPage {
     pub ping: String,
     pub members: usize,
     pub unlisted: bool,
-    pub median_wait: String,
-    pub next_end: String,
-    pub concerns: usize,
-    pub reverted: usize,
-    pub roster: Vec<PersonRow>,
-    pub in_fcp: Vec<FcpRow>,
-    pub proposed: Vec<FcpRow>,
-    pub followup: Vec<FcpRow>,
+    queue: ReviewQueue,
+    followup: Vec<DecisionRow>,
     pub decisions: Vec<DecisionRow>,
     pub decision_count: usize,
-    /// The history page, relative to this one.
-    pub history_href: String,
 }
 
 #[derive(Template)]
@@ -181,7 +186,7 @@ pub(crate) struct TeamPage {
 pub(crate) struct DecisionsPage {
     pub layout: Layout,
     pub name: String,
-    pub team_href: String,
+
     pub decisions: Vec<DecisionRow>,
 }
 
@@ -265,32 +270,28 @@ pub(crate) struct AboutPage {
 #[template(path = "followup.html")]
 pub(crate) struct FollowupPage {
     pub layout: Layout,
-    pub rows: Vec<FcpRow>,
+    pub rows: Vec<DecisionRow>,
 }
 
 #[derive(Template)]
 #[template(path = "concerns.html")]
 pub(crate) struct ConcernsPage {
     pub layout: Layout,
-    pub only_blockers: usize,
-    pub oldest: Option<ConcernRow>,
-    pub by_departed: usize,
-    pub filters: Vec<Filter>,
-    pub rows: Vec<ConcernRow>,
+    filters: Vec<Filter>,
+    rows: Vec<ConcernRow>,
 }
 
-/// A team to filter the concerns table by.
-pub(crate) struct Filter {
-    pub label: String,
-    pub name: String,
-    pub count: usize,
+struct Filter {
+    label: String,
+    name: String,
 }
 
 #[derive(Template)]
 #[template(path = "people.html")]
 pub(crate) struct PeoplePage {
     pub layout: Layout,
-    pub people: Vec<PersonRow>,
+    people: Vec<PersonRow>,
+    teams: Vec<Filter>,
 }
 
 #[derive(Template)]
@@ -299,13 +300,12 @@ pub(crate) struct PersonPage {
     pub layout: Layout,
     pub name: String,
     pub login: String,
-    /// The person's feed, beside the page.
+    /// The person's feed, relative to the profile.
     pub feed: String,
-    pub initials: String,
     pub teams: Vec<Link>,
-    pub to_review: Vec<FcpRow>,
-    pub concerns: Vec<ConcernRow>,
-    pub proposed: Vec<FcpRow>,
+    queue: ReviewQueue,
+    reviews: usize,
+    concerns: usize,
     pub decided: usize,
 }
 
@@ -323,13 +323,18 @@ pub(crate) struct FcpPage {
 
 pub(crate) struct FcpDetail {
     pub anchor: String,
-    pub chips: Vec<Chip>,
+    status: &'static str,
+    disposition: &'static str,
+    reverted: bool,
+    inferred_teams: bool,
     pub team_links: Vec<Link>,
     pub initiator: Link,
     pub proposed: String,
     pub timeline: Vec<Event>,
     pub concerns: Vec<ConcernDetail>,
-    pub waiting: Vec<String>,
+    waiting: String,
+    open: Option<Vec<OpenConcern>>,
+    needed: usize,
     pub signoffs: Vec<Signoff>,
     pub approved: usize,
     pub status_url: String,
@@ -364,10 +369,21 @@ struct Ctx<'a> {
     ix: Index<'a>,
     now: Timestamp,
     as_of: String,
+    live: Vec<&'a Fcp>,
+    concerns: usize,
 }
 
 pub(crate) fn render(data: &Dataset, now: Timestamp) -> anyhow::Result<Vec<Page>> {
+    let mut live: Vec<_> = data.fcps.iter().filter(|f| f.status().is_live()).collect();
+    live.sort_by_key(|f| f.proposed_at);
+    let concerns = live
+        .iter()
+        .filter(|f| f.status() == Status::Proposed)
+        .map(|f| f.active_concerns().count())
+        .sum();
     let ctx = Ctx {
+        live,
+        concerns,
         ix: Index::new(data),
         now,
         as_of: date_time(data.as_of),
@@ -465,12 +481,52 @@ pub(crate) fn person_path(login: &str) -> String {
     format!("people/{}/", login.to_ascii_lowercase())
 }
 
-fn median_days(mut waits: Vec<i64>) -> String {
-    if waits.is_empty() {
-        return "none waiting".to_owned();
+fn person(login: &Login) -> Link {
+    Link {
+        href: person_path(login.as_str()),
+        text: login.to_string(),
     }
-    waits.sort_unstable();
-    format!("median wait {} days", thousands(waits[waits.len() / 2]))
+}
+
+fn labels(fcp: &Fcp) -> String {
+    fcp.teams
+        .iter()
+        .map(|t| t.as_str())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+fn participants(fcp: &Fcp) -> impl Iterator<Item = &Login> {
+    std::iter::once(&fcp.initiator)
+        .chain(fcp.reviews.iter().map(|r| &r.reviewer))
+        .chain(
+            fcp.active_concerns()
+                .filter_map(|c| c.raised.as_ref().map(|a| &a.by)),
+        )
+}
+
+fn participant_names<'a>(fcps: &[&'a Fcp], members: &'a [Login]) -> Vec<String> {
+    fcps.iter()
+        .flat_map(|f| participants(f))
+        .chain(members)
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .map(ToString::to_string)
+        .collect()
+}
+
+fn open_concern(fcp: &Fcp, c: &Concern) -> OpenConcern {
+    OpenConcern {
+        name: c.name.clone(),
+        by: c.raised.as_ref().map(|a| person(&a.by)),
+        url: fcp
+            .issue
+            .comment_url(c.raised.as_ref().map_or(fcp.status_comment, |a| a.comment)),
+        raised: c
+            .raised
+            .as_ref()
+            .map_or_else(|| "Unknown".into(), |a| date(a.at)),
+    }
 }
 
 impl<'a> Ctx<'a> {
@@ -481,6 +537,7 @@ impl<'a> Ctx<'a> {
             nav,
             as_of: self.as_of.clone(),
             built: self.now.as_second(),
+            concerns: self.concerns,
         }
     }
 
@@ -505,12 +562,27 @@ impl<'a> Ctx<'a> {
             .map_or_else(|| label.to_owned(), |t| t.name.clone())
     }
 
-    fn teams_text(&self, fcp: &Fcp) -> String {
-        match fcp.teams.as_slice() {
-            [] => "Unknown".to_owned(),
-            [one] => self.team_name(one.as_str()),
-            many => format!("{} teams", many.len()),
+    fn team_link(&self, label: &str) -> Link {
+        Link {
+            href: team_path(label),
+            text: self.team_name(label),
         }
+    }
+
+    // A team link must still select that team after its last proposal closes.
+    fn team_filters(&self) -> Vec<Filter> {
+        let mut teams: Vec<_> = self
+            .ix
+            .data
+            .teams
+            .iter()
+            .map(|t| Filter {
+                label: t.label.to_string(),
+                name: t.name.clone(),
+            })
+            .collect();
+        teams.sort_by_key(|t| t.name.to_lowercase());
+        teams
     }
 
     fn is_reverted(fcp: &Fcp) -> bool {
@@ -530,117 +602,86 @@ impl<'a> Ctx<'a> {
         }
     }
 
-    /// Show the deadline with the days left, or mark it due if rfcbot is late.
-    fn ends(&self, ends_at: Timestamp) -> String {
-        let left = ends_at.duration_since(self.now);
-        if left.is_negative() {
-            let when = date(ends_at);
-            format!("{when} · due")
-        } else {
-            let day = SignedDuration::from_hours(24).as_secs();
-            let days = (left.as_secs() + day - 1) / day;
-            format!("{} · {days}d", date(ends_at))
-        }
+    fn signoffs(&self, fcp: &Fcp) -> Vec<Signoff> {
+        fcp.reviews
+            .iter()
+            .map(|r| Signoff {
+                href: person_path(r.reviewer.as_str()),
+                login: r.reviewer.to_string(),
+                approved: r.approved,
+                proposer: r.reviewer == fcp.initiator,
+                left: !r.approved && self.ix.has_left(fcp, &r.reviewer),
+            })
+            .collect()
     }
 
-    fn waiting_chips(&self, fcp: &'a Fcp) -> Vec<Chip> {
-        let mut chips = Vec::new();
-        for wait in self.ix.waiting_on(fcp) {
-            match wait {
-                WaitingOn::Concerns(concerns) => {
-                    for c in concerns.iter().take(2) {
-                        chips.push(Chip::new("c-concern", c.name.clone()));
-                    }
-                    if concerns.len() > 2 {
-                        chips.push(Chip::new("c-concern", format!("+{}", concerns.len() - 2)));
-                    }
-                }
-                WaitingOn::SignOffs { needed, .. } => {
-                    // Departed reviewers' boxes count but are unlikely to be ticked.
-                    let more = plural(needed, "more sign-off", "more sign-offs");
-                    let text = match self.ix.departed_reviewers(fcp).as_slice() {
-                        [] => more,
-                        [one] => format!("{more}; {one} left the team"),
-                        many => format!("{more}; {} left the team", many.len()),
-                    };
-                    chips.push(Chip::new("c-sign", text));
-                }
-                WaitingOn::Clock { ends_at } => {
-                    chips.push(Chip::new("c-fcp", format!("ends {}", self.ends(ends_at))));
-                }
-                WaitingOn::Followup => chips.push(Chip::new("c-done", "needs merge or close")),
-            }
-        }
-        chips
-    }
-
-    fn row(&self, fcp: &'a Fcp) -> FcpRow {
-        let issue = self.issue(&fcp.issue);
-        let status = fcp.status();
-        let approved = fcp.approved_count();
-        let reviewers = fcp.reviews.len();
+    fn row(&self, fcp: &Fcp) -> FcpRow {
+        let age = days(fcp.proposed_at, self.now);
         FcpRow {
             href: fcp_path(&fcp.issue),
             issue: short_issue(&fcp.issue),
-            title: issue.map_or_else(String::new, |i| title_html(&i.title)),
-            teams: self.teams_text(fcp),
-            team_labels: fcp
+            title: self
+                .issue(&fcp.issue)
+                .map_or_else(String::new, |i| title_html(&i.title)),
+            teams: fcp
                 .teams
                 .iter()
-                .map(|t| t.as_str())
+                .map(|t| self.team_link(t.as_str()))
+                .collect(),
+            team_labels: labels(fcp),
+            disposition: fcp.disposition.as_str(),
+            age: format!("{} day{}", thousands(age), if age == 1 { "" } else { "s" }),
+            approved: fcp.approved_count(),
+            signoffs: self.signoffs(fcp),
+            needed: if fcp.status() == Status::Proposed {
+                fcp.approvals_needed()
+            } else {
+                0
+            },
+            concerns: fcp
+                .active_concerns()
+                .map(|c| open_concern(fcp, c))
+                .collect(),
+            participants: participants(fcp)
+                .map(|l| l.as_str())
                 .collect::<Vec<_>>()
                 .join(" "),
-            disposition: fcp.disposition.as_str(),
-            status: Self::status_chip(status),
-            age: format!("{}d", thousands(days(fcp.proposed_at, self.now))),
-            approved,
-            reviewers,
-            percent: (approved * 100).checked_div(reviewers).unwrap_or(0),
-            waiting: self.waiting_chips(fcp),
-            ends: match status {
-                Status::InFcp { ends_at, .. } => self.ends(ends_at),
-                Status::Finished { at } | Status::Cancelled { at } => date(at),
-                Status::Proposed => String::new(),
-            },
-            ends_key: match status {
-                Status::InFcp { ends_at: at, .. }
-                | Status::Finished { at }
-                | Status::Cancelled { at } => at.as_second(),
-                Status::Proposed => 0,
+            initiator: person(&fcp.initiator),
+            proposed_at: fcp.proposed_at.as_second(),
+            deadline: match fcp.status() {
+                Status::InFcp { ends_at, .. } => Some(Deadline {
+                    at: ends_at,
+                    date: date(ends_at),
+                }),
+                _ => None,
             },
         }
     }
 
-    fn rows(&self, fcps: impl IntoIterator<Item = &'a Fcp>) -> Vec<FcpRow> {
-        fcps.into_iter().map(|f| self.row(f)).collect()
-    }
-
-    fn concern_row(&self, fcp: &'a Fcp, concern: &'a Concern) -> ConcernRow {
+    fn concern_row(&self, fcp: &Fcp, c: &Concern) -> ConcernRow {
         let others = fcp.active_concerns().count() - 1;
         let needed = fcp.approvals_needed();
-        let sign_offs = plural(needed, "sign-off", "sign-offs");
-        let blocks = match (others, needed) {
-            (0, 0) => "only blocker".to_owned(),
-            (0, _) => format!("plus {sign_offs}"),
-            (n, 0) => format!("with {}", plural(n, "other concern", "other concerns")),
-            (n, _) => format!(
-                "with {}, plus {sign_offs}",
-                plural(n, "other concern", "other concerns")
-            ),
-        };
-        let raiser = concern.raised.as_ref().map(|a| &a.by);
+        let mut blocks = Vec::new();
+        if others > 0 {
+            blocks.push(plural(others, "concern", "concerns"));
+        }
+        if needed > 0 {
+            blocks.push(plural(needed, "sign-off", "sign-offs"));
+        }
         ConcernRow {
-            name: concern.name.clone(),
-            by: raiser.map_or_else(|| "unknown".to_owned(), |l| l.to_string()),
-            by_href: raiser.map_or_else(String::new, |l| person_path(l.as_str())),
-            by_left: raiser.is_some_and(|l| self.ix.has_left(fcp, l)),
-            age: concern.raised.as_ref().map_or_else(
-                || "—".to_owned(),
-                |a| format!("{}d", thousands(days(a.at, self.now))),
-            ),
+            concern: open_concern(fcp, c),
+            owner_name: c
+                .raised
+                .as_ref()
+                .map(|a| self.name(a.by.as_str()))
+                .unwrap_or_default(),
+            by_left: c
+                .raised
+                .as_ref()
+                .is_some_and(|a| self.ix.has_left(fcp, &a.by)),
             fcp: self.row(fcp),
-            blocks,
-            only_blocker: others == 0 && needed == 0,
+            blocks: blocks.join(" and "),
+            remaining: others + needed,
         }
     }
 
@@ -656,125 +697,51 @@ impl<'a> Ctx<'a> {
         out
     }
 
-    fn team_row(&self, team: &'a Team) -> TeamRow {
-        let fcps: Vec<&Fcp> = self.ix.fcps_of_team(team.label.as_str()).collect();
+    fn team_row(&self, team: &Team) -> TeamRow {
+        let live: Vec<_> = self
+            .live
+            .iter()
+            .filter(|f| f.teams.contains(&team.label))
+            .collect();
+        let proposals: Vec<_> = live
+            .iter()
+            .filter(|f| f.status() == Status::Proposed)
+            .collect();
         TeamRow {
             href: team_path(team.label.as_str()),
             name: team.name.clone(),
             label: team.label.to_string(),
-            members: if team.unlisted {
-                "—".to_owned()
-            } else {
-                team.members.len().to_string()
-            },
-            proposed: fcps
+            members: team.members.len(),
+            unlisted: team.unlisted,
+            search: team
+                .members
                 .iter()
-                .filter(|f| f.status() == Status::Proposed)
-                .count(),
-            in_fcp: fcps
+                .map(|l| format!("{l} {}", self.name(l.as_str())))
+                .collect::<Vec<_>>()
+                .join(" "),
+            proposed: proposals.len(),
+            in_fcp: live.len() - proposals.len(),
+            concerns: proposals.iter().map(|f| f.active_concerns().count()).sum(),
+            close: proposals
                 .iter()
-                .filter(|f| matches!(f.status(), Status::InFcp { .. }))
-                .count(),
-            concerns: fcps
-                .iter()
-                .filter(|f| f.status() == Status::Proposed)
-                .map(|f| f.active_concerns().count())
-                .sum(),
-            decisions: fcps
-                .iter()
-                .filter(|f| matches!(f.status(), Status::Finished { .. }))
-                .count(),
+                .filter(|f| f.approvals_needed() + f.active_concerns().count() == 1)
+                .map(|f| self.row(f))
+                .collect(),
         }
     }
 
     fn overview(&self) -> Overview {
-        let proposed: Vec<&Fcp> = self
-            .fcps()
-            .iter()
-            .filter(|f| f.status() == Status::Proposed)
-            .collect();
-        let mut in_fcp: Vec<(Timestamp, &Fcp)> = self
-            .fcps()
-            .iter()
-            .filter_map(|f| match f.status() {
-                Status::InFcp { ends_at, .. } => Some((ends_at, f)),
-                _ => None,
-            })
-            .collect();
-        in_fcp.sort_by_key(|(t, _)| *t);
-        let week = self.now + SignedDuration::from_hours(7 * 24);
-
-        let (mut only_concern, mut both, mut only_signoffs, mut neither) = (0, 0, 0, 0);
-        for f in &proposed {
-            match (
-                f.active_concerns().next().is_some(),
-                f.approvals_needed() > 0,
-            ) {
-                (true, false) => only_concern += 1,
-                (true, true) => both += 1,
-                (false, true) => only_signoffs += 1,
-                (false, false) => neither += 1,
-            }
-        }
-        let total = proposed.len().max(1) as f64;
-        let breakdown = [
-            ("seg-concern", only_concern, "only a concern"),
-            ("seg-both", both, "a concern and sign-offs"),
-            ("seg-signoffs", only_signoffs, "only sign-offs"),
-            ("seg-none", neither, "nothing rfcbot tracks"),
-        ]
-        .into_iter()
-        .filter(|(_, n, _)| *n > 0)
-        .map(|(class, count, label)| Segment {
-            class,
-            percent: (count as f64 * 1000.0 / total).round() / 10.0,
-            count,
-            label,
-        })
-        .collect();
-
-        let mut longest = proposed.clone();
-        longest.sort_by_key(|f| f.proposed_at);
-        longest.truncate(LONGEST_ROWS);
-
-        let mut teams: Vec<TeamRow> = self
-            .ix
-            .data
-            .teams
-            .iter()
-            .map(|t| self.team_row(t))
-            .filter(|t| t.proposed + t.in_fcp > 0)
-            .collect();
-        teams.sort_by_key(|t| std::cmp::Reverse((t.proposed + t.in_fcp, t.concerns)));
-
         Overview {
             layout: self.layout("./", "Final comment periods", "overview"),
-            proposed: proposed.len(),
-            median_wait: median_days(
-                proposed
-                    .iter()
-                    .map(|f| days(f.proposed_at, self.now))
-                    .collect(),
-            ),
-            in_fcp: in_fcp.len(),
-            ending_week: in_fcp.iter().filter(|(t, _)| *t <= week).count(),
+            teams: self.team_filters(),
+            participants: participant_names(&self.live, &[]),
+            rows: self.live.iter().map(|f| self.row(f)).collect(),
             followup: self.followup(&self.decided(self.fcps().iter())).len(),
-            concerns: proposed.iter().map(|f| f.active_concerns().count()).sum(),
-            concern_fcps: only_concern + both,
-            breakdown,
-            departed_fcps: proposed
-                .iter()
-                .filter(|f| !self.ix.departed_reviewers(f).is_empty())
-                .count(),
-            ending: self.rows(in_fcp.iter().map(|(_, f)| *f)),
-            longest: self.rows(longest),
-            idle_teams: self.ix.data.teams.len() - teams.len(),
-            teams,
         }
     }
 
     fn teams_page(&self) -> TeamsPage {
-        let mut teams: Vec<TeamRow> = self
+        let mut teams: Vec<_> = self
             .ix
             .data
             .teams
@@ -788,64 +755,56 @@ impl<'a> Ctx<'a> {
         }
     }
 
+    fn review_queue(&self, fcps: &[&Fcp], current: Option<&Team>) -> ReviewQueue {
+        let mut groups = [
+            "Concerns and sign-offs",
+            "Concerns only",
+            "Sign-offs only",
+            "Ready for FCP",
+            "In FCP",
+        ]
+        .map(|name| ReviewGroup {
+            name,
+            rows: Vec::new(),
+        });
+        for f in fcps {
+            let row = self.row(f);
+            let index = match (
+                row.deadline.is_some(),
+                !row.concerns.is_empty(),
+                row.needed > 0,
+            ) {
+                (true, _, _) => 4,
+                (_, true, true) => 0,
+                (_, true, false) => 1,
+                (_, false, true) => 2,
+                (_, false, false) => 3,
+            };
+            groups[index].rows.push(row);
+        }
+        groups[4]
+            .rows
+            .sort_by_key(|r| r.deadline.as_ref().map(|d| d.at));
+        let participants = match current {
+            Some(team) => participant_names(fcps, &team.members),
+            None => participant_names(&self.live, &[]),
+        };
+        ReviewQueue {
+            groups: groups.into_iter().filter(|g| !g.rows.is_empty()).collect(),
+            teams: self.team_filters(),
+            participants,
+        }
+    }
+
     fn team_page(&self, team: &'a Team) -> TeamPage {
         let label = team.label.as_str();
-        let fcps: Vec<&Fcp> = self.ix.fcps_of_team(label).collect();
-        let mut proposed: Vec<&Fcp> = fcps
+        let live: Vec<_> = self
+            .live
             .iter()
             .copied()
-            .filter(|f| f.status() == Status::Proposed)
+            .filter(|f| f.teams.contains(&team.label))
             .collect();
-        proposed.sort_by_key(|f| f.proposed_at);
-        let mut in_fcp: Vec<(Timestamp, &Fcp)> = fcps
-            .iter()
-            .filter_map(|f| match f.status() {
-                Status::InFcp { ends_at, .. } => Some((ends_at, *f)),
-                _ => None,
-            })
-            .collect();
-        in_fcp.sort_by_key(|(t, _)| *t);
-        let decided = self.decided(fcps.iter().copied());
-        let followup = self.followup(&decided);
-
-        let members: Vec<&Login> = if team.unlisted {
-            // No roster: list whoever rfcbot asked.
-            let mut asked: Vec<&Login> = fcps
-                .iter()
-                .filter(|f| f.status().is_live())
-                .flat_map(|f| f.reviews.iter().map(|r| &r.reviewer))
-                .collect();
-            asked.sort();
-            asked.dedup();
-            asked
-        } else {
-            team.members.iter().collect()
-        };
-        let mut roster: Vec<PersonRow> = members
-            .into_iter()
-            .map(|m| PersonRow {
-                href: person_path(m.as_str()),
-                name: self.name(m.as_str()),
-                login: m.to_string(),
-                teams: String::new(),
-                to_review: proposed
-                    .iter()
-                    .filter(|f| f.pending_reviewers().any(|r| r == m))
-                    .count(),
-                concerns: proposed
-                    .iter()
-                    .flat_map(|f| f.active_concerns())
-                    .filter(|c| c.raised.as_ref().is_some_and(|a| &a.by == m))
-                    .count(),
-                proposed: fcps
-                    .iter()
-                    .filter(|f| f.status().is_live() && &f.initiator == m)
-                    .count(),
-                percent: 0,
-            })
-            .collect();
-        scale_bars(&mut roster);
-
+        let decided = self.decided(self.ix.fcps_of_team(label));
         TeamPage {
             layout: self.layout("../../", team.name.clone(), "teams"),
             name: team.name.clone(),
@@ -853,25 +812,10 @@ impl<'a> Ctx<'a> {
             ping: team.ping.clone(),
             members: team.members.len(),
             unlisted: team.unlisted,
-            median_wait: median_days(
-                proposed
-                    .iter()
-                    .map(|f| days(f.proposed_at, self.now))
-                    .collect(),
-            ),
-            next_end: in_fcp.first().map_or_else(
-                || "none running".to_owned(),
-                |(t, _)| format!("next ends {}", self.ends(*t)),
-            ),
-            concerns: proposed.iter().map(|f| f.active_concerns().count()).sum(),
-            reverted: proposed.iter().filter(|f| Self::is_reverted(f)).count(),
-            roster,
-            in_fcp: self.rows(in_fcp.iter().map(|(_, f)| *f)),
-            proposed: self.rows(proposed),
-            followup: self.rows(followup),
+            queue: self.review_queue(&live, Some(team)),
+            followup: self.followup(&decided),
             decisions: self.decision_rows(&decided[..decided.len().min(RECENT_DECISIONS)]),
             decision_count: decided.len(),
-            history_href: "decisions/".into(),
         }
     }
 
@@ -879,7 +823,6 @@ impl<'a> Ctx<'a> {
         DecisionsPage {
             layout: self.layout("../../../", format!("{} decisions", team.name), "teams"),
             name: team.name.clone(),
-            team_href: "../".into(),
             decisions: self.decision_rows(&self.decided(self.ix.fcps_of_team(team.label.as_str()))),
         }
     }
@@ -949,7 +892,7 @@ impl<'a> Ctx<'a> {
             })
             .collect();
         ProcessPage {
-            layout: self.layout(root, "How FCPs go", "overview"),
+            layout: self.layout(root, "How FCPs go", ""),
             since: date(since),
             overall: self.process_row("All teams".into(), String::new(), String::new(), &overall),
             recent: by_team(since),
@@ -1011,7 +954,7 @@ impl<'a> Ctx<'a> {
         let decided = self.decided(self.fcps().iter());
         FollowupPage {
             layout: self.layout("../", "Finished, issue still open", "overview"),
-            rows: self.rows(self.followup(&decided)),
+            rows: self.followup(&decided),
         }
     }
 
@@ -1028,13 +971,14 @@ impl<'a> Ctx<'a> {
     }
 
     /// Those of `decided` still awaiting follow-up, oldest first.
-    fn followup(&self, decided: &[(Timestamp, &'a Fcp)]) -> Vec<&'a Fcp> {
-        decided
+    fn followup(&self, decided: &[(Timestamp, &'a Fcp)]) -> Vec<DecisionRow> {
+        let pending: Vec<_> = decided
             .iter()
             .rev()
-            .map(|(_, f)| *f)
-            .filter(|f| self.ix.waiting_on(f).contains(&WaitingOn::Followup))
-            .collect()
+            .copied()
+            .filter(|(_, f)| self.ix.waiting_on(f).contains(&WaitingOn::Followup))
+            .collect();
+        self.decision_rows(&pending)
     }
 
     fn decision_rows(&self, decided: &[(Timestamp, &Fcp)]) -> Vec<DecisionRow> {
@@ -1055,42 +999,14 @@ impl<'a> Ctx<'a> {
 
     fn concerns_page(&self) -> ConcernsPage {
         let concerns = self.open_concerns();
-        let rows: Vec<ConcernRow> = concerns
-            .iter()
-            .rev()
-            .map(|(f, c)| self.concern_row(f, c))
-            .collect();
         ConcernsPage {
             layout: self.layout("../", "Open concerns", "concerns"),
-            only_blockers: rows.iter().filter(|r| r.only_blocker).count(),
-            oldest: concerns
-                .iter()
-                .find(|(_, c)| c.raised.is_some())
-                .map(|(f, c)| self.concern_row(f, c)),
-            by_departed: rows.iter().filter(|r| r.by_left).count(),
-            filters: self.filters(&rows),
-            rows,
+            filters: self.team_filters(),
+            rows: concerns
+                .into_iter()
+                .map(|(f, c)| self.concern_row(f, c))
+                .collect(),
         }
-    }
-
-    /// Teams with open concerns, most first.
-    fn filters(&self, rows: &[ConcernRow]) -> Vec<Filter> {
-        let mut counts: BTreeMap<&str, usize> = BTreeMap::new();
-        for r in rows {
-            for label in r.fcp.team_labels.split_whitespace() {
-                *counts.entry(label).or_default() += 1;
-            }
-        }
-        let mut filters: Vec<Filter> = counts
-            .into_iter()
-            .map(|(label, count)| Filter {
-                label: label.to_owned(),
-                name: self.team_name(label),
-                count,
-            })
-            .collect();
-        filters.sort_by(|a, b| b.count.cmp(&a.count).then_with(|| a.name.cmp(&b.name)));
-        filters
     }
 
     /// What the header search offers, as JSON.
@@ -1137,74 +1053,131 @@ impl<'a> Ctx<'a> {
         json
     }
 
-    fn person_row(&self, login: &str) -> PersonRow {
-        let queue = self.ix.queue(login);
-        PersonRow {
-            href: person_path(login),
-            name: self.name(login),
-            login: login.to_owned(),
-            teams: self
-                .ix
-                .teams_of(login)
-                .map(|t| t.name.as_str())
-                .collect::<Vec<_>>()
-                .join(", "),
-            to_review: queue.to_review.len(),
-            concerns: queue.concerns.len(),
-            proposed: queue.proposed.len(),
-            percent: 0,
+    fn person_row(&self, login: &Login, active: &BTreeSet<&str>) -> PersonRow {
+        let id = login.as_str();
+        let memberships: Vec<_> = self.ix.teams_of(id).collect();
+        let mut tasks = Vec::new();
+        let mut involved = BTreeSet::new();
+        let (mut reviews, mut concerns, mut proposed) = (0, 0, 0);
+        for &f in &self.live {
+            if !participants(f).any(|l| l == login) {
+                continue;
+            }
+            involved.extend(f.teams.iter().map(|t| t.as_str()));
+            let mut task = |kind, action| {
+                tasks.push(Task {
+                    issue: short_issue(&f.issue),
+                    title: self
+                        .issue(&f.issue)
+                        .map_or_else(String::new, |i| title_html(&i.title)),
+                    href: fcp_path(&f.issue),
+                    teams: labels(f),
+                    kind,
+                    action,
+                })
+            };
+            if f.status() == Status::Proposed {
+                if self.can_review(f, id) {
+                    reviews += 1;
+                    task("review", "Can sign off".into());
+                }
+                for c in f
+                    .active_concerns()
+                    .filter(|c| c.raised.as_ref().is_some_and(|a| a.by == *login))
+                {
+                    concerns += 1;
+                    task("owns", format!("Raised {}", c.name));
+                }
+            }
+            if f.initiator == *login {
+                proposed += 1;
+                task("author", "Proposed".into());
+            }
         }
+        PersonRow {
+            href: person_path(id),
+            name: self.name(id),
+            login: login.to_string(),
+            teams: memberships
+                .iter()
+                .map(|t| self.team_link(t.label.as_str()))
+                .collect(),
+            labels: memberships
+                .iter()
+                .map(|t| t.label.as_str())
+                .collect::<Vec<_>>()
+                .join(" "),
+            active: !involved.is_empty()
+                || memberships
+                    .iter()
+                    .any(|t| active.contains(t.label.as_str())),
+            involved: involved.into_iter().collect::<Vec<_>>().join(" "),
+            tasks,
+            reviews,
+            concerns,
+            proposed,
+        }
+    }
+
+    // A pending box still counts when the reviewer has left the team or quorum is met.
+    fn can_review(&self, f: &Fcp, id: &str) -> bool {
+        f.approvals_needed() > 0
+            && f.pending_reviewers()
+                .any(|r| r.matches(id) && !self.ix.has_left(f, r))
     }
 
     fn people_page(&self) -> PeoplePage {
-        let mut people: Vec<PersonRow> = people(self.ix.data)
-            .into_iter()
-            .map(|l| self.person_row(l.as_str()))
-            .filter(|p| !p.teams.is_empty() || p.to_review + p.concerns + p.proposed > 0)
+        let active = self
+            .live
+            .iter()
+            .flat_map(|f| f.teams.iter().map(|t| t.as_str()))
             .collect();
-        people.sort_by(|a, b| {
-            (b.to_review, b.concerns, b.proposed)
-                .cmp(&(a.to_review, a.concerns, a.proposed))
-                .then_with(|| a.login.to_lowercase().cmp(&b.login.to_lowercase()))
-        });
-        scale_bars(&mut people);
+        let mut people: Vec<_> = people(self.ix.data)
+            .into_iter()
+            .map(|l| self.person_row(l, &active))
+            .filter(|p| p.active || !p.teams.is_empty())
+            .collect();
+        people.sort_by_key(|p| p.name.to_lowercase());
         PeoplePage {
             layout: self.layout("../", "People", "people"),
             people,
+            teams: self.team_filters(),
         }
     }
 
-    fn person_page(&self, login: &'a str) -> PersonPage {
-        let queue = self.ix.queue(login);
+    fn person_page(&self, login: &str) -> PersonPage {
         let name = self.name(login);
-        let initials = name
-            .split_whitespace()
-            .filter_map(|w| w.chars().next())
-            .take(2)
-            .collect::<String>()
-            .to_uppercase();
-        let mut to_review = queue.to_review;
-        to_review.sort_by_key(|f| f.proposed_at);
+        let live: Vec<_> = self
+            .live
+            .iter()
+            .copied()
+            .filter(|f| participants(f).any(|l| l.matches(login)))
+            .collect();
+        let work = self.ix.queue(login);
+        let mut queue = self.review_queue(&live, None);
+        if !queue
+            .participants
+            .iter()
+            .any(|name| name.eq_ignore_ascii_case(login))
+        {
+            queue.participants.push(login.into());
+        }
         PersonPage {
             layout: self.layout("../../", name.clone(), "people"),
             login: login.to_owned(),
             feed: format!("../{}.xml", login.to_ascii_lowercase()),
-            initials,
             teams: self
                 .ix
                 .teams_of(login)
-                .map(|t| Link {
-                    href: team_path(t.label.as_str()),
-                    text: t.name.clone(),
-                })
+                .map(|t| self.team_link(t.label.as_str()))
                 .collect(),
-            to_review: self.rows(to_review),
-            concerns: queue
-                .concerns
+            queue,
+            reviews: work
+                .to_review
                 .iter()
-                .map(|(f, c)| self.concern_row(f, c))
-                .collect(),
-            proposed: self.rows(queue.proposed),
+                .filter(|f| self.can_review(f, login))
+                .count(),
+            concerns: work.concerns.len(),
             decided: self
                 .fcps()
                 .iter()
@@ -1247,18 +1220,6 @@ impl<'a> Ctx<'a> {
     fn fcp_detail(&self, fcp: &'a Fcp) -> FcpDetail {
         let status = fcp.status();
         let departed = self.ix.departed_reviewers(fcp);
-        let mut chips = vec![Self::status_chip(status)];
-        if Self::is_reverted(fcp) {
-            chips.push(Chip::new("c-fcp", "back from FCP"));
-        }
-        chips.push(Chip::new(
-            "c-sign",
-            format!("to {}", fcp.disposition.as_str()),
-        ));
-        if fcp.teams_source == TeamsSource::IssueLabels {
-            chips.push(Chip::new("c-sign", "teams from issue labels"));
-        }
-
         let chip =
             |class: &str, text: &str| format!(r#"<span class="chip {class}">{}</span>"#, esc(text));
         let mut timeline = vec![(
@@ -1368,92 +1329,63 @@ impl<'a> Ctx<'a> {
 
         let mut waiting = Vec::new();
         for wait in self.ix.waiting_on(fcp) {
-            match wait {
-                WaitingOn::Concerns(concerns) => {
-                    for c in concerns {
-                        waiting.push(match &c.raised {
-                            Some(a) => format!(
-                                "{} from {}, open {} days. Only they can resolve it.",
-                                chip("c-concern", &c.name),
-                                Self::person_link(&a.by),
-                                thousands(days(a.at, self.now))
-                            ),
-                            None => format!("{} is unresolved.", chip("c-concern", &c.name)),
-                        });
-                    }
-                    if fcp.approvals_needed() == 0 {
-                        waiting.push(
-                            "Sign-offs are enough: once concerns are resolved, the 10-day FCP starts."
-                                .to_owned(),
-                        );
-                    }
+            waiting.push(match wait {
+                WaitingOn::Concerns(cs) => {
+                    plural(cs.len(), "concern to resolve", "concerns to resolve")
                 }
-                WaitingOn::SignOffs { needed, candidates } => waiting.push(format!(
-                    "{} needed, from any of {}.",
-                    plural(needed, "more sign-off", "more sign-offs"),
-                    candidates
-                        .iter()
-                        .map(|l| Self::person_link(l))
-                        .collect::<Vec<_>>()
-                        .join(", ")
-                )),
-                WaitingOn::Clock { ends_at } => waiting.push(format!(
-                    "The comment period ends {}.",
-                    esc(&self.ends(ends_at))
-                )),
-                WaitingOn::Followup => waiting.push(
-                    "The comment period finished; the issue still needs to be merged or closed."
-                        .to_owned(),
-                ),
-            }
+                WaitingOn::SignOffs { needed, .. } => {
+                    plural(needed, "more sign-off", "more sign-offs")
+                }
+                WaitingOn::Clock { ends_at } => {
+                    format!("Comment period ends {} UTC", date(ends_at))
+                }
+                WaitingOn::Followup => "The issue still needs to be merged or closed.".into(),
+            });
         }
         if waiting.is_empty() {
             waiting.push(
                 match status {
-                    Status::Proposed => {
-                        "Nothing rfcbot tracks; it starts the FCP at its next check."
-                    }
-                    Status::Finished { .. } => "Nothing: this FCP is decided.",
-                    Status::Cancelled { .. } => "Nothing: this FCP was cancelled.",
-                    Status::InFcp { .. } => "",
+                    Status::Proposed => "Waiting for rfcbot to start the comment period.",
+                    Status::Finished { .. } => "The comment period has finished.",
+                    Status::Cancelled { .. } => "This FCP was cancelled.",
+                    Status::InFcp { .. } => unreachable!(),
                 }
-                .to_owned(),
+                .into(),
             );
         }
 
         FcpDetail {
             anchor: format!("fcp-{}", fcp.status_comment.0),
-            chips,
+            status: match status {
+                Status::Proposed => "Waiting on",
+                Status::InFcp { .. } => "In FCP",
+                Status::Finished { .. } => "Finished",
+                Status::Cancelled { .. } => "Cancelled",
+            },
+            disposition: fcp.disposition.as_str(),
+            reverted: Self::is_reverted(fcp),
+            inferred_teams: fcp.teams_source == TeamsSource::IssueLabels,
             team_links: fcp
                 .teams
                 .iter()
-                .map(|t| Link {
-                    href: team_path(t.as_str()),
-                    text: self.team_name(t.as_str()),
-                })
+                .map(|t| self.team_link(t.as_str()))
                 .collect(),
-            initiator: Link {
-                href: person_path(fcp.initiator.as_str()),
-                text: fcp.initiator.to_string(),
-            },
-            proposed: format!(
-                "{} · {} days ago",
-                date(fcp.proposed_at),
-                thousands(days(fcp.proposed_at, self.now))
-            ),
+            initiator: person(&fcp.initiator),
+            proposed: date(fcp.proposed_at),
             timeline,
             concerns: fcp
                 .concerns
                 .iter()
                 .map(|c| ConcernDetail {
                     name: c.name.clone(),
-                    active: c.state == ConcernState::Active,
+                    active: status == Status::Proposed && c.state == ConcernState::Active,
                     raised: c
                         .raised
                         .as_ref()
                         .map_or_else(|| "—".to_owned(), |a| format!("{} · {}", a.by, date(a.at))),
                     resolved: match &c.state {
-                        ConcernState::Active => "open".to_owned(),
+                        ConcernState::Active if status == Status::Proposed => "open".to_owned(),
+                        ConcernState::Active => "No recorded resolution".to_owned(),
                         ConcernState::Resolved {
                             resolution: Some(a),
                         } => format!("{} · {}", a.by, date(a.at)),
@@ -1461,18 +1393,18 @@ impl<'a> Ctx<'a> {
                     },
                 })
                 .collect(),
-            waiting,
-            signoffs: fcp
-                .reviews
-                .iter()
-                .map(|r| Signoff {
-                    href: person_path(r.reviewer.as_str()),
-                    login: r.reviewer.to_string(),
-                    approved: r.approved,
-                    proposer: r.reviewer == fcp.initiator,
-                    left: departed.contains(&&r.reviewer),
-                })
-                .collect(),
+            waiting: waiting.join(" and "),
+            open: (status == Status::Proposed).then(|| {
+                fcp.active_concerns()
+                    .map(|c| open_concern(fcp, c))
+                    .collect()
+            }),
+            needed: if status == Status::Proposed {
+                fcp.approvals_needed()
+            } else {
+                0
+            },
+            signoffs: self.signoffs(fcp),
             approved: fcp.approved_count(),
             status_url: fcp.issue.comment_url(fcp.status_comment),
             frozen_note: !departed.is_empty(),
@@ -1551,12 +1483,5 @@ fn percent(k: usize, n: usize) -> String {
     match n {
         0 => "—".to_owned(),
         _ => format!("{}%", (k * 100 + n / 2) / n),
-    }
-}
-
-fn scale_bars(rows: &mut [PersonRow]) {
-    let max = rows.iter().map(|r| r.to_review).max().unwrap_or(0);
-    for r in rows {
-        r.percent = (r.to_review * 100).checked_div(max).unwrap_or(0);
     }
 }
