@@ -25,10 +25,14 @@ fn dataset() -> (Dataset, Vec<String>) {
 
 fn render() -> Vec<fcp_site::Page> {
     let (data, warnings) = dataset();
+    render_with(&data, &warnings)
+}
+
+fn render_with(data: &Dataset, warnings: &[String]) -> Vec<fcp_site::Page> {
     let base_url = "https://example.org/fcp/";
     fcp_site::render(
-        &data,
-        &warnings,
+        data,
+        warnings,
         base_url,
         "2026-12-15T00:00:00Z".parse().unwrap(),
     )
@@ -36,7 +40,11 @@ fn render() -> Vec<fcp_site::Page> {
 }
 
 fn page(name: &str) -> String {
-    let page = render()
+    page_from(render(), name)
+}
+
+fn page_from(pages: Vec<fcp_site::Page>, name: &str) -> String {
+    let page = pages
         .into_iter()
         .find(|p| p.path == name)
         .unwrap_or_else(|| panic!("no page {name}"));
