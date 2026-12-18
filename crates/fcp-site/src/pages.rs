@@ -685,7 +685,7 @@ impl<'a> Ctx<'a> {
         }
     }
 
-    /// Active concerns on proposals, oldest first.
+    /// Active concerns on proposals, newest first.
     fn open_concerns(&self) -> Vec<(&'a Fcp, &'a Concern)> {
         let mut out: Vec<_> = self
             .fcps()
@@ -693,7 +693,9 @@ impl<'a> Ctx<'a> {
             .filter(|f| f.status() == Status::Proposed)
             .flat_map(|f| f.active_concerns().map(move |c| (f, c)))
             .collect();
-        out.sort_by_key(|(f, c)| c.raised.as_ref().map_or(f.proposed_at, |a| a.at));
+        out.sort_by_key(|(f, c)| {
+            std::cmp::Reverse(c.raised.as_ref().map_or(f.proposed_at, |a| a.at))
+        });
         out
     }
 

@@ -16,7 +16,7 @@
 </div>
 <div class="frame">
 <table class="concerns">
-<thead><tr><th scope="col">Concern</th><th scope="col">Proposal</th><th scope="col">Team</th><th scope="col" aria-sort="ascending">Raised</th><th scope="col">Other blockers</th></tr></thead>
+<thead><tr><th scope="col">Concern</th><th scope="col">Proposal</th><th scope="col">Team</th><th scope="col" aria-sort="descending">Raised</th><th scope="col">Other blockers</th></tr></thead>
 <tbody>
 {% for r in rows %}
 <tr data-teams="{{ r.fcp.team_labels }}" data-remaining="{{ r.remaining }}" data-search="{{ r.owner_name }}">

@@ -361,6 +361,8 @@
             sort.add(new Option(headers[i].textContent + (dir === "asc" ? " (ascending)" : " (descending)"), i + "-" + dir));
           }
         }
+        const i = headers.findIndex((th) => th.hasAttribute("aria-sort"));
+        if (i >= 0) sort.value = i + (headers[i].getAttribute("aria-sort") === "ascending" ? "-asc" : "-desc");
       }
       headers.forEach((th, i) => {
         if (directory && i > 0) return;
