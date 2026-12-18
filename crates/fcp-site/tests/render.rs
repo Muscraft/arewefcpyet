@@ -411,14 +411,20 @@ fn directories_sort_by_display_name() {
     for path in ["teams/index.html", "people/index.html"] {
         let directory = pages.iter().find(|p| p.path == path).unwrap();
         let html = std::str::from_utf8(&directory.content).unwrap();
-        let names: Vec<_> = html
-            .split("data-name=\"")
-            .skip(1)
-            .map(|s| s.split('"').next().unwrap().to_lowercase())
+        let rows: Vec<_> = html.split("data-name=\"").skip(1).collect();
+        let name = |s: &&str| s.split('"').next().unwrap().to_lowercase();
+        // People come busiest first, so only those without pending work tie on name.
+        let idle: Vec<_> = rows
+            .iter()
+            .filter(|s| {
+                path == "teams/index.html"
+                    || s.contains(r#"<span class="muted">No pending actions</span>"#)
+            })
+            .map(name)
             .collect();
-        assert!(!names.is_empty() && names.is_sorted());
+        assert!(!idle.is_empty() && idle.is_sorted());
         if path == "people/index.html" {
-            assert!(names.contains(&"aaron example".to_owned()));
+            assert!(rows.iter().map(name).any(|n| n == "aaron example"));
         }
     }
 }

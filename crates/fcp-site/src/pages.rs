@@ -1140,7 +1140,13 @@ impl<'a> Ctx<'a> {
             .map(|l| self.person_row(l, &active))
             .filter(|p| p.active || !p.teams.is_empty())
             .collect();
-        people.sort_by_key(|p| p.name.to_lowercase());
+        // Matches the "Review work first" order in site.js.
+        people.sort_by_key(|p| {
+            (
+                std::cmp::Reverse(p.reviews + p.concerns),
+                p.name.to_lowercase(),
+            )
+        });
         PeoplePage {
             layout: self.layout("../", "People", "people"),
             people,

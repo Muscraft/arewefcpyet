@@ -15,12 +15,12 @@
 <select name="role" aria-label="Participation">
 <option value="">Everyone</option><option value="review">Can sign off</option><option value="owns">Raised a concern</option><option value="author">Proposed an FCP</option>
 </select>
-<select name="sort" aria-label="Sort people"><option value="name">Name (A to Z)</option><option value="desc">Name (Z to A)</option><option value="work">Review work first</option></select>
+<select name="sort" aria-label="Sort people"><option value="work">Review work first</option><option value="name">Name (A to Z)</option><option value="desc">Name (Z to A)</option></select>
 </div>
 </div>
 <div class="frame">
 <table class="directory">
-<thead><tr><th scope="col" aria-sort="ascending">Name</th><th scope="col">Current teams</th><th scope="col">Review queue</th></tr></thead>
+<thead><tr><th scope="col">Name</th><th scope="col">Current teams</th><th scope="col">Review queue</th></tr></thead>
 <tbody>
 {% for p in people %}
 <tr data-name="{{ p.name }}" data-search="{{ p.login }}" data-teams="{{ p.labels }}" data-involved="{{ p.involved }}"{% if !p.active %} data-inactive{% endif %}>
