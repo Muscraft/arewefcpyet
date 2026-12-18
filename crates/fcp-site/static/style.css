@@ -176,6 +176,7 @@ th[aria-sort=ascending] .sort::after, .reviewers[open] summary > span:first-chil
 .box.left { border-style: dashed; }
 .box.signed { background: var(--ok); border-color: var(--ok); }
 .box.signed::after { content: ""; width: 3px; height: 7px; border: solid var(--panel); border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+.ticks { display: block; width: 58px; height: 14px; margin-block: 5px; background: linear-gradient(to right, var(--link) calc(var(--elapsed) * 10%), var(--line) 0); mask: repeating-linear-gradient(to right, #000 0 4px, transparent 4px 6px); }
 .match { outline: 2px solid var(--accent); outline-offset: 1px; }
 .signoffs { list-style: none; margin: 10px 0; padding: 0; }
 .signoffs li { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; padding-block: 4px; }

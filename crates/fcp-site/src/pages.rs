@@ -6,7 +6,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use askama::Template;
-use fcp_model::analysis::{Index, Outcome, Status, WaitingOn};
+use fcp_model::analysis::{COMMENT_PERIOD, Index, Outcome, Status, WaitingOn};
 use fcp_model::{
     Concern, ConcernState, Dataset, Disposition, Fcp, Issue, IssueRef, IssueState, Login, Team,
     TeamsSource, TransitionKind,
@@ -69,6 +69,10 @@ struct FcpRow {
 struct Deadline {
     at: Timestamp,
     date: String,
+    /// Whole days left, rounded up; 0 once rfcbot is late to close it.
+    left: i64,
+    /// Days of the comment period gone, out of 10.
+    elapsed: i64,
 }
 
 struct OpenConcern {
@@ -649,10 +653,17 @@ impl<'a> Ctx<'a> {
             initiator: person(&fcp.initiator),
             proposed_at: fcp.proposed_at.as_second(),
             deadline: match fcp.status() {
-                Status::InFcp { ends_at, .. } => Some(Deadline {
-                    at: ends_at,
-                    date: date(ends_at),
-                }),
+                Status::InFcp { ends_at, .. } => {
+                    let day = SignedDuration::from_hours(24).as_secs();
+                    let secs = ends_at.duration_since(self.now).as_secs().max(0);
+                    let left = (secs + day - 1) / day;
+                    Some(Deadline {
+                        at: ends_at,
+                        date: date(ends_at),
+                        left,
+                        elapsed: (COMMENT_PERIOD.as_secs() / day - left).max(0),
+                    })
+                }
                 _ => None,
             },
         }
