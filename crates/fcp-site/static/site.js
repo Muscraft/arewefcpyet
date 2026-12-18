@@ -451,7 +451,7 @@
         compare = (a, b) => cmp.compare(sortKey(a.cells[i]), sortKey(b.cells[i])) * (dir === "asc" ? 1 : -1);
       } else {
         compare = (a, b) => {
-          if (key === "soon") return (a.dataset.ends || Number.MAX_SAFE_INTEGER) - (b.dataset.ends || Number.MAX_SAFE_INTEGER);
+          if (key === "soon") return (a.dataset.ends || Number.MAX_SAFE_INTEGER) - (b.dataset.ends || Number.MAX_SAFE_INTEGER) || a.dataset.date - b.dataset.date;
           if (key === "many") return b.dataset.concerns - a.dataset.concerns;
           return (a.dataset.date - b.dataset.date) * (key === "new" ? -1 : 1);
         };

@@ -731,11 +731,14 @@ impl<'a> Ctx<'a> {
     }
 
     fn overview(&self) -> Overview {
+        let mut rows: Vec<_> = self.live.iter().map(|f| self.row(f)).collect();
+        // Ending soonest; the stable sort keeps proposals oldest first.
+        rows.sort_by_key(|r| (r.deadline.is_none(), r.deadline.as_ref().map(|d| d.at)));
         Overview {
             layout: self.layout("./", "Final comment periods", "overview"),
             teams: self.team_filters(),
             participants: participant_names(&self.live, &[]),
-            rows: self.live.iter().map(|f| self.row(f)).collect(),
+            rows,
             followup: self.followup(&self.decided(self.fcps().iter())).len(),
         }
     }

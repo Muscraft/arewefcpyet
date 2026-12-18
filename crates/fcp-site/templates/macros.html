@@ -77,8 +77,8 @@ data-person href="{{ root }}{{ href }}{% if !team.is_empty() %}?team={{ team }}{
 <thead><tr>
 <th scope="col"{% if overview %} aria-label="Proposal"{% endif %}>{% if overview %}<div class="order"><span role="status">{{ rows.len() }} issues</span>
 <select name="sort" aria-label="Sort issues" hidden>
-<option value="old">Oldest first</option><option value="new">Newest first</option>
-<option value="soon">Ending soonest</option><option value="many">Most concerns</option>
+<option value="soon">Ending soonest</option><option value="old">Oldest first</option>
+<option value="new">Newest first</option><option value="many">Most concerns</option>
 </select></div>{% else %}Proposal{% endif %}</th>
 <th scope="col">Sign-offs</th><th scope="col">Waiting on</th>
 </tr></thead>
