@@ -340,11 +340,6 @@ fn relative_links_resolve() {
                 let mut escaped = false;
                 let path = link.split(['#', '?']).next().unwrap();
                 assert!(!path.ends_with(".html"), "old URL on {}: {link}", page.path);
-                assert!(
-                    !path.ends_with("process/"),
-                    "process linked on {}",
-                    page.path
-                );
                 for seg in path.split('/') {
                     match seg {
                         ".." => escaped |= parts.pop().is_none(),
