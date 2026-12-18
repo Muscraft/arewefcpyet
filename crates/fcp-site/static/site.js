@@ -352,6 +352,13 @@
       }
     };
     let panel = tabs.find((tab) => tab.dataset.panel === params.get("panel"))?.dataset.panel || "all";
+    // Each overview tab has its own default order; a reader's own choice survives switching tabs.
+    const tabSort = { all: "soon", proposed: "new", running: "soon" };
+    const sortDefault = () => (kind === "overview" ? tabSort[panel] : defaults.get(sort));
+    const setPanel = (next) => {
+      if (kind === "overview" && (sort.value === tabSort[panel] || next === "running")) sort.value = tabSort[next];
+      panel = next;
+    };
 
     // Column buttons and the narrow-screen sort menu share one selected order.
     if (directory || kind === "concerns") {
@@ -392,10 +399,11 @@
       else if (value !== null && (!el.options || [...el.options].some((o) => o.value === value))) el.value = value;
       el.addEventListener(el.type === "search" ? "input" : "change", () => {
         if (el === team && roster) roster.checked = false;
-        if (el === only && only.checked && panel === "running") panel = "proposed";
+        if (el === only && only.checked && panel === "running") setPanel("proposed");
         update();
       });
     }
+    if (kind === "overview" && !params.has("sort")) sort.value = sortDefault();
     if (queue) {
       // Reset navigation menus before leaving so Back shows the original selection.
       const navigate = (select, href) => {
@@ -453,7 +461,7 @@
         compare = (a, b) => cmp.compare(sortKey(a.cells[i]), sortKey(b.cells[i])) * (dir === "asc" ? 1 : -1);
       } else {
         compare = (a, b) => {
-          if (key === "soon") return (a.dataset.ends || Number.MAX_SAFE_INTEGER) - (b.dataset.ends || Number.MAX_SAFE_INTEGER) || a.dataset.date - b.dataset.date;
+          if (key === "soon") return (a.dataset.ends || Number.MAX_SAFE_INTEGER) - (b.dataset.ends || Number.MAX_SAFE_INTEGER) || b.dataset.date - a.dataset.date;
           if (key === "many") return b.dataset.concerns - a.dataset.concerns;
           return (a.dataset.date - b.dataset.date) * (key === "new" ? -1 : 1);
         };
@@ -524,7 +532,7 @@
       for (const group of groups) showGroup(group);
       const next = new URLSearchParams();
       for (const el of controls) {
-        if (el.type === "checkbox" ? el.checked : el.value !== defaults.get(el)) next.set(el.name, el.type === "checkbox" ? "1" : el.value);
+        if (el.type === "checkbox" ? el.checked : el.value !== (el === sort ? sortDefault() : defaults.get(el))) next.set(el.name, el.type === "checkbox" ? "1" : el.value);
       }
       if (panel !== "all") next.set("panel", panel);
       const search = next.size ? "?" + next : "";
@@ -532,11 +540,8 @@
     }
 
     for (const tab of tabs) tab.onclick = () => {
-      panel = tab.dataset.panel;
-      if (kind === "overview") {
-        if (panel === "running") { only.checked = false; sort.value = "soon"; }
-        else if (sort.value === "soon") sort.value = "old";
-      }
+      setPanel(tab.dataset.panel);
+      if (kind === "overview" && panel === "running") only.checked = false;
       update();
     };
     for (const el of view.querySelectorAll(".controls, .search, .tabs, .heading .filters, .order select")) el.hidden = false;

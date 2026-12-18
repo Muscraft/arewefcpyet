@@ -734,8 +734,14 @@ impl<'a> Ctx<'a> {
 
     fn overview(&self) -> Overview {
         let mut rows: Vec<_> = self.live.iter().map(|f| self.row(f)).collect();
-        // Ending soonest; the stable sort keeps proposals oldest first.
-        rows.sort_by_key(|r| (r.deadline.is_none(), r.deadline.as_ref().map(|d| d.at)));
+        // Ending soonest, then proposals newest first.
+        rows.sort_by_key(|r| {
+            (
+                r.deadline.is_none(),
+                r.deadline.as_ref().map(|d| d.at),
+                std::cmp::Reverse(r.proposed_at),
+            )
+        });
         Overview {
             layout: self.layout("./", "Final comment periods", "overview"),
             teams: self.team_filters(),
@@ -786,6 +792,9 @@ impl<'a> Ctx<'a> {
                 (_, false, false) => 3,
             };
             groups[index].rows.push(row);
+        }
+        for group in &mut groups[..4] {
+            group.rows.sort_by_key(|r| std::cmp::Reverse(r.proposed_at));
         }
         groups[4]
             .rows
